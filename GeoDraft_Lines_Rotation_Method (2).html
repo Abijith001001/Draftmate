@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10203d">
-<title>GeoDraft | Lines</title>
+<title>GeoDraft | Lines Learning Engine v2</title>
 <style>
 :root{--ink:#17243a;--muted:#64748b;--line:#dbe3ef;--panel:#fff;--accent:#2563eb;--navy:#10203d;--shadow:0 12px 30px rgba(15,23,42,.08)}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f7f9fd,#eef4ff);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
@@ -19,17 +19,56 @@ button{cursor:pointer}.primary{border:0;border-radius:9px;background:linear-grad
 .secondary{border:1px solid #cfe0ff;border-radius:9px;background:#f8fbff;color:#1d4ed8;font-weight:700;padding:8px 10px;font-size:12px}
 .question-actions{display:grid;grid-template-columns:190px 1fr;gap:10px;margin-top:9px;align-items:stretch}.status{padding:10px 12px;border:1px solid #dbeafe;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:12px}
 .toolbar{align-items:center}.stage{padding:14px;min-width:0}.stage-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.stage-head h2{margin:0;font-size:16px}.stage-head p{margin:2px 0 0}
-.main-drawing{width:100%;max-width:760px;height:auto;max-height:397px;display:block;object-fit:contain;background:linear-gradient(180deg,#fcfdff,#f5f8ff);border:1px solid var(--line);border-radius:10px;margin:10px auto 0}
-.walkthrough{margin-top:14px;padding:14px;border:1px solid #dbe3ef;border-radius:12px;background:linear-gradient(135deg,#f8fbff,#eef5ff)}.walk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.walk-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;color:#2563eb}.walk-head h3{margin:3px 0 0;font-size:16px}.walk-count{font-size:12px;font-weight:800;color:#1d4ed8}.walk-track{height:6px;margin:12px 0;background:#dbeafe;border-radius:20px;overflow:hidden}.walk-track>div{height:100%;width:0;background:#2563eb;transition:width .2s}.walk-content{display:flex;align-items:flex-start;gap:12px;min-height:82px;padding:10px 0}.walk-number{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#dbeafe;color:#1d4ed8;font-weight:900}.walk-content h4{margin:0 0 4px;font-size:14px}.walk-content p{margin:0;color:#59677e;font-size:12px;line-height:1.6}.walk-actions{display:flex;justify-content:space-between;gap:10px}.walk-actions button:disabled{opacity:.45;cursor:not-allowed}.draw-grid{display:none}.draw-card{padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}.draw-card h3{margin:0;font-size:12px;color:#334155}.draw-card p{margin:2px 0 0;color:var(--muted);font-size:11px}.draw-card svg{width:100%;max-width:420px;height:auto;display:block;margin:6px auto 0;background:#fcfdff}
-.lesson{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}.lesson h2{margin:0 0 8px;font-size:16px}.lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lesson-box{padding:10px;border-radius:9px;background:#f8fbff;border:1px solid #e8eef8}.lesson-box h3{margin:0 0 5px;font-size:12px}.lesson-box p,.lesson-box li{margin:0;color:#59677e;font-size:11px;line-height:1.6}.lesson-box ol,.lesson-box ul{margin:0;padding-left:18px}.steps{padding-left:20px;margin:8px 0 0;color:#475569;font-size:12px;line-height:1.7}.note{font-size:11px;color:#64748b;margin:10px 0 0}
+.main-drawing{width:100%;max-width:980px;height:auto;max-height:560px;display:block;object-fit:contain;background:linear-gradient(180deg,#fcfdff,#f5f8ff);border:1px solid var(--line);border-radius:10px;margin:10px auto 0}
+.walkthrough{margin-top:14px;padding:14px;border:1px solid #dbe3ef;border-radius:12px;background:linear-gradient(135deg,#f8fbff,#eef5ff)}.walk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.walk-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;color:#2563eb}.walk-head h3{margin:3px 0 0;font-size:16px}.walk-count{font-size:12px;font-weight:800;color:#1d4ed8}.walk-track{height:6px;margin:12px 0;background:#dbeafe;border-radius:20px;overflow:hidden}.walk-track>div{height:100%;width:0;background:#2563eb;transition:width .2s}.walk-content{display:flex;align-items:flex-start;gap:12px;min-height:82px;padding:10px 0}.walk-number{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#dbeafe;color:#1d4ed8;font-weight:900}.walk-content h4{margin:0 0 4px;font-size:14px}.walk-content p{margin:0;color:#59677e;font-size:12px;line-height:1.6}.walk-actions{display:flex;justify-content:space-between;gap:10px}.walk-actions button:disabled{opacity:.45;cursor:not-allowed}.method-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:10px 12px;border:1px solid #dbeafe;border-radius:9px;background:#fff}.method-bar[hidden]{display:none}.method-bar label{font-size:11px;font-weight:800;color:#475569}.method-bar select{min-width:220px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#17243a;font:inherit;font-size:12px}.method-help{font-size:11px;color:#64748b}.draw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.draw-card{padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}.draw-card h3{margin:0;font-size:12px;color:#334155}.draw-card p{margin:2px 0 0;color:var(--muted);font-size:11px}.draw-card svg{width:100%;max-width:420px;height:auto;display:block;margin:6px auto 0;background:#fcfdff}
+.lesson{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}.lesson h2{margin:0 0 8px;font-size:16px}.lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lesson-box{padding:10px;border-radius:9px;background:#f8fbff;border:1px solid #e8eef8}.lesson-box h3{margin:0 0 5px;font-size:12px}.lesson-box p,.lesson-box li{margin:0;color:#59677e;font-size:11px;line-height:1.6}.lesson-box ol,.lesson-box ul{margin:0;padding-left:18px}.steps{padding-left:20px;margin:8px 0 0;color:#475569;font-size:12px;line-height:1.7}.note{font-size:11px;color:#64748b;margin:10px 0 0}.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.formula-card{padding:11px;border:1px solid #e5edf8;border-radius:10px;background:#fbfdff}.formula-card h3{margin:0 0 5px;font-size:12px;color:#334155}.formula-card p{margin:0;color:#526179;font-size:11px;line-height:1.7}.quadrant-table{width:100%;border-collapse:collapse;font-size:11px}.quadrant-table th,.quadrant-table td{padding:6px 8px;border-bottom:1px solid #e5edf8;text-align:left}.quadrant-table th{color:#334155;background:#f8fbff}.quadrant-table td{color:#526179}
+.question-bank{margin-top:12px;padding:11px 13px;border:1px solid #dbe5f2;border-radius:10px;background:#fbfdff}
+.question-bank summary{cursor:pointer;font-size:12px;font-weight:800;color:#334155}
+.question-bank p{font-size:11px;color:#64748b;line-height:1.55;margin:8px 0}
+.bank-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.bank-row select{min-width:0;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#17243a;font:inherit;font-size:12px}
+.bank-source{margin-top:7px;font-size:10px;color:#64748b}
+.drawing-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:7px 0 4px}
+.drawing-tools .zoom-label{font-size:10px;color:#64748b;min-width:34px;text-align:center}
+.drawing-scroll{width:100%;max-width:100%;overflow:auto;border-radius:10px}
+.main-drawing{max-height:none;max-width:none}
+.concept-check{margin-top:14px;padding:14px;border:1px solid #dbe5f2;border-radius:12px;background:#fbfdff}
+.concept-check h2{font-size:16px;margin:0 0 5px}.concept-check .quiz-intro{margin:0 0 10px;color:#64748b;font-size:11px;line-height:1.6}
+.quiz-count{font-size:10px;font-weight:800;letter-spacing:.08em;color:#2563eb}
+.quiz-prompt{font-size:13px;font-weight:700;color:#26364f;margin:8px 0}
+.quiz-options{display:grid;gap:7px}
+.quiz-option{width:100%;padding:9px 11px;border:1px solid #dbe3ef;border-radius:8px;background:#fff;color:#475569;text-align:left;font-size:12px}
+.quiz-option[aria-pressed="true"]{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
+.quiz-option:disabled{cursor:default;opacity:1}
+.quiz-feedback{margin-top:9px;padding:9px 11px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:11px;line-height:1.55}
+.quiz-feedback.correct{background:#ecfdf5;color:#166534}.quiz-feedback.incorrect{background:#fff7ed;color:#9a3412}
+.quiz-actions{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+@media(max-width:650px){.bank-row{grid-template-columns:1fr 1fr}.bank-row select{grid-column:1/-1}.drawing-tools{align-items:stretch}.drawing-tools button{flex:1 1 auto}.draw-grid{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ body{background:#fff!important;color:#111}
+ header{background:#10203d!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .masthead,main{max-width:none;padding-left:0;padding-right:0}
+ main{padding-top:8px}
+ .examples,.question-bank,.drawing-tools,.method-bar,.walk-actions,.walk-track,.concept-check{display:none!important}
+ .question,.stage,.lesson,.interpretation{box-shadow:none;border:1px solid #cbd5e1;break-inside:avoid}
+ .question textarea{min-height:52px;resize:none}
+ .drawing-scroll{overflow:visible}
+ .main-drawing{width:100%!important;max-width:100%;max-height:none;break-inside:avoid}
+ .draw-grid{display:grid!important;grid-template-columns:1fr 1fr;break-inside:avoid}
+ .draw-card{break-inside:avoid}
+ .lesson{break-before:page}
+ .lesson-box,.formula-card{break-inside:avoid}
+}
+.interpretation{margin-top:14px;padding:14px;border:1px solid #cbdaf2;border-radius:12px;background:#fff;box-shadow:0 8px 20px rgba(15,23,42,.04)}.interpretation[hidden]{display:none}.interpretation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.interpretation-head h2{margin:3px 0 0;font-size:16px}.analysis-method{padding:6px 9px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:800}.interpretation-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.interpretation-card{padding:11px;border:1px solid #e3eaf5;border-radius:10px;background:#f8fbff;min-width:0}.interpretation-card h3{font-size:12px;margin:0 0 6px}.interpretation-card ul{margin:0;padding-left:18px;color:#526179;font-size:12px;line-height:1.65}.analysis-note{margin-top:10px;padding:10px 12px;border:1px solid #f2d7a3;border-radius:9px;background:#fffbeb;color:#854d0e;font-size:12px;line-height:1.55}.result-value{font-size:12px;fill:#334155}.result-heading{font-size:13px;font-weight:800;fill:#1e3a8a}.result-muted{font-size:10px;fill:#64748b}.point-tag{font-size:11px;font-weight:700;fill:#1e3a8a}.tl-segment{stroke:#1d4ed8;stroke-width:4;stroke-linecap:round;fill:none}.measure-label{font-size:12px;font-weight:800;fill:#1e3a8a;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;fill:#475569;font-size:12px}.xy{stroke:#64748b;stroke-width:1.5;stroke-dasharray:7 5}.projector{stroke:#94a3b8;stroke-width:1;stroke-dasharray:4 4}.visible{stroke:#2563eb;stroke-width:2.5;fill:none;stroke-linecap:round}.hidden{stroke:#94a3b8;stroke-width:1.5;stroke-dasharray:5 4;fill:none}.point{fill:#2563eb;stroke:#fff;stroke-width:2}.label{font-size:13px;font-weight:700;fill:#1e3a8a}.small{font-size:10px;fill:#64748b}.trace{fill:#d97706;stroke:#fff;stroke-width:2}
-@media(max-width:650px){.masthead,main{padding-left:12px;padding-right:12px}.question-actions,.draw-grid,.lesson-grid{grid-template-columns:1fr}.stage{padding:10px}.stage-head{align-items:flex-start}}
+@media(max-width:650px){.masthead,main{padding-left:12px;padding-right:12px}.question-actions,.draw-grid,.lesson-grid,.interpretation-grid,.formula-grid{grid-template-columns:1fr}.stage{padding:10px}.stage-head{align-items:flex-start}.method-bar{align-items:flex-start;flex-direction:column}.method-bar select{width:100%}}
 </style>
 </head>
 <body>
 <header><div class="masthead">
- <div><div class="eyebrow">GeoDraft · KTU B.Tech Engineering Graphics</div><h1>Lines</h1><p class="subtitle">Projection of points and straight lines · first-angle construction workspace.</p></div>
- <div class="chips"><span class="chip">Points · 4 quadrants</span><span class="chip">Straight lines</span><span class="chip">True length · θ · φ</span><span class="chip">Line Rotation Method</span><span class="chip">HT · VT</span></div>
+ <div><div class="eyebrow">GeoDraft · KTU B.Tech Engineering Graphics</div><h1>Lines</h1><p class="subtitle">Module I learning and construction workspace · first-angle projection · points, lines and traces.</p></div>
+ <div class="chips"><span class="chip">Points · 4 quadrants</span><span class="chip">Straight lines</span><span class="chip">True length · θ · φ</span><span class="chip">Rotation + Trapezoidal Methods</span><span class="chip">HT · VT</span></div>
 </div></header>
 <main>
 <section class="panel question">
@@ -46,18 +85,57 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;fill:#4
   <button class="secondary" data-q="A line AB 80 mm long has end A 20 mm above HP and 15 mm in front of VP. It is inclined 30 degrees to HP and 45 degrees to VP.">Line · inclined both</button>
   <button class="secondary" data-q="A line AB 60 mm long has end A 20 mm above HP and 15 mm in front of VP. It is perpendicular to HP.">Line · perpendicular HP</button>
  </div>
+ <details class="question-bank" id="questionBankPanel">
+  <summary>KTU Module I question bank · from your five uploaded papers</summary>
+  <p>Choose a real previous-question-paper problem to load or solve. These are practice inputs, not a claim that every possible question wording is supported.</p>
+  <div class="bank-row">
+   <select id="questionBankSelect" aria-label="Select a KTU Module I question"><option value="">Select a question from your papers…</option></select>
+   <button class="secondary" id="loadBankQuestion" type="button">Load question</button>
+   <button class="primary" id="solveBankQuestion" type="button">Solve question</button>
+  </div>
+  <div class="bank-source" id="bankSourceNote">Sources: GMEST103 December 2024, GCEST203 May 2025, GMEST103 December 2025, GCEST203 April 2026 and GMEST103 May 2026.</div>
+ </details>
  <div class="question-actions"><button class="primary" id="analyze">Understand question</button><div class="status" id="status" role="status" aria-live="polite">Ready. Choose an example or enter your own question.</div></div>
 </section>
 <section class="panel stage">
- <div class="stage-head"><div><h2 id="viewTitle">Waiting for a question</h2><p class="hint" id="viewSub">Front view, top view, XY, and construction details will appear here.</p></div><div class="toolbar"><button class="secondary" id="clear" type="button">Clear drawings</button><button class="secondary" id="export" type="button">Export main SVG</button></div></div>
- <svg id="mainDrawing" class="main-drawing" viewBox="0 0 900 470" role="img" aria-label="Projection construction"></svg>
+ <div class="stage-head"><div><h2 id="viewTitle">Waiting for a question</h2><p class="hint" id="viewSub">Front view, top view, XY, and construction details will appear here.</p></div></div>
+ <div class="drawing-tools" aria-label="Drawing controls">
+  <button class="secondary" id="restartStep" type="button" disabled>↺ Restart steps</button>
+  <button class="secondary" id="showFinalStep" type="button" disabled>Show final</button>
+  <button class="secondary" id="zoomOut" type="button" disabled>Zoom −</button>
+  <span class="zoom-label" id="zoomLabel">100%</span>
+  <button class="secondary" id="zoomIn" type="button" disabled>Zoom +</button>
+  <button class="secondary" id="fitDrawing" type="button" disabled>Fit</button>
+  <button class="secondary" id="copySolution" type="button" disabled>Copy solution</button>
+  <button class="secondary" id="printSheet" type="button" disabled>Print / Save PDF</button>
+  <button class="secondary" id="clear" type="button">Clear</button>
+  <button class="secondary" id="export" type="button" disabled>Export SVG</button>
+ </div>
+ <div class="drawing-scroll"><svg id="mainDrawing" class="main-drawing" style="width:100%" viewBox="0 0 1000 560" role="img" aria-label="Projection construction"></svg></div>
  <section class="walkthrough" id="walkthrough" aria-live="polite">
   <div class="walk-head"><div><span class="walk-kicker">LEARN THE CONSTRUCTION</span><h3 id="walkTitle">Step-by-step construction</h3></div><span class="walk-count" id="walkCount">0 / 0</span></div>
   <div class="walk-track"><div id="walkProgress"></div></div>
+  <div class="method-bar" id="methodBar" hidden>
+   <label for="constructionMethod">Construction method</label>
+   <select id="constructionMethod" aria-label="Choose line construction method">
+    <option value="rotation">Line rotation method</option>
+    <option value="trapezoid" disabled>Trapezoidal method · awaiting class-note reference</option>
+   </select>
+   <span class="method-help" id="methodHelp">The rotation construction is available. Trapezoidal mode will be enabled after your college method is checked against your notebook reference.</span>
+  </div>
   <div class="walk-content"><div class="walk-number" id="walkNumber">—</div><div><h4 id="walkStepTitle">Enter a question to begin</h4><p id="walkDescription">Each step will explain what to draw, where to mark it, and why it is needed.</p></div></div>
   <div class="walk-actions"><button class="secondary" id="prevStep" type="button" disabled>← Previous</button><button class="primary" id="nextStep" type="button" disabled>Next step →</button></div>
  </section>
- <div class="draw-grid">
+ <section class="interpretation" id="interpretation" hidden>
+   <div class="interpretation-head"><div><span class="walk-kicker">QUESTION ANALYSIS</span><h2 id="analysisModel">Recognized question model</h2></div><span class="analysis-method" id="analysisMethod">Construction method</span></div>
+   <div class="interpretation-grid">
+    <article class="interpretation-card"><h3>Given information</h3><ul id="givenList"></ul></article>
+    <article class="interpretation-card"><h3>What to find</h3><ul id="findList"></ul></article>
+    <article class="interpretation-card"><h3>Calculated results</h3><ul id="analysisResults"></ul></article>
+   </div>
+   <div class="analysis-note" id="analysisNote" hidden></div>
+  </section>
+  <div class="draw-grid">
   <article class="draw-card"><h3>Front view / Elevation</h3><p>FV is projected on VP.</p><svg id="front" viewBox="0 0 420 190" role="img" aria-label="Front view"></svg></article>
   <article class="draw-card"><h3>Top view / Plan</h3><p>TV is projected on HP and placed using first-angle convention.</p><svg id="top" viewBox="0 0 420 190" role="img" aria-label="Top view"></svg></article>
   <article class="draw-card"><h3>Projection checkpoints</h3><p id="checkpoint">Checkpoints appear after analysis.</p><ol class="steps" id="projectionSteps"></ol></article>
@@ -71,7 +149,42 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;fill:#4
    <div class="lesson-box"><h3>First-angle convention</h3><p>After HP is rotated downwards, a point in front of VP has its TV below XY; a point behind VP has its TV above XY. A point above HP has FV above XY; below HP has FV below XY.</p></div>
    <div class="lesson-box"><h3>Line geometry</h3><p>True length is the 3D length. FV shows true length when the line is parallel to VP; TV shows true length when it is parallel to HP. Otherwise the corresponding view is foreshortened.</p></div>
   </div>
-  <p class="note">The solver validates geometric consistency and reports missing/ambiguous data rather than inventing a drawing. For inclined lines, the endpoint direction is taken as increasing height and/or distance in front of VP unless the question states otherwise. Advanced change-of-position constructions and unusual wording may need additional clarification.</p>
+  <p class="note">The solver validates geometric consistency and reports missing/ambiguous data rather than inventing a drawing. For inclined lines, an unstated endpoint direction is displayed as one valid orientation and is identified in Question Analysis; mirrored alternatives may also be possible. Advanced change-of-position constructions and unusual wording may need additional clarification.</p>
+  <div class="formula-grid">
+   <article class="formula-card">
+    <h3>Point positions · first-angle projection</h3>
+    <table class="quadrant-table">
+     <thead><tr><th>Quadrant</th><th>Position</th><th>FV</th><th>TV</th></tr></thead>
+     <tbody>
+      <tr><td>I</td><td>Above HP, in front of VP</td><td>Above XY</td><td>Below XY</td></tr>
+      <tr><td>II</td><td>Above HP, behind VP</td><td>Above XY</td><td>Above XY</td></tr>
+      <tr><td>III</td><td>Below HP, behind VP</td><td>Below XY</td><td>Above XY</td></tr>
+      <tr><td>IV</td><td>Below HP, in front of VP</td><td>Below XY</td><td>Below XY</td></tr>
+     </tbody>
+    </table>
+   </article>
+   <article class="formula-card">
+    <h3>Line inclined to both HP and VP</h3>
+    <p>For true length L, true inclinations θ (with HP) and φ (with VP):<br><b>TV = L cos θ</b><br><b>FV = L cos φ</b><br>Vertical difference Δz = L sin θ<br>VP-distance difference Δy = L sin φ<br>Projector separation Δx = √(L² − Δy² − Δz²)</p>
+   </article>
+   <article class="formula-card">
+    <h3>Apparent inclinations</h3>
+    <p>Front-view angle α = tan⁻¹(|Δz| / Δx).<br>Top-view angle β = tan⁻¹(|Δy| / Δx).<br>The apparent angles are measured in the projections; θ and φ describe the true 3D line.</p>
+   </article>
+   <article class="formula-card">
+    <h3>Traces and geometry check</h3>
+    <p>HT is where the extended line meets HP (z = 0). VT is where it meets VP (y = 0).<br>For two true inclinations, check sin²θ + sin²φ ≤ 1. A view parallel to its reference plane has true length; otherwise it is foreshortened.</p>
+   </article>
+  </div>
+ </section>
+ <section class="concept-check" aria-labelledby="conceptCheckTitle">
+  <div class="quiz-count" id="quizCount">MODULE I · CONCEPT CHECK</div>
+  <h2 id="conceptCheckTitle">Check your understanding</h2>
+  <p class="quiz-intro">Try these short questions after studying the construction. Choose one answer, check it, then read the explanation.</p>
+  <div class="quiz-prompt" id="quizPrompt">What does the XY line represent?</div>
+  <div class="quiz-options" id="quizOptions" role="group" aria-label="Quiz answer choices"></div>
+  <div class="quiz-feedback" id="quizFeedback" hidden></div>
+  <div class="quiz-actions"><button class="secondary" id="checkQuiz" type="button" disabled>Check answer</button><button class="primary" id="nextQuiz" type="button" disabled>Next question</button></div>
  </section>
 </section>
 </main>
@@ -85,13 +198,32 @@ function txt(s,x,y,v,c=''){svg(s,'text',{x,y,class:c},v)}
 function ln(s,a,b,c='visible'){svg(s,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:c})}
 function dot(s,p,label){svg(s,'circle',{cx:p[0],cy:p[1],r:5.5,class:'point'});txt(s,p[0]+9,p[1]-9,label,'label')}
 function mm(v,u){return v*(u==='cm'?10:u==='m'?1000:1)}
-function cleanText(s){return s.toLowerCase().replace(/[−–—]/g,'-').replace(/millimet(?:er|re)s?/g,'mm').replace(/degrees?/g,'deg').replace(/°/g,'deg').replace(/\s+/g,' ')}
+function cleanText(s){
+ return s.toLowerCase().replace(/[−–—]/g,'-')
+  .replace(/millimet(?:er|re)s?/g,'mm').replace(/millimeters?/g,'mm')
+  .replace(/centimet(?:er|re)s?/g,'cm').replace(/centimeters?/g,'cm')
+  .replace(/meters?/g,'m').replace(/degrees?/g,'deg').replace(/°/g,'deg')
+  .replace(/horizontal\s+plane(?:\s*\(\s*hp\s*\))?/g,'hp')
+  .replace(/vertical\s+plane(?:\s*\(\s*vp\s*\))?/g,'vp')
+  .replace(/front\s+view|elevation\s+view/g,'elevation')
+  .replace(/top\s+view|plan\s+view/g,'plan')
+  .replace(/true\s+length|actual\s+length/g,'tl')
+  .replace(/elevation\s+length|front\s+view\s+length/g,'fv length')
+  .replace(/plan\s+length|top\s+view\s+length/g,'tv length')
+  .replace(/makes?\s+an?\s+angle\s+of|inclined\s+at|inclination\s+of/g,'inclined')
+  .replace(/angle\s+with/g,'angle to').replace(/\btheta\b|θ/g,'theta')
+  .replace(/\bphi\b|φ/g,'phi').replace(/\bbeta\b|β/g,'beta').replace(/\balpha\b|α/g,'alpha')
+  .replace(/\bparallel\s+hp\b/g,'parallel to hp').replace(/\bparallel\s+vp\b/g,'parallel to vp')
+  .replace(/\bperpendicular\s+hp\b/g,'perpendicular to hp').replace(/\bperpendicular\s+vp\b/g,'perpendicular to vp')
+  .replace(/\s+/g,' ').trim();
+}
 function readDist(s,kind){
  const unit='(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?';
- const hp=new RegExp(unit+'\\s*(above|below)\\s*(?:the\\s*)?(?:hp|horizontal\\s+plane)\\b');
- const vp=new RegExp(unit+'\\s*(in\\s+front\\s+of|front\\s+of|behind)\\s*(?:the\\s*)?(?:vp|vertical\\s+plane)\\b');
+ const hp=new RegExp(unit+'\\s*(above|below|over|under)\\s*(?:the\\s*)?hp\\b');
+ const vp=new RegExp(unit+'\\s*(in\\s+front\\s+of|front\\s+of|before|ahead\\s+of|behind|at\\s+the\\s+front\\s+of)\\s*(?:the\\s*)?vp\\b');
  const m=s.match(kind==='hp'?hp:vp);if(!m)return null;
- return{value:mm(Number(m[1]),m[2]||'mm'),positive:kind==='hp'?m[3]==='above':m[3]!=='behind',word:m[3]};
+ const word=m[3];
+ return{value:mm(Number(m[1]),m[2]||'mm'),positive:kind==='hp'?/^(above|over)$/.test(word):!(/^(behind)$/.test(word)),word};
 }
 function pointName(s,fallback){const m=s.match(/\bpoint\s+([a-z])\b/)||s.match(/\b([a-z])\s*(?:is|lies)\s+\d/);return(m?m[1]:fallback).toUpperCase()}
 function parsePoint(s){
@@ -101,31 +233,117 @@ function parsePoint(s){
  return{kind:'point',name:pointName(s,'A'),h:h.value,v:v.value,above:h.positive,inFront:v.positive,q};
 }
 function parseLine(s){
- const lenMatch=s.match(/\b(?:length|long)\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?|\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*long\b/);
- if(!lenMatch)throw Error('For a line, include its true length, e.g. “line AB 70 mm long”.');
- const L=mm(Number(lenMatch[1]||lenMatch[3]),lenMatch[2]||lenMatch[4]||'mm');
+ const lenPatterns=[
+  /\b(?:tl|length|long)\s*(?:of|is|equals|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/,
+  /\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|line\s+long|in\s+length)\b/,
+  /\bline\s+(?:of\s+)?length\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?/
+ ];
+ let lenMatch=null;for(const re of lenPatterns){lenMatch=s.match(re);if(lenMatch)break;}
+ if(!lenMatch){
+  const known=s.match(/\b(tv|fv)\s+length\s*(?:of|is|equals|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
+  if(known)throw Error(`I recognized the ${known[1]==='tv'?'plan/top-view':'elevation/front-view'} length (${known[2]} ${known[3]||'mm'}). It is an apparent view length, not automatically the true length. This version needs a verified construction branch for this given-data combination.`);
+  throw Error('I could not identify a true length. Try “TL 80 mm”, “the line is 80 mm long”, or “length of line AB is 80 mm”.');
+ }
+ const L=mm(Number(lenMatch[1]),lenMatch[2]||'mm');
  if(!(L>0))throw Error('Line length must be greater than zero.');
  const h=readDist(s,'hp'),v=readDist(s,'vp');
- if(!h||!v)throw Error('Give the position of one endpoint, for example: “end A is 20 mm above HP and 15 mm in front of VP”.');
- const parHP=/\bparallel\s+to\s+(?:the\s+)?hp\b/.test(s),parVP=/\bparallel\s+to\s+(?:the\s+)?vp\b/.test(s);
- const perpHP=/\bperpendicular\s+to\s+(?:the\s+)?hp\b/.test(s),perpVP=/\bperpendicular\s+to\s+(?:the\s+)?vp\b/.test(s);
- const angHP=s.match(/(\d+(?:\.\d+)?)\s*deg\s*(?:to|with)\s*(?:the\s+)?hp\b/);
- const angVP=s.match(/(\d+(?:\.\d+)?)\s*deg\s*(?:to|with)\s*(?:the\s+)?vp\b/);
- // A line perpendicular to one principal plane is parallel to the other.
+ if(!h||!v)throw Error('I found the line length, but need the position of one endpoint from both HP and VP. Example: “A is 20 mm above HP and 15 mm in front of VP.”');
+ const parHP=/\bparallel\s+to\s+hp\b/.test(s),parVP=/\bparallel\s+to\s+vp\b/.test(s);
+ const perpHP=/\bperpendicular\s+to\s+hp\b/.test(s),perpVP=/\bperpendicular\s+to\s+vp\b/.test(s);
+ const angHP=s.match(/(?:theta\s*=\s*|inclined\s*)?(\d+(?:\.\d+)?)\s*deg\s*(?:to|with|at)\s*(?:the\s+)?hp\b/)
+  ||s.match(/\bhp\s+(?:inclination|angle)\s*(?:is|=)?\s*(\d+(?:\.\d+)?)\s*deg\b/);
+ const angVP=s.match(/(?:phi\s*=\s*|inclined\s*)?(\d+(?:\.\d+)?)\s*deg\s*(?:to|with|at)\s*(?:the\s+)?vp\b/)
+  ||s.match(/\bvp\s+(?:inclination|angle)\s*(?:is|=)?\s*(\d+(?:\.\d+)?)\s*deg\b/);
  let theta=angHP?Number(angHP[1]):(parHP?0:(perpHP?90:(perpVP?0:null)));
  let phi=angVP?Number(angVP[1]):(parVP?0:(perpVP?90:(perpHP?0:null)));
- if(theta===null||phi===null)throw Error('A line needs its relation to both HP and VP. State “parallel to HP”, “parallel to VP”, “perpendicular to HP/VP”, or give both inclinations θ and φ.');
- if(theta<0||theta>90||phi<0||phi>90)throw Error('Line inclinations must be between 0° and 90°.');
- if(perpHP&&perpVP)throw Error('A non-zero line cannot be perpendicular to both HP and VP at the same time.');
+ if(theta===null||phi===null)throw Error('I recognized the line and endpoint position, but not both line inclinations/relations. State θ and φ, or give the line relation to both HP and VP.');
+ if(theta<0||theta>90||phi<0||phi>90)throw Error('Inclinations to HP and VP must be between 0° and 90°.');
+ if(perpHP&&perpVP)throw Error('A non-zero line cannot be perpendicular to both HP and VP.');
  const sinT=Math.sin(theta*Math.PI/180),sinP=Math.sin(phi*Math.PI/180),remain=1-sinT*sinT-sinP*sinP;
- if(remain < -1e-8)throw Error(`These inclinations are geometrically inconsistent for a line: sin²(${theta}°) + sin²(${phi}°) must not exceed 1.`);
+ if(remain < -1e-8)throw Error(`The supplied inclinations are inconsistent: sin²(${theta}°) + sin²(${phi}°) cannot exceed 1.`);
  const dx=L*Math.sqrt(Math.max(0,remain)),dy=L*sinP,dz=L*sinT;
- // Orient B in the positive x direction, and farther in front/above when the relevant component is non-zero.
  const signY=v.positive?1:-1,signZ=h.positive?1:-1;
  const A={x:0,y:(v.positive?1:-1)*v.value,z:(h.positive?1:-1)*h.value};
  const B={x:dx,y:A.y+signY*dy,z:A.z+signZ*dz};
- const labelMatch=s.match(/\bline\s+([a-z])\s*[-–]\s*([a-z])\b/i);
- return{kind:'line',nameA:labelMatch?labelMatch[1].toUpperCase():'A',nameB:labelMatch?labelMatch[2].toUpperCase():'B',L,theta,phi,A,B,dx,dy:signY*dy,dz:signZ*dz,endpointAbove:h.positive,endpointFront:v.positive};
+ const endpointNames=readEndpointLabels(s);
+ return{kind:'line',nameA:endpointNames.nameA,nameB:endpointNames.nameB,L,theta,phi,A,B,dx,dy:signY*dy,dz:signZ*dz,endpointAbove:h.positive,endpointFront:v.positive,trueLengthGiven:true};
+}
+
+function parseGivenPlanLine(s){
+ // A line specified by TL, plan length, and the VP positions of both ends.
+ const tl=s.match(/\b(?:true\s+length|tl|length|long)\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/)
+   ||s.match(/\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|in\s+length)\b/);
+ const pl=s.match(/\b(?:top\s+view|top\s+view\s+length|plan|plan\s+length|tv)\s*(?:of\s+the\s+line\s*)?(?:measures|is|=|length\s*)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/)
+   ||s.match(/\b(?:top\s+view|plan)\s+(?:measures|is)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
+ if(!tl||!pl)return null;
+ const L=mm(Number(tl[1]||tl[3]),tl[2]||tl[4]||'mm'),plan=mm(Number(pl[1]),pl[2]||'mm');
+ if(!(L>0&&plan>0))throw Error('True length and plan length must be positive.');
+ if(plan>L+1e-8)throw Error(`The plan length (${fmt(plan)} mm) cannot exceed the true length (${fmt(L)} mm).`);
+ const vpRe=/(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:in\s+front\s+of|in\s+front\s+of\s+the|front\s+of|ahead\s+of)\s*(?:the\s*)?(?:vp|vertical\s+plane)/g;
+ const vp=[];let m;while((m=vpRe.exec(s)))vp.push(mm(Number(m[1]),m[2]||'mm'));
+ if(vp.length<2)return null;
+ const depth=vp[1]-vp[0]; // signed change in distance in front of VP
+ if(Math.abs(depth)>plan+1e-8)throw Error('The change in distance from VP cannot exceed the given plan length.');
+ const horizontal=Math.sqrt(Math.max(0,plan*plan-depth*depth));
+ const rise=Math.sqrt(Math.max(0,L*L-plan*plan));
+ // Find first endpoint height and the second endpoint's stated side of HP.
+ const hpRe=/(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(above|below)\s*(?:the\s*)?(?:hp|horizontal\s+plane)/g;
+ const hp=[];while((m=hpRe.exec(s)))hp.push({v:mm(Number(m[1]),m[2]||'mm'),side:m[3]});
+ if(!hp.length)return null;
+ let z0=(hp[0].side==='above'?1:-1)*hp[0].v;
+ let dz=rise;
+ const secondAbove=/\b(?:other\s+end|second\s+end|end\s+[a-z])\b[^.]*\babove\s*(?:the\s*)?(?:hp|horizontal\s+plane)/.test(s);
+ const secondBelow=/\b(?:other\s+end|second\s+end|end\s+[a-z])\b[^.]*\bbelow\s*(?:the\s*)?(?:hp|horizontal\s+plane)/.test(s);
+ if(secondBelow)dz=-rise;
+ if(secondAbove&&z0+dz<=0)throw Error('The stated “other end above HP” condition conflicts with the required height change.');
+ if(secondBelow&&z0+dz>=0)throw Error('The stated “other end below HP” condition conflicts with the required height change.');
+ const theta=Math.asin(Math.min(1,Math.abs(dz)/L))*180/Math.PI;
+ const phi=Math.asin(Math.min(1,Math.abs(depth)/L))*180/Math.PI;
+ const A={x:0,y:vp[0],z:z0},B={x:horizontal,y:vp[1],z:z0+dz};
+ const names=readEndpointLabels(s);
+ return{kind:'derivedLine',nameA:names.nameA,nameB:names.nameB,L,plan,depth,horizontal,rise,dz,theta,phi,A,B,trueLengthGiven:true,
+  fvLen:Math.sqrt(horizontal*horizontal+dz*dz),tvLen:plan,alpha:theta,beta:phi};
+}
+function renderDerivedLine(m){
+ const f=fmt, h0=Math.abs(m.A.z),h1=Math.abs(m.B.z);
+ m.dx=m.B.x-m.A.x;m.dy=m.B.y-m.A.y;m.dz=m.B.z-m.A.z;
+ m.alpha=Math.atan2(Math.abs(m.dz),Math.abs(m.dx)||1e-12)*180/Math.PI;
+ m.beta=Math.atan2(Math.abs(m.dy),Math.abs(m.dx)||1e-12)*180/Math.PI;
+ m.hpTrace=traceAt(m,'hp');m.vpTrace=traceAt(m,'vp');
+ m.modelTitle='Line from true length, plan length and endpoint VP distances';m.method='Derived-component method';
+ walkSteps=[
+  {title:'Read the given data',desc:`True length ${m.nameA}${m.nameB} = ${f(m.L)} mm. Top view (plan) = ${f(m.plan)} mm. ${m.nameA} is ${f(Math.abs(m.A.y))} mm ${m.A.y>=0?'in front of':'behind'} VP and ${f(h0)} mm ${m.A.z>=0?'above':'below'} HP. ${m.nameB} is ${f(Math.abs(m.B.y))} mm ${m.B.y>=0?'in front of':'behind'} VP and ${f(h1)} mm ${m.B.z>=0?'above':'below'} HP.`},
+  {title:`Draw XY and locate ${m.nameA}`,desc:`Draw XY. Mark ${m.nameA.toLowerCase()} ${f(Math.abs(m.A.y))} mm ${m.A.y>=0?'below XY (in front of VP)':'above XY (behind VP)'} and ${m.nameA.toLowerCase()}′ ${f(h0)} mm ${m.A.z>=0?'above XY (above HP)':'below XY (below HP)'}, on the same projector.`},
+  {title:`Mark ${m.nameB}’s given VP distance`,desc:`The signed distance from VP changes from ${f(m.A.y)} mm to ${f(m.B.y)} mm, a change of ${f(m.depth)} mm. Mark the plan locus for ${m.nameB.toLowerCase()} ${f(Math.abs(m.B.y))} mm ${m.B.y>=0?'below XY (in front of VP)':'above XY (behind VP)'}.`},
+  {title:'Construct the given plan length',desc:`With plan length ${f(m.plan)} mm, locate ${m.nameB.toLowerCase()} from ${m.nameA.toLowerCase()} on the required locus. The horizontal separation of the endpoints is √(${f(m.plan)}² − ${f(Math.abs(m.depth))}²) = ${f(m.horizontal)} mm.`},
+  {title:'Obtain the front-view length',desc:`Using TL² = plan² + height-change², the magnitude of the height change is √(${f(m.L)}² − ${f(m.plan)}²) = ${f(m.rise)} mm. The signed height change is ${f(m.dz)} mm.`},
+  {title:'Locate the second endpoint height',desc:`The calculated height change is ${f(m.dz)} mm. Therefore ${m.nameB} is ${f(h1)} mm ${m.B.z>=0?'above':'below'} HP. Mark ${m.nameB.toLowerCase()}′ on the same projector as ${m.nameB.toLowerCase()}.`},
+  {title:'Complete the projections',desc:`Join ${m.nameA.toLowerCase()}′${m.nameB.toLowerCase()}′ for the front view. Its length is √(${f(m.horizontal)}² + ${f(m.rise)}²) = ${f(m.fvLen)} mm. Join ${m.nameA.toLowerCase()}${m.nameB.toLowerCase()} for the plan; its length is ${f(m.plan)} mm.`},
+  {title:'Determine true inclinations',desc:`θ = sin⁻¹(|Δz|/TL) = sin⁻¹(${f(Math.abs(m.dz))}/${f(m.L)}) = ${f(m.theta)}°. φ = sin⁻¹(|Δy|/TL) = sin⁻¹(${f(Math.abs(m.depth))}/${f(m.L)}) = ${f(m.phi)}°. The endpoint direction is ${m.dz>=0?'toward greater height':'toward lower height'} and ${m.depth>=0?'farther in front of VP':'farther behind VP'}.`},
+  {title:'Find the traces',desc:'Extend the line and its projections to meet HP and VP. The trace locations are calculated from the 3D endpoint coordinates and shown in the results.'}
+ ];
+ walkIndex=0;drawMain(m,0);
+ drawProjection('front',[[0,m.A.z],[m.horizontal,m.B.z]],["P′","Q′"],'fv');
+ drawProjection('top',[[0,m.A.y],[m.horizontal,m.B.y]],["P","Q"],'tv');
+ const hp=traceAt(m,'hp'),vp=traceAt(m,'vp');
+ $('viewTitle').textContent='Line projections · given TL and plan length';
+ $('viewSub').textContent=`TL ${f(m.L)} mm · plan ${f(m.plan)} mm · derived endpoint height`;
+ $('results').textContent=`Front view: ${f(m.fvLen)} mm | Top view: ${f(m.tvLen)} mm | ${m.nameB} height: ${f(Math.abs(m.B.z))} mm ${m.B.z>=0?'above':'below'} HP | θ: ${f(m.theta)}° | φ: ${f(m.phi)}° | HT: ${hp?`x ${f(hp.x)} mm`: 'not finite'} | VT: ${vp?`x ${f(vp.x)} mm`:'not finite'}`;
+ $('quadrant').textContent=`${m.nameA}: ${quadrantFor(m.A.y,m.A.z)}. ${m.nameB}: ${quadrantFor(m.B.y,m.B.z)}.`;
+ $('checkpoint').textContent='The plan length is given; the front-view length and Q height are derived from the true-length relation.';
+ setSteps(walkSteps.map(x=>x.title+': '+x.desc));
+ $('status').textContent='Recognized a line specified by true length, plan length, and endpoint VP positions. Derived the missing height and inclinations.';
+ showInterpretation('Line from true length, plan length and endpoint distances','Derived-component method',[
+  `TL = ${f(m.L)} mm.`,
+  `${m.nameA}: ${f(Math.abs(m.A.z))} mm ${m.A.z>=0?'above':'below'} HP and ${f(Math.abs(m.A.y))} mm ${m.A.y>=0?'in front of':'behind'} VP.`,
+  `${m.nameB}: ${f(Math.abs(m.B.z))} mm ${m.B.z>=0?'above':'below'} HP and ${f(Math.abs(m.B.y))} mm ${m.B.y>=0?'in front of':'behind'} VP.`,
+  `Given plan length = ${f(m.plan)} mm.`
+ ],['Front view and top view','Missing endpoint height','True inclinations θ and φ','Horizontal and vertical traces'],
+  'The second endpoint height is derived from TL² = TV² + Δz². The direction/sign is taken from the question wording where stated.',[
+   `FV = ${f(m.fvLen)} mm.`, `TV = ${f(m.tvLen)} mm.`, `θ with HP = ${f(m.theta)}°.`, `φ with VP = ${f(m.phi)}°.`
+  ]);
+ m.rotationViewTitle=$('viewTitle').textContent;m.rotationViewSub=$('viewSub').textContent;m.rotationCheckpoint=$('checkpoint').textContent;
+ registerLineMethods(m,stage=>drawMain(m,stage));setSolutionControls(true);updateWalkthrough();
 }
 function fmt(n){return Number(n.toFixed(2)).toString()}
 function quadrant(q){return['','First','Second','Third','Fourth'][q]+' quadrant'}
@@ -156,11 +374,27 @@ function drawMain(model,stage=999){
   if(stage>=3)txt(s,80,440,quadrant(model.q)+' · FV '+(model.above?'above':'below')+' XY; TV '+(model.inFront?'below':'above')+' XY.','small');
   return;
  }
+ if(model.kind==='derivedLine'){
+  const sc=Math.min(3.2,650/Math.max(model.horizontal,1),175/Math.max(Math.abs(model.A.z-model.B.z),Math.abs(model.A.y-model.B.y),1));
+  const x0=180,x1=x0+model.horizontal*sc;
+  const pF=[x0,xy-model.A.z*sc],qF=[x1,xy-model.B.z*sc],pT=[x0,xy+model.A.y*sc],qT=[x1,xy+model.B.y*sc];
+  if(stage>=1){dot(s,pF,"p′");dot(s,pT,"p");}
+  if(stage>=2){ln(s,[x0,65],[x0,420],'projector');ln(s,[x1,65],[x1,420],'projector');}
+  if(stage>=3){dot(s,qT,'q');}
+  if(stage>=4){ln(s,pT,qT,'visible');}
+  if(stage>=5){dot(s,qF,'q′');}
+  if(stage>=6){ln(s,pF,qF,'visible');}
+  if(stage>=7){txt(s,560,75,`Plan = ${fmt(model.plan)} mm`,'label');txt(s,560,100,`FV = ${fmt(model.fvLen)} mm`,'label');txt(s,560,125,`θ = ${fmt(model.theta)}°`,'label');txt(s,560,150,`φ = ${fmt(model.phi)}°`,'label');}
+  txt(s,65,34,'LINE PROJECTIONS · DERIVED FROM GIVEN TL AND PLAN','label');
+  return;
+ }
  const sc=2.1,ax=260,ayF=xy-model.A.z*sc,ayT=xy+model.A.y*sc;
+ const sZ=Math.sign(model.dz||((model.B?.z??model.A.z)-model.A.z)||1);
+ const sY=Math.sign(model.dy||((model.B?.y??model.A.y)-model.A.y)||1);
  const tlx=ax+model.L*Math.cos(model.theta*Math.PI/180)*sc;
- const b1y=ayF-model.L*Math.sin(model.theta*Math.PI/180)*sc;
+ const b1y=ayF-sZ*model.L*Math.sin(model.theta*Math.PI/180)*sc;
  const b2x=ax+model.L*Math.cos(model.phi*Math.PI/180)*sc;
- const b2y=ayT+model.L*Math.sin(model.phi*Math.PI/180)*sc;
+ const b2y=ayT+sY*model.L*Math.sin(model.phi*Math.PI/180)*sc;
  const fvLen=model.L*Math.cos(model.phi*Math.PI/180);
  const tvLen=model.L*Math.cos(model.theta*Math.PI/180);
  const rise=model.L*Math.sin(model.theta*Math.PI/180);
@@ -173,8 +407,8 @@ function drawMain(model,stage=999){
  const vline=(x,y1=65,y2=420)=>ln(s,[x,y1],[x,y2],'projector');
  if(stage>=1){
   dot(s,A1,model.nameA+'′');dot(s,a,model.nameA);
-  txt(s,ax-65,ayF-12,`${fmt(Math.abs(model.A.z))} mm above HP`,'small');
-  txt(s,ax-65,ayT+23,`${fmt(Math.abs(model.A.y))} mm in front of VP`,'small');
+  txt(s,ax-65,ayF-12,`${fmt(Math.abs(model.A.z))} mm ${model.A.z>=0?'above':'below'} HP`,'small');
+  txt(s,ax-65,ayT+23,`${fmt(Math.abs(model.A.y))} mm ${model.A.y>=0?'in front of':'behind'} VP`,'small');
  }
  if(stage>=2){hline(ayF);hline(ayT)}
  if(stage>=3){
@@ -219,6 +453,7 @@ function traceAt(m,plane){
  return{x:a.x+t*da,y:a.y+t*dy,z:a.z+t*dz};
 }
 function renderPoint(p){
+ $('methodBar').hidden=true;
  walkSteps=[
   {title:"Draw the XY reference line",desc:"XY represents the intersection of HP and VP. Draw it first as the common reference for both views."},
   {title:"Draw the projector",desc:"Through the point position, draw a thin projector perpendicular to XY. Both projections of the same point must lie on this projector."},
@@ -230,7 +465,16 @@ function renderPoint(p){
  $('results').textContent=`${quadrant(p.q)} | ${p.h} mm ${p.above?'above':'below'} HP | ${p.v} mm ${p.inFront?'in front of':'behind'} VP`;
  $('quadrant').textContent='Point projection completed.';
  setSteps([`Draw XY as the reference line.`,`Mark ${p.name}′ ${p.h} mm ${p.above?'above':'below'} XY.`,`Mark ${p.name} ${p.v} mm ${p.inFront?'below':'above'} XY.`,`Keep both views on the same projector perpendicular to XY.`]);
- $('status').textContent=`Recognized ${p.name} in the ${quadrant(p.q)}. FV and TV generated.`;current=p;updateWalkthrough();
+ showInterpretation(`Projection of point ${p.name}`,'First-angle point projection',[
+  `${p.name} is ${p.h} mm ${p.above?'above':'below'} HP.`,
+  `${p.name} is ${p.v} mm ${p.inFront?'in front of':'behind'} VP.`,
+  `Quadrant: ${quadrant(p.q)}.`
+ ],['Front view (FV) location','Top view (TV) location','Quadrant of the point'],`${p.name}′ is placed on the front-view side of XY according to its HP position. ${p.name} is placed on the top-view side of XY according to its VP position.`,[
+  `FV ${p.name}′: ${p.h} mm ${p.above?'above':'below'} XY.`,
+  `TV ${p.name}: ${p.v} mm ${p.inFront?'below':'above'} XY.`,
+  `Both views lie on the same projector perpendicular to XY.`
+ ]);
+ $('status').textContent=`Recognized ${p.name} in the ${quadrant(p.q)}. FV and TV generated.`;current=p;setSolutionControls(true);updateWalkthrough();
 }
 function renderLine(m){
  const d=Math.PI/180;
@@ -243,12 +487,12 @@ function renderLine(m){
  m.beta=Math.atan2(m.depth,m.common)/d;
  walkSteps=[
   {title:"Draw the XY reference line",desc:"Draw the XY reference line first. It represents the intersection of HP and VP."},
-  {title:"Mark the given end A",desc:`On the same projector, mark a′ ${fmt(Math.abs(m.A.z))} mm above XY and a ${fmt(Math.abs(m.A.y))} mm below XY.`},
-  {title:"Draw the first parallel lines",desc:"Through a′ and a, draw thin horizontal lines parallel to XY."},
-  {title:"Identify θ and φ",desc:`θ = ${fmt(m.theta)}° is the angle used above XY from a′. φ = ${fmt(m.phi)}° is the angle used below XY from a.`},
-  {title:"Set off the true length",desc:`From a′ draw the true-length line ${fmt(m.L)} mm at θ above XY. From a draw another true-length line ${fmt(m.L)} mm at φ below XY.`},
-  {title:"Mark b₁′ and b₂",desc:"Mark the endpoints of those two true-length lines as b₁′ (above XY) and b₂ (below XY)."},
-  {title:"Project to the opposite parallel lines",desc:"From b₁′ project down to the parallel line through a to locate b₁. From b₂ project up to the parallel line through a′ to locate b₂′."},
+  {title:"Mark the given end A",desc:`On one projector, mark a′ ${fmt(Math.abs(m.A.z))} mm ${m.A.z>=0?'above':'below'} XY and a ${fmt(Math.abs(m.A.y))} mm ${m.A.y>=0?'below':'above'} XY, following first-angle projection.`},
+  {title:"Draw the first parallel lines",desc:"Through a′ and a, draw thin horizontal loci parallel to XY."},
+  {title:"Identify θ and φ",desc:`θ = ${fmt(m.theta)}° is the true inclination used from a′ toward ${m.dz>=0?'above':'below'} XY. φ = ${fmt(m.phi)}° is the true inclination used from a toward ${m.dy>=0?'below':'above'} XY.`},
+  {title:"Draw the given true length",desc:`From a′ draw the true-length line ${fmt(m.L)} mm at θ toward ${m.dz>=0?'above':'below'} XY. From a draw another true-length line ${fmt(m.L)} mm at φ toward ${m.dy>=0?'below':'above'} XY.`},
+  {title:"Mark b₁′ and b₂",desc:`Mark the endpoints of those true-length lines as b₁′ (${m.dz>=0?'above':'below'} XY) and b₂ (${m.dy>=0?'below':'above'} XY).`},
+  {title:"Project to the opposite parallel lines",desc:`From b₁′ project perpendicular to XY to the parallel line through a to locate b₁. From b₂ project perpendicular to XY to the parallel line through a′ to locate b₂′.`},
   {title:"Mark b₁ and b₂′",desc:"The two projectors meet the opposite parallel lines at b₁ and b₂′. Keep the projectors thin and construction lines distinct."},
   {title:"Obtain the apparent view lengths",desc:`Measure a′–b₂′ for the elevation length (${fmt(m.fvLen)} mm), and a–b₁ for the plan length (${fmt(m.tvLen)} mm).`},
   {title:"Draw the two additional parallel lines",desc:"Through b₁′ and b₂, draw the additional horizontal lines parallel to XY. These are the loci for the rotated endpoints."},
@@ -259,18 +503,19 @@ function renderLine(m){
  ];
  walkIndex=0;drawMain(m,0);
  const A=m.A;
- const finalB={x:m.common,y:A.y+m.depth,z:A.z+m.rise};
+ const finalB=m.B||{x:m.common,y:A.y+Math.sign(m.A?.y||1)*m.depth,z:A.z+Math.sign(m.A?.z||1)*m.rise};
+ m.B=finalB;m.dx=finalB.x-A.x;m.dy=finalB.y-A.y;m.dz=finalB.z-A.z;m.hpTrace=traceAt(m,'hp');m.vpTrace=traceAt(m,'vp');m.modelTitle='Line inclined to both reference planes';m.method='Line rotation method';
  drawProjection('front',[[0,A.z],[m.common,finalB.z]],[m.nameA+'′',m.nameB+'′'],'fv');
  drawProjection('top',[[0,A.y],[m.common,finalB.y]],[m.nameA,m.nameB],'tv');
  $('viewTitle').textContent=`Line Rotation Method · ${m.nameA}${m.nameB}`;
  $('viewSub').textContent=`TL ${fmt(m.L)} mm · θ ${fmt(m.theta)}° · φ ${fmt(m.phi)}° · step-by-step construction`;
  const hp=traceAt(m,'hp'),vp=traceAt(m,'vp');
  $('results').textContent=`True length: ${fmt(m.L)} mm | Elevation: ${fmt(m.fvLen)} mm | Plan: ${fmt(m.tvLen)} mm | α: ${fmt(m.alpha)}° | β: ${fmt(m.beta)}°`;
- $('quadrant').textContent=`Line Rotation Method · Endpoint A: ${fmt(Math.abs(A.z))} mm above HP and ${fmt(Math.abs(A.y))} mm in front of VP.`;
+ $('quadrant').textContent=`Line Rotation Method · Endpoint ${m.nameA}: ${fmt(Math.abs(A.z))} mm ${A.z>=0?'above':'below'} HP and ${fmt(Math.abs(A.y))} mm ${A.y>=0?'in front of':'behind'} VP.`;
  $('checkpoint').textContent='The final elevation is a′b′ and the final plan is ab. The two final view angles are α and β.';
  const steps=[
- `Draw XY. Mark a′ ${fmt(Math.abs(A.z))} mm above XY and a ${fmt(Math.abs(A.y))} mm below XY.`,
- `Draw parallel lines through a′ and a. Draw TL ${fmt(m.L)} mm at θ = ${fmt(m.theta)}° above XY and φ = ${fmt(m.phi)}° below XY.`,
+ `Draw XY. Mark a′ ${fmt(Math.abs(A.z))} mm ${A.z>=0?'above':'below'} XY and a ${fmt(Math.abs(A.y))} mm ${A.y>=0?'below':'above'} XY.`,
+ `Draw parallel lines through a′ and a. Draw TL ${fmt(m.L)} mm at θ = ${fmt(m.theta)}° toward ${m.dz>=0?'above':'below'} XY and φ = ${fmt(m.phi)}° toward ${m.dy>=0?'below':'above'} XY.`,
  `Mark b₁′ and b₂. Project b₁′ down to the lower parallel for b₁, and b₂ up to the upper parallel for b₂′.`,
  `Measure a′b₂′ = ${fmt(m.fvLen)} mm (elevation length) and ab₁ = ${fmt(m.tvLen)} mm (plan length).`,
  `Draw parallel lines through b₁′ and b₂. Rotate the elevation length from a′ to locate b′, and the plan length from a to locate b.`,
@@ -279,8 +524,175 @@ function renderLine(m){
  if(hp)steps.push(`Calculated horizontal trace (HT) is available at x = ${fmt(hp.x)} mm.`);
  if(vp)steps.push(`Calculated vertical trace (VT) is available at x = ${fmt(vp.x)} mm.`);
  setSteps(steps);
- $('status').textContent='Line Rotation Method constructed. Use Next step to reveal each stage of the drawing.';current=m;updateWalkthrough();
+ $('status').textContent='Line Rotation Method constructed. Use Next step to reveal each stage of the drawing.';
+ registerLineMethods(m,stage=>drawMain(m,stage));updateWalkthrough();
 }
+function lineSummary(m){
+ const P=m.A||{x:0,y:0,z:0},Q=m.B||{x:0,y:0,z:0};
+ const f=fmt,A=m.nameA||'P',B=m.nameB||'Q';
+ const direction=`Displayed endpoint direction: ${B} is ${f(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${f(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP.`;
+ const baseGiven=m.given&&m.given.length?m.given:[
+  `True length = ${f(m.L)} mm`,
+  `${A}: ${f(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and ${f(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP`,
+  `True inclination θ with HP = ${f(m.theta)}°`,
+  `True inclination φ with VP = ${f(m.phi)}°`
+ ];
+ const findings=m.find&&m.find.length?m.find:['Front view and top view','True length and true inclinations','Apparent view lengths and angles','Horizontal and vertical traces'];
+ const note=[...(m.notes||[])];
+ if(!note.length && (Math.abs(Q.y-P.y)>1e-7 || Math.abs(Q.z-P.z)>1e-7)) note.push(`${direction} When the question does not specify which side the free end occupies, this is one geometrically valid orientation; a mirrored arrangement may also satisfy the same length and inclination magnitudes.`);
+ const results=[
+  `True length = ${f(m.L)} mm`,
+  `Front-view length (FV / EL) = ${f(m.fvLen)} mm`,
+  `Top-view length (TV / PL) = ${f(m.tvLen)} mm`,
+  `θ with HP = ${f(m.theta)}°; φ with VP = ${f(m.phi)}°`,
+  `Apparent α = ${f(m.alpha)}°; apparent β = ${f(m.beta)}°`,
+  `HT: ${m.hpTrace?`x = ${f(m.hpTrace.x)} mm`:(Math.abs(P.z)<1e-7&&Math.abs(Q.z)<1e-7?'line lies in HP':'no finite HT')}`,
+  `VT: ${m.vpTrace?`x = ${f(m.vpTrace.x)} mm`:(Math.abs(P.y)<1e-7&&Math.abs(Q.y)<1e-7?'line lies in VP':'no finite VT')}`
+ ];
+ return{given:baseGiven,findings,note:note.join(' '),results};
+}
+function registerLineMethods(m,rotationDrawStage){
+ m.rotationSteps=walkSteps.slice();
+ m.rotationDrawStage=rotationDrawStage;
+ m.rotationViewTitle=$('viewTitle').textContent;
+ m.rotationViewSub=$('viewSub').textContent;
+ m.rotationCheckpoint=$('checkpoint').textContent;
+ m.drawStage=rotationDrawStage;
+ m.activeConstructionMethod='rotation';
+ current=m;
+ $('methodBar').hidden=false;
+ $('constructionMethod').value='rotation';
+ $('methodHelp').textContent='Rotation method is available and retained. Trapezoidal mode is temporarily disabled until your college construction sequence is verified.';
+ const summary=lineSummary(m);
+ showInterpretation(m.modelTitle||'Straight-line projections',m.method||'Line rotation method',summary.given,summary.findings,summary.note,summary.results);
+}
+function makeTrapezoidSteps(m){
+ const f=fmt,P=m.A,Q=m.B,A=m.nameA||'P',B=m.nameB||'Q';
+ const fv=Math.hypot(Q.x-P.x,Q.z-P.z),tv=Math.hypot(Q.x-P.x,Q.y-P.y);
+ const dVP=Q.y-P.y,dHP=Q.z-P.z;
+ const tlVP=Math.hypot(fv,dVP),tlHP=Math.hypot(tv,dHP);
+ const phi=Math.atan2(Math.abs(dVP),fv||1e-12)*180/Math.PI;
+ const theta=Math.atan2(Math.abs(dHP),tv||1e-12)*180/Math.PI;
+ const vpTrace=Math.abs(dVP)>1e-9? -P.y/dVP : null;
+ const hpTrace=Math.abs(dHP)>1e-9? -P.z/dHP : null;
+ const vpText=vpTrace===null?(Math.abs(P.y)<1e-9&&Math.abs(Q.y)<1e-9?'the line lies in VP; every point is on VP':'the line is parallel to VP; no finite VT'):(vpTrace>=0&&vpTrace<=1?`on the segment, ${f(vpTrace*100)}% from ${A}′`:`on the extended line, at parameter t = ${f(vpTrace)}`);
+ const hpText=hpTrace===null?(Math.abs(P.z)<1e-9&&Math.abs(Q.z)<1e-9?'the line lies in HP; every point is on HP':'the line is parallel to HP; no finite HT'):(hpTrace>=0&&hpTrace<=1?`on the segment, ${f(hpTrace*100)}% from ${A}`:`on the extended line, at parameter t = ${f(hpTrace)}`);
+ return[
+  {title:'Read the given data',desc:`The line is ${f(m.L)} mm long. ${A} is ${f(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and ${f(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP. ${B} is ${f(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${f(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP. The required views and traces are obtained from the two unfolded trapezoidal planes.`},
+  {title:'Draw XY and the two projections',desc:`Draw XY. Locate ${A}′ and ${B}′ in elevation using their signed heights from HP; locate ${A} and ${B} in plan using their signed distances from VP. Draw the two projected lines: FV = ${f(fv)} mm and TV = ${f(tv)} mm.`},
+  {title:'Construct the trapezoidal plane attached to VP',desc:`Use the front view ${A}′${B}′ as the folding edge. At ${A}′ and ${B}′ draw perpendicular offsets representing the signed distances of ${A} and ${B} from VP: ${f(P.y)} mm and ${f(Q.y)} mm. This lays out the plane containing the true line and its front view.`},
+  {title:'Join the unfolded endpoints to obtain true length',desc:`Join the two offset endpoints, labelled ${A}₁ and ${B}₁. Their separation is √(FV² + Δy²) = √(${f(fv)}² + ${f(dVP)}²) = ${f(tlVP)} mm. This is the true length. The angle between A′B′ and A₁B₁ is φ = ${f(phi)}° (inclination with VP).`},
+  {title:'Locate the vertical trace',desc:`Extend the unfolded true line A₁B₁ and its folding edge A′B′. Their intersection represents the vertical trace, because the point has zero distance from VP. In this case the trace is ${vpText}.`},
+  {title:'Construct the trapezoidal plane attached to HP',desc:`Use the top view ${A}${B} as the folding edge. At ${A} and ${B} draw perpendicular offsets representing the signed heights from HP: ${f(P.z)} mm and ${f(Q.z)} mm. This lays out the plane containing the true line and its top view.`},
+  {title:'Join the unfolded endpoints to obtain true length again',desc:`Join the offset endpoints, labelled ${A}₂ and ${B}₂. Their separation is √(TV² + Δz²) = √(${f(tv)}² + ${f(dHP)}²) = ${f(tlHP)} mm. This is the same true length. The angle between AB and A₂B₂ is θ = ${f(theta)}° (inclination with HP).`},
+  {title:'Locate the horizontal trace',desc:`Extend the unfolded true line A₂B₂ and its folding edge AB. Their intersection represents the horizontal trace, because the point has zero height above/below HP. In this case the trace is ${hpText}.`},
+  {title:'Verify both constructions and the final result',desc:`The VP trapezoid gives TL = ${f(tlVP)} mm and φ = ${f(phi)}°. The HP trapezoid gives TL = ${f(tlHP)} mm and θ = ${f(theta)}°. Both true lengths should agree with the given/calculated TL ${f(m.L)} mm (within drawing precision). Final FV = ${f(fv)} mm; TV = ${f(tv)} mm; α = ${f(m.alpha)}°; β = ${f(m.beta)}°.`}
+ ];
+}
+function drawTrapezoidPanel(s,cfg,stage){
+ const {x,y,w,h,title,baseLabel,traceLabel,baseLength,offsetA,offsetB,baseNameA,baseNameB,pointNameA,pointNameB}=cfg;
+ drawSvgCard(s,x,y,w,h,title);
+ const maxOff=Math.max(Math.abs(offsetA),Math.abs(offsetB),1);
+ const scale=Math.min(3.0,270/Math.max(baseLength,1),82/maxOff);
+ const basePx=Math.max(1,baseLength*scale),left=x+(w-basePx)/2;
+ const baseY=y+225;
+ const p0=[left,baseY],q0=[left+basePx,baseY];
+ const p1=[left,baseY-offsetA*scale],q1=[left+basePx,baseY-offsetB*scale];
+ if(stage>=1){
+  lineSvg(s,p0,q0,'#2563eb',2.5);
+  dotOffset(s,p0,baseNameA,-18,20);dotOffset(s,q0,baseNameB,8,20);
+  txt(s,x+18,y+54,`${baseLabel} = ${fmt(baseLength)} mm`,'result-value');
+ }
+ if(stage>=2){
+  lineSvg(s,p0,p1,'#94a3b8',1.6,'5 4');lineSvg(s,q0,q1,'#94a3b8',1.6,'5 4');
+  dotOffset(s,p1,pointNameA,-20,-12);dotOffset(s,q1,pointNameB,8,-12);
+  txt(s,x+18,y+78,`Signed offsets: ${fmt(offsetA)} mm, ${fmt(offsetB)} mm`,'result-value');
+ }
+ if(stage>=3){
+  lineSvg(s,p1,q1,'#d97706',3.0);
+  txt(s,x+18,y+101,`Unfolded length = ${fmt(Math.hypot(baseLength,offsetB-offsetA))} mm`,'result-value');
+ }
+ let t=null;
+ if(Math.abs(offsetB-offsetA)>1e-9)t=-offsetA/(offsetB-offsetA);
+ if(stage>=4){
+  if(t!==null&&Number.isFinite(t)){
+   const ix=left+basePx*t;
+   if(ix>=x+12&&ix<=x+w-12){
+    svg(s,'circle',{cx:ix,cy:baseY,r:7,fill:'#fff',stroke:'#d97706','stroke-width':2.5});
+    txt(s,Math.max(x+12,Math.min(x+w-90,ix-12)),baseY+43,traceLabel,'result-heading');
+   }else{
+    txt(s,x+18,y+126,`${traceLabel} is on the extended lines (t = ${fmt(t)} from ${baseNameA}).`,'result-value');
+   }
+  }else{
+   const liesOnPlane=Math.abs(offsetA)<1e-9&&Math.abs(offsetB)<1e-9;
+   txt(s,x+18,y+126,liesOnPlane?`The line lies in ${traceLabel==='VT'?'VP':'HP'}; no unique trace point.`:`The line is parallel to ${traceLabel==='VT'?'VP':'HP'}; no finite ${traceLabel}.`,'result-value');
+  }
+ }
+ if(stage>=8){
+  txt(s,x+18,y+h-54,`Angle with folding edge = ${fmt(Math.atan2(Math.abs(offsetB-offsetA),baseLength||1e-12)*180/Math.PI)}°`,'result-value');
+  txt(s,x+18,y+h-30,'The unfolded diagonal is the true length.','result-muted');
+ }
+}
+function drawTrapezoidalStage(s,m,stage){
+ clearSvg(s);
+ txt(s,28,30,'ROTATING TRAPEZOIDAL-PLANE METHOD · FIRST-ANGLE','label');
+ lineSvg(s,[28,42],[972,42],'#94a3b8',1.1,'5 4');
+ const P=m.A,Q=m.B;
+ const fv=Math.hypot(Q.x-P.x,Q.z-P.z),tv=Math.hypot(Q.x-P.x,Q.y-P.y);
+ drawTrapezoidPanel(s,{
+  x:25,y:58,w:465,h:425,title:'VP TRAPEZOID · obtains φ and VT',
+  baseLabel:'Front view / folding edge',traceLabel:'VT',baseLength:fv,offsetA:P.y,offsetB:Q.y,
+  baseNameA:`${(m.nameA||'P').toLowerCase()}′`,baseNameB:`${(m.nameB||'Q').toLowerCase()}′`,
+  pointNameA:`${(m.nameA||'P').toLowerCase()}₁`,pointNameB:`${(m.nameB||'Q').toLowerCase()}₁`
+ },stage);
+ drawTrapezoidPanel(s,{
+  x:510,y:58,w:465,h:425,title:'HP TRAPEZOID · obtains θ and HT',
+  baseLabel:'Top view / folding edge',traceLabel:'HT',baseLength:tv,offsetA:P.z,offsetB:Q.z,
+  baseNameA:(m.nameA||'P').toLowerCase(),baseNameB:(m.nameB||'Q').toLowerCase(),
+  pointNameA:`${(m.nameA||'P').toLowerCase()}₂`,pointNameB:`${(m.nameB||'Q').toLowerCase()}₂`
+ },stage);
+ if(stage>=8){
+  const trueVP=Math.hypot(fv,Q.y-P.y),trueHP=Math.hypot(tv,Q.z-P.z);
+  txt(s,30,520,`Check: VP trapezoid TL = ${fmt(trueVP)} mm · HP trapezoid TL = ${fmt(trueHP)} mm · solver TL = ${fmt(m.L)} mm`,'label');
+ }else{
+  txt(s,30,520,'Unfolded auxiliary planes are shown schematically; construction distances and calculated geometry are to scale within each panel.','small');
+ }
+}
+function switchConstructionMethod(){
+ if(!current||!current.rotationSteps)return;
+ const method=$('constructionMethod').value;
+ if(method==='trapezoid'){
+  $('constructionMethod').value='rotation';
+  $('methodHelp').textContent='Trapezoidal mode is awaiting the classroom reference you said you would send. GeoDraft will not show an unverified trapezoidal drawing.';
+  $('status').textContent='Trapezoidal construction is paused until the college notebook sequence is supplied and verified.';
+  return;
+ }
+ if(method==='trapezoid'){
+  walkSteps=makeTrapezoidSteps(current);
+  current.drawStage=stage=>drawTrapezoidalStage($('mainDrawing'),current,stage);
+  current.activeConstructionMethod='trapezoid';
+  $('viewTitle').textContent='Rotating Trapezoidal-Plane Method';
+  $('viewSub').textContent=`Two unfolded trapezoids · TL ${fmt(current.L)} mm · θ ${fmt(current.theta)}° · φ ${fmt(current.phi)}°`;
+  $('checkpoint').textContent='The VP trapezoid gives true length and φ/VT; the HP trapezoid independently gives true length and θ/HT.';
+  $('methodHelp').textContent='The same 3D line is unfolded in two auxiliary planes: one attached to VP and one attached to HP. The two diagonals must give the same true length.';
+  const z=lineSummary(current);
+  showInterpretation(current.modelTitle||'Straight-line projections','Rotating trapezoidal-plane method',z.given,z.findings,z.note,z.results);
+ }else{
+  walkSteps=current.rotationSteps.slice();
+  current.drawStage=current.rotationDrawStage;
+  current.activeConstructionMethod='rotation';
+  $('viewTitle').textContent=current.rotationViewTitle;
+  $('viewSub').textContent=current.rotationViewSub;
+  $('checkpoint').textContent=current.rotationCheckpoint;
+  $('methodHelp').textContent='Rotation method is available and retained. Trapezoidal mode is temporarily disabled until your college construction sequence is verified.';
+  const z=lineSummary(current);
+  showInterpretation(current.modelTitle||'Straight-line projections','Line rotation method',z.given,z.findings,z.note,z.results);
+ }
+ walkIndex=0;
+ setSteps(walkSteps.map((v,i)=>`${i+1}. ${v.title} — ${v.desc}`));
+ updateWalkthrough();
+}
+
 function updateWalkthrough(){
  const total=walkSteps.length,step=walkSteps[walkIndex];
  $("walkCount").textContent=total?`${walkIndex+1} / ${total}`:"0 / 0";
@@ -290,30 +702,673 @@ function updateWalkthrough(){
  $("walkDescription").textContent=step?step.desc:"Each step will explain what to draw, where to mark it, and why it is needed.";
  $("prevStep").disabled=!total||walkIndex===0;$("nextStep").disabled=!total||walkIndex===total-1;
  $("nextStep").textContent=total&&walkIndex===total-1?"Construction complete":"Next step →";
- if(current)drawMain(current,current.kind==="point"?walkIndex:walkIndex);
+ if(current){if(current.drawStage)current.drawStage(walkIndex);else if(current.drawAlphaBetaStage)current.drawAlphaBetaStage(walkIndex);else drawMain(current,walkIndex);}
 }
 function setSteps(items){$('projectionSteps').innerHTML='';$('constructionSteps').innerHTML='';items.forEach((t,i)=>{const a=document.createElement('li');a.textContent=t;$('projectionSteps').appendChild(a);const b=document.createElement('li');b.textContent=t;$('constructionSteps').appendChild(b)})}
+
+function parseAlphaBetaHeightLine(s){
+ // Recognize the common KTU wording: plan/top and elevation/front view angles
+ // are given to XY, one end is at the XY origin, and the other has a height.
+ const angleValues=[...s.matchAll(/(\d+(?:\.\d+)?)\s*(?:deg|°)/g)].map(m=>Number(m[1]));
+ const hasViewPair=/\b(?:top|plan)\b[\s\S]{0,140}\b(?:front|elevation)\b|\b(?:front|elevation)\b[\s\S]{0,140}\b(?:top|plan)\b/.test(s)
+   || /\b(?:top|plan)\s+(?:and|&)\s+(?:front|elevation)\s+views?\b/.test(s)
+   || /\b(?:top|plan)\s+and\s+elevations?\b/.test(s);
+ if(!hasViewPair||angleValues.length<2)return null;
+ const beta=angleValues[0],alpha=angleValues[1];
+ if(beta<=0||beta>=90||alpha<=0||alpha>=90)throw Error('The plan and elevation angles to XY must each be between 0° and 90° for this construction.');
+ const bothAtOrigin=/\bone\s+end\b[\s\S]{0,100}\b(?:on|lies?\s+at|is\s+at)\s+(?:(?:the|both)\s+)*(?:intersection\s+of\s+)?(?:both\s+)?hp\b[\s\S]{0,35}\bvp\b/.test(s)
+  ||/\bone\s+end\b[\s\S]{0,70}\b(?:on|at)\s+both\s+(?:the\s+)?hp\s+and\s+(?:the\s+)?vp\b/.test(s)
+  ||/\bone\s+end\b[\s\S]{0,45}\bxy\b/.test(s)
+  ||/\bone\s+end\b[\s\S]{0,60}\bintersection\s+of\s+(?:the\s+)?hp\s+and\s+(?:the\s+)?vp\b/.test(s);
+ if(!bothAtOrigin)return null;
+ const otherHeight=/\b(?:other|remaining|second)\s+end\b[\s\S]{0,90}?\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(above|below)\s*(?:the\s*)?hp\b/.exec(s)
+  ||/\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(above|below)\s*(?:the\s*)?hp\b/.exec(s);
+ if(!otherHeight)return null;
+ const height=mm(Number(otherHeight[1]),otherHeight[2]||'mm')*(otherHeight[3]==='below'?-1:1);
+ const d=Math.PI/180,x=Math.abs(height)/Math.tan(alpha*d),y=x*Math.tan(beta*d),z=height;
+ const L=Math.sqrt(x*x+y*y+z*z),theta=Math.asin(Math.abs(z)/L)/d,phi=Math.asin(Math.abs(y)/L)/d;
+ const names=readEndpointLabels(s);
+ return{kind:'line',modelTitle:'Model 1 · view angles and one endpoint height',nameA:names.nameA,nameB:names.nameB,trueLengthGiven:false,L,theta,phi,A:{x:0,y:0,z:0},B:{x,y,z},dx:x,dy:y,dz:z,alpha,beta,fvLen:Math.hypot(x,z),tvLen:Math.hypot(x,y),hpTrace:{x:0,y:0,z:0},vpTrace:{x:0,y:0,z:0},derivedFromViewAngles:true};
+}
+
+function renderAlphaBeta(m){
+ const f=fmt,h=Math.abs(m.B.z),x=m.B.x,y=m.B.y,sc=3.0,ox=145,xy=205;
+ const bx=ox+x*sc,by=xy+y*sc,bfy=xy-h*sc;
+ drawProjection('front',[[m.A.x,m.A.z],[m.B.x,m.B.z]],[`${m.nameA}′`,`${m.nameB}′`],'fv');
+ drawProjection('top',[[m.A.x,m.A.y],[m.B.x,m.B.y]],[m.nameA,m.nameB],'tv');
+ walkSteps=[
+  {title:'Read the given information',desc:`Top-view angle β = ${f(m.beta)}°; front-view angle α = ${f(m.alpha)}°. ${m.nameA} lies on both HP and VP, so its top and front views coincide at XY. ${m.nameB} is ${f(h)} mm above HP.`},
+  {title:'Draw XY and mark the first endpoint',desc:`Draw XY. Mark ${m.nameA.toLowerCase()} and ${m.nameA.toLowerCase()}′ together at the intersection of HP and VP.`},
+  {title:'Draw the given front-view and top-view angle rays',desc:`From ${m.nameA.toLowerCase()}, draw the front-view ray at α = ${f(m.alpha)}° above XY and the top-view ray at β = ${f(m.beta)}° below XY.`},
+  {title:'Draw the height locus',desc:`Draw a horizontal locus ${f(h)} mm above XY. Its intersection with the front-view ray locates ${m.nameB.toLowerCase()}′.`},
+  {title:'Project to locate the top view',desc:`Through ${m.nameB.toLowerCase()}′ draw a projector perpendicular to XY. Its intersection with the top-view ray gives ${m.nameB.toLowerCase()}.`},
+  {title:'Complete both apparent views',desc:`Join ${m.nameA.toLowerCase()}′${m.nameB.toLowerCase()}′ for the front view and ${m.nameA.toLowerCase()}${m.nameB.toLowerCase()} for the top view.`},
+  {title:'Calculate the true length',desc:`Δx = ${f(Math.abs(m.dx))} mm, Δy = ${f(Math.abs(m.dy))} mm and Δz = ${f(Math.abs(m.dz))} mm. TL = √(Δx² + Δy² + Δz²) = √(${f(Math.abs(m.dx))}² + ${f(Math.abs(m.dy))}² + ${f(Math.abs(m.dz))}²) = ${f(m.L)} mm.`},
+  {title:'Draw the calculated true length',desc:`The calculated TL is ${f(m.L)} mm. Draw the two true-length construction rays from ${m.nameA.toLowerCase()}′ and ${m.nameA.toLowerCase()} using θ = ${f(m.theta)}° and φ = ${f(m.phi)}°, and label both TL.`},
+  {title:'Determine the true inclinations',desc:`θ with HP = sin⁻¹(|Δz|/TL) = ${f(m.theta)}°. φ with VP = sin⁻¹(|Δy|/TL) = ${f(m.phi)}°.`},
+  {title:'Locate the traces',desc:`${m.nameA} is the common horizontal and vertical trace because it lies on both HP and VP. Mark HT = VT = ${m.nameA}.`}
+ ];
+ m.steps=walkSteps;m.tlDrawStep=7;
+ // The endpoint found from the given view angles is known by the early steps.
+ // Keep this construction on the same SVG while the classroom rotation layers are added.
+ m.endpointStep=4;
+ appendClassroomRotationSteps(m);walkSteps=m.steps;
+ m.drawStage=stage=>drawClassroomRotation($('mainDrawing'),m,stage);
+ m.resultDrawStep=m.steps.length-1;
+ $('viewTitle').textContent='Line · direct angle construction + classroom rotation';
+ $('viewSub').textContent=`α ${f(m.alpha)}° · β ${f(m.beta)}° · height ${f(h)} mm · TL ${f(m.L)} mm`;
+ $('results').textContent=`True length: ${f(m.L)} mm | FV: ${f(m.fvLen)} mm | TV: ${f(m.tvLen)} mm | θ: ${f(m.theta)}° | φ: ${f(m.phi)}° | HT = VT = ${m.nameA}`;
+ $('quadrant').textContent='First quadrant; first endpoint lies on both HP and VP.';
+ $('checkpoint').textContent='The first stages locate the endpoint from the given view angles and height; the later stages reproduce the TL-ray, EL/PL transfer and rotation-arc construction.';
+ setSteps(m.steps.map((v,i)=>`${i+1}. ${v.title} — ${v.desc}`));
+ walkIndex=0;current=m;m.drawStage(0);
+ showInterpretation(m.modelTitle,'View-angle / locus + classroom rotation method',[`Top-view angle β = ${f(m.beta)}° to XY`,`Front-view angle α = ${f(m.alpha)}° to XY`,`${m.nameA} lies on HP and VP`,`${m.nameB} is ${f(h)} mm above HP`,`Line lies in the first quadrant`],['Front view and top view','True length (calculated)','True inclinations θ and φ','Horizontal and vertical traces'],'The true length is calculated from the endpoint differences. The later construction stages show the classroom-style true-length rays, projected auxiliary points, EL/PL transfer and rotation arcs.',[`True length = ${f(m.L)} mm`,`Front-view length / EL = ${f(m.fvLen)} mm`,`Top-view length / PL = ${f(m.tvLen)} mm`,`θ with HP = ${f(m.theta)}°`,`φ with VP = ${f(m.phi)}°`,`HT = VT = ${m.nameA}`]);
+ $('status').textContent='Question understood. One continuous canvas will build the endpoint construction, true-length rays, auxiliary projections, EL/PL transfer and rotation arcs.';
+ registerLineMethods(m,m.drawStage);setSolutionControls(true);updateWalkthrough();
+}
+
+function showInterpretation(modelTitle,method,given,findings,note='',results=[]){
+ const panel=$('interpretation');panel.hidden=false;
+ $('analysisModel').textContent=modelTitle;$('analysisMethod').textContent=method;
+ const fill=(id,items)=>{const ul=$(id);ul.innerHTML='';items.forEach(item=>{const li=document.createElement('li');li.textContent=item;ul.appendChild(li)})};
+ fill('givenList',given);fill('findList',findings);fill('analysisResults',results);
+ $('analysisNote').hidden=!note;$('analysisNote').textContent=note;
+}
+function readLineLength(s){
+ const patterns=[
+  /\b(?:true\s+length|tl)\s+of\s+(?:the\s+)?line\s*(?:is|equals|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/,
+  /\b(?:true\s+length|tl|length)\s*(?:(?:of\s+[a-z]{1,3}\s+)?(?:is|equals|=)|of)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/,
+  /\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|in\s+length)\b/
+ ];
+ for(const re of patterns){const m=s.match(re);if(m)return mm(Number(m[1]||m[3]),m[2]||m[4]||'mm')}
+ return null;
+}
+function readInclination(s,plane){
+ const p=plane==='hp'?'hp':'vp';
+ const m=s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:to|with|at)\\s*(?:the\\s+)?'+p+'\\b'))
+   ||s.match(new RegExp('\\b'+p+'\\s+(?:inclination|angle)\\s*(?:is|=)?\\s*(\\d+(?:\\.\\d+)?)\\s*deg\\b'));
+ return m?Number(m[1]):null;
+}
+function readViewAngle(s,view){
+ const key=view==='fv'?'elevation':'plan';
+ const m=s.match(new RegExp('\\b'+key+'\\b[\\s\\S]{0,75}?(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:with|to)\\s*xy\\b'))
+  ||s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:with|to)\\s*xy\\b[\\s\\S]{0,75}\\b'+key+'\\b'));
+ return m?Number(m[1]):null;
+}
+function readViewLength(s,view){
+ const key=view==='fv'?'(?:fv|elevation|front\\s+view)':'(?:tv|plan|top\\s+view)';
+ const patterns=[
+  new RegExp('\\b'+key+'\\b(?:\\s+(?:length|measures?|measuring))?\\s*(?:of|is|=|measures?)?\\s*(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\s*(?:long)?\\b'),
+  new RegExp('\\b'+key+'\\b[\\s\\S]{0,35}?(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\s*(?:long)?\\b')
+ ];
+ for(const re of patterns){const m=s.match(re);if(m)return mm(Number(m[1]),m[2]||'mm')}
+ return null;
+}
+function readPairedViewLengths(s){
+ const m=s.match(/\bplan\s+and\s+elevation\s+measures?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
+ if(m)return{tv:mm(Number(m[1]),m[2]||'mm'),fv:mm(Number(m[3]),m[4]||m[2]||'mm')};
+ // Normalized KTU wording may appear as "fv length 80 mm" / "tv length 70 mm"
+ // and may state the front view before the top view.
+ const fvMatch=s.match(/\b(?:fv|elevation|front\s+view)\s+(?:length\s*)?(?:of|is|equals|=|measures?)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/);
+ const tvMatch=s.match(/\b(?:tv|plan|top\s+view)\s+(?:length\s*)?(?:of|is|equals|=|measures?)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/);
+ if(fvMatch&&tvMatch)return{tv:mm(Number(tvMatch[1]),tvMatch[2]||'mm'),fv:mm(Number(fvMatch[1]),fvMatch[2]||'mm')};
+ const m2=s.match(/\b(?:top\s+view|plan)\b[\s\S]{0,55}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?[\s\S]{0,55}\b(?:front\s+view|elevation)\b[\s\S]{0,35}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
+ return m2?{tv:mm(Number(m2[1]),m2[2]||'mm'),fv:mm(Number(m2[3]),m2[4]||m2[2]||'mm')}:null;
+}
+function collectEndpointOffsets(s){
+ const hpRe=/(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:in\s+)?(above|below)\s*(?:the\s*)?hp\b/g;
+ const vpRe=/(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(in\s+front\s+of|front\s+of|ahead\s+of|behind)\s*(?:the\s*)?vp\b/g;
+ const hp=[],vp=[];let m;
+ while((m=hpRe.exec(s)))hp.push({value:mm(Number(m[1]),m[2]||'mm'),sign:m[3]==='above'?1:-1});
+ while((m=vpRe.exec(s)))vp.push({value:mm(Number(m[1]),m[2]||'mm'),sign:m[3]==='behind'?-1:1});
+ return{hp,vp};
+}
+function readProjectorGap(s){
+ const m=s.match(/\bdistance\s+between\b[\s\S]{0,45}?\bprojectors?\b[\s\S]{0,45}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/)
+  ||s.match(/\bprojectors?\s+(?:are\s+)?(?:\d+(?:\.\d+)?\s*(mm|cm|m)?\s+)?apart\s*(?:by\s*)?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
+ if(!m)return null;
+ const n=Number(m[1]||m[2]);const unit=m[2]&&m[1]?m[2]:(m[3]||'mm');return mm(n,unit);
+}
+function quadrantSigns(s,letter){
+ const re=new RegExp('\\b'+letter+'\\b[\\s\\S]{0,55}?\\b(first|1st|second|2nd|third|3rd|fourth|4th)\\s+quadrant\\b');
+ const m=s.match(re);if(!m)return null;
+ const q=/^(first|1st)$/.test(m[1])?1:/^(second|2nd)$/.test(m[1])?2:/^(third|3rd)$/.test(m[1])?3:4;
+ return{y:q===1||q===4?1:-1,z:q===1||q===2?1:-1,q};
+}
+function quadrantFor(y,z){if(Math.abs(z)<1e-7&&Math.abs(y)<1e-7)return'on XY (HP and VP)';if(Math.abs(z)<1e-7)return y>0?'on HP, in front of VP':'on HP, behind VP';if(Math.abs(y)<1e-7)return z>0?'above HP, in VP':'below HP, in VP';return z>0?(y>0?'first quadrant':'second quadrant'):(y<0?'third quadrant':'fourth quadrant')}
+function readEndpointLabels(s){
+ const reserved=new Set(['is','of','in','to','an','at','on','by','hp','vp','xy']);
+ const direct=[...s.matchAll(/\bline\s+([a-z]{2})\b/gi)].find(v=>!reserved.has(v[1]));
+ if(direct)return{nameA:direct[1][0].toUpperCase(),nameB:direct[1][1].toUpperCase()};
+ const separated=s.match(/\bline\s+([a-z])\s*[-–]\s*([a-z])\b/i);
+ if(separated)return{nameA:separated[1].toUpperCase(),nameB:separated[2].toUpperCase()};
+ const byLength=s.match(/\blength\s+of\s+([a-z])\s*([a-z])\b/i);
+ return byLength?{nameA:byLength[1].toUpperCase(),nameB:byLength[2].toUpperCase()}:{nameA:'P',nameB:'Q'};
+}
+function drawSvgCard(s,x,y,w,h,title){
+ svg(s,'rect',{x,y,width:w,height:h,rx:12,fill:'#f8fbff',stroke:'#bfcee5','stroke-width':1.4});
+ txt(s,x+14,y+24,title,'result-heading');
+}
+function drawTrueLengthPanel(s,m,x=640,y=305,w=335,h=170){
+ drawSvgCard(s,x,y,w,h,'TL / EL / PL AND CONSTRUCTION KEY');
+ const rows=[`TL = ${fmt(m.L)} mm · blue rays at θ and φ`,`EL = ${fmt(m.fvLen)} mm · green front-view transfer`,`PL = ${fmt(m.tvLen)} mm · green top-view transfer`,'Orange arcs rotate EL and PL to locate final b′ / b'];
+ rows.forEach((row,i)=>txt(s,x+14,y+48+i*25,row,'result-value'));
+ txt(s,x+14,y+h-10,'Dark blue joined lines show the final FV and TV.','result-muted');
+}
+function drawLineResultsCard(s,m,rows,x=640,y=52,w=335,h=232){
+ drawSvgCard(s,x,y,w,h,'FINAL RESULTS');
+ rows.forEach((row,i)=>txt(s,x+14,y+49+i*21,row,'result-value'));
+}
+function appendClassroomRotationSteps(m){
+ m.steps=m.steps||[];
+ if(m._classroomRotationAdded)return m;
+ const f=fmt,A=m.nameA||'P',B=m.nameB||'Q',a=A.toLowerCase(),b=B.toLowerCase();
+ let tlIndex=m.steps.findIndex(st=>/draw the (?:(?:given|calculated) )?true length/i.test(st.title));
+ if(tlIndex<0)throw Error('The construction sequence is missing its true-length drawing step.');
+ const lociStep={title:'Draw parallel loci through the starting projections',desc:`Through ${a}′ and ${a}, draw thin horizontal lines parallel to XY. These two loci are the reference lines used to obtain the auxiliary projected points.`};
+ m.steps.splice(tlIndex,0,lociStep);tlIndex++;
+ const theta=m.theta||0,phi=m.phi||0;
+ const projectStep={title:'Project the auxiliary true-length endpoints',desc:`From ${a}′ and ${a}, use the two TL rays already drawn. Through ${b}₁′ draw a projector perpendicular to XY down to the locus through ${a}; mark ${b}₁. Through ${b}₂ draw a projector perpendicular to XY up to the locus through ${a}′; mark ${b}₂′.`};
+ const apparentStep={title:'Obtain and mark EL and PL',desc:`Measure the horizontal distance ${a}′–${b}₂′ as the elevation length (EL / FV) = ${f(m.fvLen)} mm. Measure ${a}–${b}₁ as the plan length (PL / TV) = ${f(m.tvLen)} mm. Draw these two apparent-length segments clearly.`};
+ const rotateStep={title:'Rotate EL and PL to locate the final endpoint',desc:`Through ${b}₁′ and ${b}₂ draw additional horizontal loci parallel to XY. With centre ${a}′ and radius EL = ${f(m.fvLen)} mm, draw the rotation arc to meet the upper auxiliary locus at final ${b}′. With centre ${a} and radius PL = ${f(m.tvLen)} mm, draw the second arc to meet the lower auxiliary locus at final ${b}.`};
+ const joinStep={title:'Join the final front and top views',desc:`Join ${a}′${b}′ to obtain the final front view, and join ${a}${b} to obtain the final top view. Darken only these final projection lines; retain XY, loci, projectors and rotation arcs as thin construction lines.`};
+ m.steps.splice(tlIndex+1,0,projectStep,apparentStep,rotateStep,joinStep);
+ m._classroomRotationAdded=true;
+ m.classroomRotationIndices={
+  loci:tlIndex-1,tlDraw:tlIndex,
+  project:tlIndex+1,apparent:tlIndex+2,rotate:tlIndex+3,join:tlIndex+4,
+  endpoint:m.endpointStep??999
+ };
+ return m;
+}
+function ensureTrueLengthSteps(m,given){
+ const all=(m.steps||[]).slice();
+ let prepCount=all.length;
+ const title=m.modelTitle||'';
+ if(/Model 2\b/.test(title))prepCount=5;
+ else if(/Model 3\b/.test(title))prepCount=5;
+ else if(/Model 4\b/.test(title))prepCount=6;
+ else if(/Model 5\b|Model 6\b/.test(title))prepCount=5;
+ else if(/Model 7\b/.test(title))prepCount=6;
+ else if(/Model 8\b/.test(title))prepCount=5;
+ else if(/Model 9\b/.test(title))prepCount=5;
+ else if(/Model 10\b/.test(title))prepCount=7;
+ let prep=all.slice(0,prepCount);
+ // Coordinate-pair models need their derived TL calculation retained after both endpoints are located.
+ if(/Model 5\b|Model 6\b/.test(title)){
+  const calc=all.find(st=>/calculate the true length/i.test(st.title));
+  const incl=all.find(st=>/determine the true inclinations/i.test(st.title));
+  if(calc)prep.push(calc);
+  if(incl)prep.push(incl);
+ }
+ // Change two older step descriptions so the final views are not joined before the classroom construction is complete.
+ if(/Model 4\b/.test(title)){
+  const k=prep.findIndex(st=>/draw both projectors and projections/i.test(st.title));
+  if(k>=0)prep[k]={title:'Locate both endpoints on their projectors',desc:all[k].desc.replace(/Join both views\.?/i,'Do not darken or join the views yet; the final front and top views will be completed after the auxiliary-point and rotation construction.')};
+ }
+ if(/Model 8\b/.test(title)){
+  const k=prep.findIndex(st=>/locate .*draw the views/i.test(st.title));
+  if(k>=0)prep[k]={title:'Locate the second endpoint on its projector',desc:all[k].desc.replace(/Join c′d′ and cd\./i,'Mark d′ and d on their projector. Keep the final joining lines for the last construction stage.')};
+ }
+ // Locate the step at which the model-specific endpoint has been fully identified.
+ let endpoint=prep.findIndex(st=>/locate (?:the second endpoint|q in both views|both endpoints|d and draw|the two endpoints)|locate b from|draw both projectors and projections/i.test(st.title));
+ if(endpoint<0)endpoint=prep.length-1;
+ m.steps=prep;
+ const hasCalc=m.steps.some(st=>/calculate the true length|find the true length/i.test(st.title));
+ if(!given&&!hasCalc){
+  const dx=Math.abs(m.dx),dy=Math.abs(m.dy),dz=Math.abs(m.dz);
+  m.steps.push({title:'Calculate the true length',desc:`Use the three perpendicular components: Δx = ${fmt(dx)} mm, Δy = ${fmt(dy)} mm, and Δz = ${fmt(dz)} mm. TL = √(Δx² + Δy² + Δz²) = √(${fmt(dx)}² + ${fmt(dy)}² + ${fmt(dz)}²) = ${fmt(m.L)} mm.`});
+ }
+ m.endpointStep=Math.max(1,endpoint);
+ const calcIndex=m.steps.findIndex(st=>/calculate the true length|find the true length/i.test(st.title));
+ const drawTitle=given?'Draw the given true length':'Draw the calculated true length';
+ m.steps.push({title:drawTitle,desc:given
+  ?`The question gives TL = ${fmt(m.L)} mm. Set off this full true-length value in the construction; do not substitute the shorter FV or TV length.`
+  :`The true length has been calculated as ${fmt(m.L)} mm. Now set off this full length in the two true-length construction rays; label both TL = ${fmt(m.L)} mm.`});
+ m.trueLengthGiven=!!given;
+ m.tlDrawStep=m.steps.length-1;
+ appendClassroomRotationSteps(m);
+ m.steps.push({title:'Locate traces and review the final result',desc:`Horizontal trace (HT): ${m.hpTrace?`x = ${fmt(m.hpTrace.x)} mm`:'no finite HT'}. Vertical trace (VT): ${m.vpTrace?`x = ${fmt(m.vpTrace.x)} mm`:'no finite VT'}. Check the final TL, EL, PL, θ, φ, α and β in the result box.`});
+ m.resultDrawStep=m.steps.length-1;
+ return m;
+}
+function lineSvg(s,a,b,stroke='#2563eb',width=2,dash=''){
+ svg(s,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,'stroke-width':width,'stroke-linecap':'round',...(dash?{'stroke-dasharray':dash}:{})});
+}
+function dotOffset(s,p,label,dx=9,dy=-9){
+ svg(s,'circle',{cx:p[0],cy:p[1],r:5.5,class:'point'});txt(s,p[0]+dx,p[1]+dy,label,'point-tag');
+}
+function drawArc(s,center,r,end,stroke='#d97706'){
+ if(!(r>0.5))return;
+ const start=[center[0]+r,center[1]],ang=Math.atan2(end[1]-center[1],end[0]-center[0]);
+ const sweep=ang<0?0:1,large=Math.abs(ang)>Math.PI?1:0;
+ svg(s,'path',{d:`M ${start[0]} ${start[1]} A ${r} ${r} 0 ${large} ${sweep} ${end[0]} ${end[1]}`,fill:'none',stroke,'stroke-width':2,'stroke-linecap':'round'});
+}
+function drawClassroomRotation(s,m,stage){
+ const f=fmt,P=m.A,Q=m.B,idx=m.classroomRotationIndices||{};
+ const L=m.L,dx=m.dx,dy=m.dy,dz=m.dz,theta=m.theta*Math.PI/180,phi=m.phi*Math.PI/180;
+ const maxCoord=Math.max(Math.abs(P.y),Math.abs(Q.y),Math.abs(P.z),Math.abs(Q.z),1);
+ const scale=Math.min(2.85,390/Math.max(L,1),112/maxCoord),xy=275,x0=92;
+ const x1=x0+dx*scale,yAF=xy-P.z*scale,yAT=xy+P.y*scale;
+ const bF=[x1,xy-Q.z*scale],bT=[x1,xy+Q.y*scale];
+ const sZ=Math.sign(dz)||1,sY=Math.sign(dy)||1;
+ const b1p=[x0+L*Math.cos(theta)*scale,yAF-sZ*L*Math.sin(theta)*scale];
+ const b2=[x0+L*Math.cos(phi)*scale,yAT+sY*L*Math.sin(phi)*scale];
+ const b1=[b1p[0],yAT],b2p=[b2[0],yAF];
+ const aF=[x0,yAF],aT=[x0,yAT];
+ const showLoci=stage>=(idx.loci??999),showTL=stage>=(idx.tlDraw??999);
+ const showProject=stage>=(idx.project??999),showApparent=stage>=(idx.apparent??999);
+ const showRotate=stage>=(idx.rotate??999),showJoin=stage>=(idx.join??999);
+ clearSvg(s);
+ ln(s,[28,xy],[625,xy],'xy');txt(s,8,xy+4,'XY','label');
+ txt(s,38,30,'CLASSROOM ROTATION CONSTRUCTION · FIRST-ANGLE','label');
+ if(stage>=1){
+  if(Math.abs(yAF-yAT)<0.5)dotOffset(s,aF,`${m.nameA.toLowerCase()} / ${m.nameA.toLowerCase()}′`,10,-14);
+  else{dotOffset(s,aF,`${m.nameA.toLowerCase()}′`,-24,-16);dotOffset(s,aT,m.nameA.toLowerCase(),-24,20);}
+ }
+ // Model 1 starts from given FV/TV angles and a known endpoint height.
+ // Re-render these initial construction elements on every later stage so the
+ // canvas accumulates the rotation construction instead of switching drawings.
+ if(m.derivedFromViewAngles){
+  if(stage>=2){
+   lineSvg(s,aF,bF,'#64748b',1.35,'6 5');
+   lineSvg(s,aT,bT,'#64748b',1.35,'6 5');
+   const mxF=(aF[0]+bF[0])/2,myF=(aF[1]+bF[1])/2;
+   const mxT=(aT[0]+bT[0])/2,myT=(aT[1]+bT[1])/2;
+   txt(s,mxF+8,myF-12,`α = ${f(m.alpha)}° · FV`,'small');
+   txt(s,mxT+8,myT+17,`β = ${f(m.beta)}° · TV`,'small');
+  }
+  if(stage>=3){
+   lineSvg(s,[28,bF[1]],[625,bF[1]],'#94a3b8',1.25,'4 4');
+   txt(s,34,Math.max(47,bF[1]-8),`${f(Math.abs(Q.z))} mm above XY · height locus`,'small');
+  }
+  if(stage>=5 && stage<(idx.join??999)){
+   lineSvg(s,aF,bF,'#1d4ed8',2.0,'4 3');
+   lineSvg(s,aT,bT,'#0f9f76',2.0,'4 3');
+  }
+ }
+ if(showLoci){
+  lineSvg(s,[32,yAF],[625,yAF],'#94a3b8',1.2,'6 5');
+  lineSvg(s,[32,yAT],[625,yAT],'#94a3b8',1.2,'6 5');
+  txt(s,455,Math.max(48,yAF-7),`${m.nameA.toLowerCase()}′ locus ∥ XY`,'small');
+  txt(s,455,Math.min(455,yAT+15),`${m.nameA.toLowerCase()} locus ∥ XY`,'small');
+ }
+ if(stage>=(idx.endpoint??999)&&stage<(idx.rotate??999)){
+  lineSvg(s,[x1,48],[x1,500],'#94a3b8',1.1,'4 5');
+  dotOffset(s,bF,`${m.nameB.toLowerCase()}′`,10,-17);
+  dotOffset(s,bT,m.nameB.toLowerCase(),10,21);
+ }
+ if(showTL){
+  lineSvg(s,aF,b1p,'#2563eb',2.6);lineSvg(s,aT,b2,'#2563eb',2.6);
+  dotOffset(s,b1p,`${m.nameB.toLowerCase()}₁′`,9,-18);
+  dotOffset(s,b2,`${m.nameB.toLowerCase()}₂`,9,21);
+  const t1=[aF[0]+(b1p[0]-aF[0])*0.38,aF[1]+(b1p[1]-aF[1])*0.38];
+  const t2=[aT[0]+(b2[0]-aT[0])*0.38,aT[1]+(b2[1]-aT[1])*0.38];
+  txt(s,t1[0]-4,t1[1]-20,'TL','measure-label');
+  txt(s,t2[0]-4,t2[1]+24,'TL','measure-label');
+  txt(s,Math.min(600,x0+10),Math.max(48,yAF-38),'θ','small');
+  txt(s,Math.min(600,x0+10),Math.min(520,yAT+48),'φ','small');
+ }
+ if(showProject){
+  lineSvg(s,[b1p[0],48],[b1p[0],500],'#94a3b8',1.1,'4 5');
+  lineSvg(s,[b2[0],48],[b2[0],500],'#94a3b8',1.1,'4 5');
+  lineSvg(s,b1p,b1,'#94a3b8',1.4,'5 4');lineSvg(s,b2,b2p,'#94a3b8',1.4,'5 4');
+  dotOffset(s,b1,`${m.nameB.toLowerCase()}₁`,9,21);
+  dotOffset(s,b2p,`${m.nameB.toLowerCase()}₂′`,-38,-16);
+ }
+ if(showApparent){
+  lineSvg(s,aF,b2p,'#0f9f76',2.6);lineSvg(s,aT,b1,'#0f9f76',2.6);
+  const elx=aF[0]+(b2p[0]-aF[0])*0.30,plx=aT[0]+(b1[0]-aT[0])*0.30;
+  txt(s,elx,Math.max(48,yAF-32),'EL','measure-label');
+  txt(s,plx,Math.min(535,yAT+34),'PL','measure-label');
+ }
+ if(showRotate){
+  lineSvg(s,[28,b1p[1]],[625,b1p[1]],'#94a3b8',1.2,'6 5');
+  lineSvg(s,[28,b2[1]],[625,b2[1]],'#94a3b8',1.2,'6 5');
+  drawArc(s,aF,m.fvLen*scale,bF);drawArc(s,aT,m.tvLen*scale,bT);
+  dotOffset(s,bF,`${m.nameB.toLowerCase()}′`,-30,-18);
+  dotOffset(s,bT,m.nameB.toLowerCase(),-27,20);
+ }
+ if(showJoin){
+  lineSvg(s,aF,bF,'#1d4ed8',3.1);lineSvg(s,aT,bT,'#1d4ed8',3.1);
+ }
+ if(stage>=(m.resultDrawStep??999)){
+  const hp=m.hpTrace?`x ${f(m.hpTrace.x)} mm`:'no finite HT',vp=m.vpTrace?`x ${f(m.vpTrace.x)} mm`:'no finite VT';
+  drawLineResultsCard(s,m,[`TL = ${f(m.L)} mm`,`EL / FV = ${f(m.fvLen)} mm`,`PL / TV = ${f(m.tvLen)} mm`,`θ with HP = ${f(m.theta)}°`,`φ with VP = ${f(m.phi)}°`,`α (FV) = ${f(m.alpha)}°`,`β (TV) = ${f(m.beta)}°`,`HT: ${hp}`,`VT: ${vp}`],650,48,330,250);
+  drawTrueLengthPanel(s,m,650,310,330,165);
+ }
+ if(stage>=(m.resultDrawStep??999)){
+  const mark=(pt,label,dx=9,dy=-10)=>{if(pt[0]>28&&pt[0]<625&&pt[1]>48&&pt[1]<520){svg(s,'circle',{cx:pt[0],cy:pt[1],r:7,fill:'none',stroke:'#d97706','stroke-width':2.3});if(label)txt(s,pt[0]+dx,pt[1]+dy,label,'label');}};
+  const sameTrace=m.hpTrace&&m.vpTrace&&Math.abs(m.hpTrace.x-m.vpTrace.x)<1e-7&&Math.abs(m.hpTrace.y-m.vpTrace.y)<1e-7&&Math.abs(m.hpTrace.z-m.vpTrace.z)<1e-7;
+  if(sameTrace)mark([x0,xy],'',10,-13);
+  else{
+   if(m.hpTrace){const tx=x0+(m.hpTrace.x-P.x)*scale;mark([tx,xy+m.hpTrace.y*scale],'HT',9,18);}
+   if(m.vpTrace){const tx=x0+(m.vpTrace.x-P.x)*scale;mark([tx,xy-m.vpTrace.z*scale],'VT',-26,18);}
+  }
+ }
+}
+function finalizeSolvedModel(m){
+ const P=m.A,Q=m.B,dx=Q.x-P.x,dy=Q.y-P.y,dz=Q.z-P.z;
+ m.nameA=m.nameA||'P';m.nameB=m.nameB||'Q';
+ if(dx < -1e-7)throw Error('The second endpoint could not be placed consistently along the assumed projector direction.');
+ m.dx=dx;m.dy=dy;m.dz=dz;
+ m.L=Math.sqrt(dx*dx+dy*dy+dz*dz);
+ if(!(m.L>0))throw Error('The supplied data describe a zero-length line.');
+ m.fvLen=Math.hypot(dx,dz);m.tvLen=Math.hypot(dx,dy);
+ m.theta=Math.asin(Math.min(1,Math.abs(dz)/m.L))*180/Math.PI;
+ m.phi=Math.asin(Math.min(1,Math.abs(dy)/m.L))*180/Math.PI;
+ m.alpha=Math.atan2(Math.abs(dz),dx)*180/Math.PI;
+ m.beta=Math.atan2(Math.abs(dy),dx)*180/Math.PI;
+ m.hpTrace=traceAt(m,'hp');m.vpTrace=traceAt(m,'vp');
+ return m;
+}
+function parseExpandedLineModel(s){
+ const len=readLineLength(s),theta=readInclination(s,'hp'),phi=readInclination(s,'vp');
+ const offsets=collectEndpointOffsets(s),gap=readProjectorGap(s),names=readEndpointLabels(s);
+ const hasBothViewAngles=(readViewAngle(s,'fv')!==null&&readViewAngle(s,'tv')!==null);
+ // Model 5/6: both endpoint coordinates and end-projector separation are supplied.
+ if(gap!==null&&offsets.hp.length>=2&&offsets.vp.length>=2){
+  const P={x:0,y:offsets.vp[0].value*offsets.vp[0].sign,z:offsets.hp[0].value*offsets.hp[0].sign};
+  const Q={x:gap,y:offsets.vp[1].value*offsets.vp[1].sign,z:offsets.hp[1].value*offsets.hp[1].sign};
+  const isBehind=offsets.vp.every(v=>v.sign<0);
+  const title=isBehind?'Model 5 · both endpoint positions and projector gap':'Model 6 · both endpoint positions and projector gap';
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:title,method:'Coordinate / end-projector method',A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:false,notes:[],given:[`Projector separation = ${fmt(gap)} mm`,`A: ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and ${fmt(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP`,`B: ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP`],find:['Front view and top view','True length','True inclinations θ with HP and φ with VP','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'Interpret both endpoint positions',desc:`A is ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and ${fmt(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP. B is ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP. The end projectors are ${fmt(gap)} mm apart.`},
+   {title:'Draw XY and the first end projector',desc:'Draw XY. Through the first projector mark a′ at the signed HP distance and a at the signed VP distance, respecting first-angle placement.'},
+   {title:'Draw the second end projector',desc:`Measure ${fmt(gap)} mm along the reference direction and draw the second projector perpendicular to XY.`},
+   {title:'Locate b′ from the HP distance',desc:`On the second projector, mark b′ ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} XY according to B’s HP position.`},
+   {title:'Locate b from the VP distance',desc:`On the same projector, mark b ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'below':'above'} XY according to B’s VP position.`},
+   {title:'Join the two projections',desc:`Join a′b′ for the front view (${fmt(m.fvLen)} mm) and ab for the top view (${fmt(m.tvLen)} mm).`},
+   {title:'Calculate the true length',desc:`Use the three perpendicular coordinate differences: Δx = ${fmt(Math.abs(m.dx))} mm, Δy = ${fmt(Math.abs(m.dy))} mm, and Δz = ${fmt(Math.abs(m.dz))} mm. Therefore TL = √(Δx² + Δy² + Δz²) = √(${fmt(Math.abs(m.dx))}² + ${fmt(Math.abs(m.dy))}² + ${fmt(Math.abs(m.dz))}²) = ${fmt(m.L)} mm.`},
+   {title:'Determine the true inclinations',desc:`θ with HP = sin⁻¹(|Δz|/TL) = sin⁻¹(${fmt(Math.abs(m.dz))}/${fmt(m.L)}) = ${fmt(m.theta)}°. φ with VP = sin⁻¹(|Δy|/TL) = sin⁻¹(${fmt(Math.abs(m.dy))}/${fmt(m.L)}) = ${fmt(m.phi)}°.`},
+   {title:'Locate HT and VT',desc:`Extend the 3D line to z = 0 for HT and y = 0 for VT. ${m.hpTrace?`HT is at x = ${fmt(m.hpTrace.x)} mm.`:'The line is parallel to HP, so there is no finite HT.'} ${m.vpTrace?`VT is at x = ${fmt(m.vpTrace.x)} mm.`:'The line is parallel to VP, so there is no finite VT.'}`}
+  ];return m;
+ }
+ // Model 10: one endpoint is stated only as a distance from both principal planes.
+ // The side of each plane is not specified by that wording, so the solver uses
+ // a first-quadrant placement and records that assumption instead of hiding it.
+ const bothPlaneMatch=s.match(/\b(?:one\s+end|end\s+[a-z])\b[\s\S]{0,70}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:away\s+)?from\s+both\s+(?:the\s+)?(?:principal\s+planes(?:\s+of\s+projection)?|hp\s+and\s+vp)\b/);
+ if(len&&bothPlaneMatch&&offsets.hp.length>=1&&offsets.vp.length>=1){
+  const d=mm(Number(bothPlaneMatch[1]),bothPlaneMatch[2]||'mm');
+  const names2=readEndpointLabels(s);
+  const firstQuadrant=quadrantSigns(s,names2.nameA.toLowerCase())||{y:1,z:1,q:1};
+  const P={x:0,y:firstQuadrant.y*d,z:firstQuadrant.z*d};
+  const Q={x:0,y:offsets.vp[0].value*offsets.vp[0].sign,z:offsets.hp[0].value*offsets.hp[0].sign};
+  const dy=Q.y-P.y,dz=Q.z-P.z,dx2=len*len-dy*dy-dz*dz;
+  if(dx2 < -1e-7)throw Error('The two endpoint offsets and true length are inconsistent: their height and VP-distance changes already exceed the true length.');
+  Q.x=Math.sqrt(Math.max(0,dx2));
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'Model 10 · one endpoint measured from both principal planes',method:'Coordinate / endpoint-position method',A:P,B:Q,nameA:names2.nameA,nameB:names2.nameB,trueLengthGiven:true,notes:[`The phrase “${fmt(d)} mm from both principal planes” does not state whether the endpoint is above/below HP or in front of/behind VP. The displayed solution assumes ${names2.nameA} is in the first quadrant (above HP and in front of VP). Confirm this placement against the wording or your instructor's convention.`],given:[`True length = ${fmt(len)} mm`,`One endpoint is ${fmt(d)} mm from HP and ${fmt(d)} mm from VP (side unspecified)`,`Other endpoint: ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP`],find:['Projector separation','Front view and top view','True and apparent inclinations','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'Separate the known and assumed data',desc:`TL = ${fmt(len)} mm. ${names2.nameA} is ${fmt(d)} mm from both HP and VP. Because the question does not say which side of either plane, this construction assumes ${names2.nameA} is above HP and in front of VP. ${names2.nameB} is ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP.`},
+   {title:'Draw XY and locate the first endpoint',desc:`Draw XY. On the first projector, mark ${names2.nameA}′ ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} XY and ${names2.nameA} ${fmt(Math.abs(P.y))} mm ${P.y>=0?'below':'above'} XY using first-angle projection.`},
+   {title:'Calculate the endpoint differences',desc:`Δy = ${fmt(Q.y)} − (${fmt(P.y)}) = ${fmt(dy)} mm. Δz = ${fmt(Q.z)} − (${fmt(P.z)}) = ${fmt(dz)} mm. These are the signed changes in distance from VP and height from HP.`},
+   {title:'Find the distance between projectors',desc:`Use TL² = Δx² + Δy² + Δz². Therefore Δx = √(${fmt(len)}² − ${fmt(dy)}² − ${fmt(dz)}²) = ${fmt(Q.x)} mm. The given geometry is feasible because the radicand is non-negative.`},
+   {title:'Locate the second endpoint',desc:`Measure ${fmt(Q.x)} mm along XY from the first projector and draw the second projector. Mark ${names2.nameB}′ ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} XY and ${names2.nameB} ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'below':'above'} XY.`},
+   {title:'Complete the front and top views',desc:`Join ${names2.nameA}′${names2.nameB}′ to obtain FV = ${fmt(m.fvLen)} mm. Join ${names2.nameA}${names2.nameB} to obtain TV = ${fmt(m.tvLen)} mm.`},
+   {title:'Calculate the inclinations and traces',desc:`θ = sin⁻¹(|Δz|/TL) = ${fmt(m.theta)}°. φ = sin⁻¹(|Δy|/TL) = ${fmt(m.phi)}°. α = ${fmt(m.alpha)}° and β = ${fmt(m.beta)}°. HT: ${m.hpTrace?`x = ${fmt(m.hpTrace.x)} mm`:'no finite HT'}. VT: ${m.vpTrace?`x = ${fmt(m.vpTrace.x)} mm`:'no finite VT'}.`}
+  ];return m;
+ }
+ // Model 3: endpoints explicitly occupy first and second quadrants.
+ if(len&&theta!==null&&phi!==null&&/\b(?:first|1st)\s+quadrant\b/.test(s)&&/\b(?:second|2nd)\s+quadrant\b/.test(s)&&offsets.hp.length>=1&&offsets.vp.length>=1){
+  const P={x:0,y:offsets.vp[0].value*offsets.vp[0].sign,z:offsets.hp[0].value*offsets.hp[0].sign};
+  const dy=-len*Math.sin(phi*Math.PI/180),dz=len*Math.sin(theta*Math.PI/180);
+  const rem=len*len-dy*dy-dz*dz;if(rem < -1e-7)throw Error('The given θ and φ are inconsistent with the 100% true-length component relation.');
+  const dx=Math.sqrt(Math.max(0,rem));
+  const Q={x:dx,y:P.y+dy,z:P.z+dz};
+  if(Q.y>=-1e-7)throw Error('The given VP-distance change is not large enough to place Q behind VP as required for the second quadrant. Check the stated endpoint distance or VP inclination.');
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'Model 3 · line joining first and second quadrants',method:'True-length / true-inclination method',A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:true,notes:[],given:[`PQ true length = ${fmt(len)} mm`,`θ with HP = ${fmt(theta)}°; φ with VP = ${fmt(phi)}°`,`P: ${fmt(Math.abs(P.z))} mm above HP and ${fmt(Math.abs(P.y))} mm in front of VP`,`P is in the first quadrant; Q is in the second quadrant`],find:['Front view and top view','True inclinations / validate both given inclinations','Apparent inclinations','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'Read the quadrant condition',desc:'P is in the first quadrant (above HP and in front of VP). Q is in the second quadrant (above HP and behind VP). Therefore the line moves behind VP while remaining above HP.'},
+   {title:'Draw XY and locate P',desc:`Mark p′ ${fmt(Math.abs(P.z))} mm above XY and p ${fmt(Math.abs(P.y))} mm below XY on one projector.`},
+   {title:'Set the true-length components',desc:`For TL ${fmt(len)} mm, the vertical component is |Δz| = TL sin θ = ${fmt(Math.abs(dz))} mm. The VP-distance change is |Δy| = TL sin φ = ${fmt(Math.abs(dy))} mm; use the negative direction because Q is behind VP.`},
+   {title:'Find the projector separation',desc:`Δx = √(TL² − Δy² − Δz²) = ${fmt(dx)} mm. Draw the second projector this distance from P’s projector.`},
+   {title:'Locate Q in both views',desc:`Since Q remains above HP, mark q′ ${fmt(Math.abs(Q.z))} mm above XY. Since Q is behind VP, mark q ${fmt(Math.abs(Q.y))} mm above XY.`},
+   {title:'Join the projections',desc:`Join p′q′ (front view = ${fmt(m.fvLen)} mm) and pq (top view = ${fmt(m.tvLen)} mm).`},
+   {title:'Determine apparent inclinations',desc:`Front-view inclination α = ${fmt(m.alpha)}°; top-view inclination β = ${fmt(m.beta)}°. True inclinations are θ = ${fmt(m.theta)}° and φ = ${fmt(m.phi)}°.`},
+   {title:'Locate the traces',desc:`Extend the line to HP and VP. HT: ${m.hpTrace?`x = ${fmt(m.hpTrace.x)} mm`:'no finite trace'}. VT: ${m.vpTrace?`x = ${fmt(m.vpTrace.x)} mm`:'no finite trace'}.`}
+  ];return m;
+ }
+ // Model 4: true length + front-view length + plan angle, with a missing first-end VP offset.
+ const fvGiven=readViewLength(s,'fv'),planAngle=readViewAngle(s,'tv');
+ if(len&&fvGiven!==null&&planAngle!==null&&offsets.hp.length>=1&&/\b(?:other|second|end\s+[a-z])\b[\s\S]{0,100}\b50\s*mm\s+in\s+front\s+of\s+(?:the\s*)?vp\b/.test(s)){
+  if(fvGiven>len+1e-7)throw Error('The given front-view length cannot exceed the true length.');
+  const dyAbs=Math.sqrt(Math.max(0,len*len-fvGiven*fvGiven));
+  const dx=dyAbs/Math.tan(planAngle*Math.PI/180);
+  if(dx>fvGiven+1e-7)throw Error('The given front-view length and top-view angle do not form a possible projection.');
+  const dz=Math.sqrt(Math.max(0,fvGiven*fvGiven-dx*dx));
+  const Pz=offsets.hp[0].value*offsets.hp[0].sign,Qy=offsets.vp[offsets.vp.length-1].value*offsets.vp[offsets.vp.length-1].sign;
+  let Py=Qy-dyAbs,usedOppositeDirection=false;
+  if(Py<=0){Py=Qy+dyAbs;usedOppositeDirection=true;}
+  if(Py<=0||Qy<=0)throw Error('The endpoint VP distances do not support a valid in-front-of-VP placement.');
+  const Qz=Pz+dz;
+  const P={x:0,y:Py,z:Pz},Q={x:dx,y:Qy,z:Qz};
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'Model 4 · true length, front-view length and plan angle',method:'Mixed apparent-view construction',A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:true,notes:[`P’s exact distance in front of VP is not directly stated. The displayed construction derives P = ${fmt(Py)} mm in front of VP. ${usedOppositeDirection?'The chosen direction places P farther in front than Q.':'The chosen direction places Q farther in front than P.'} The opposite direction is also geometrically possible.`],given:[`PQ true length = ${fmt(len)} mm`,`Front-view length = ${fmt(fvGiven)} mm`,`Top-view angle β = ${fmt(planAngle)}° to XY`,`P is ${fmt(Math.abs(Pz))} mm above HP and in front of VP`,`Q is ${fmt(Qy)} mm in front of VP and above HP`],find:['Top-view length','True inclinations θ and φ','Apparent inclinations','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'Separate the known and unknown data',desc:`TL = ${fmt(len)} mm and front-view length = ${fmt(fvGiven)} mm. The top view makes ${fmt(planAngle)}° with XY. P’s VP distance is not given, so it must be derived.`},
+   {title:'Obtain the VP-distance difference',desc:`From TL² = FV² + (Δy)², |Δy| = √(${fmt(len)}² − ${fmt(fvGiven)}²) = ${fmt(dyAbs)} mm.`},
+   {title:'Resolve the top-view angle',desc:`Since tan β = |Δy|/Δx, Δx = ${fmt(dyAbs)}/tan(${fmt(planAngle)}°) = ${fmt(dx)} mm.`},
+   {title:'Find the height difference',desc:`From FV² = Δx² + Δz², |Δz| = √(${fmt(fvGiven)}² − ${fmt(dx)}²) = ${fmt(dz)} mm. Q is stated above HP; the downward alternative would put Q below HP, so use the upward direction.`},
+   {title:'Calculate P’s missing VP distance',desc:`Assuming Q is farther in front of VP, P’s distance = 50 − ${fmt(dyAbs)} = ${fmt(Py)} mm in front of VP. The opposite direction would also satisfy “both in front” and is noted as an alternative.`},
+   {title:'Draw both projectors and projections',desc:`Draw XY, locate p′/p using ${fmt(Pz)} mm above HP and ${fmt(Py)} mm in front of VP, then locate q′/q using the derived Q height ${fmt(Qz)} mm and given 50 mm in front of VP. Join both views.`},
+   {title:'Determine the true inclinations',desc:`θ = ${fmt(m.theta)}° with HP; φ = ${fmt(m.phi)}° with VP. Top-view length = ${fmt(m.tvLen)} mm. Apparent FV angle α = ${fmt(m.alpha)}° and TV angle β = ${fmt(m.beta)}°.`},
+   {title:'Locate traces',desc:`HT: ${m.hpTrace?`x = ${fmt(m.hpTrace.x)} mm`:'no finite trace'}. VT: ${m.vpTrace?`x = ${fmt(m.vpTrace.x)} mm`:'no finite trace'}.`}
+  ];return m;
+ }
+ // Model 7: HP inclination + front-view angle + top-view length.
+ const alpha=readViewAngle(s,'fv'),tvGiven=readViewLength(s,'tv');
+ if(theta!==null&&alpha!==null&&tvGiven!==null&&offsets.hp.length>=1&&offsets.vp.length>=1&&/\bfront\s+view\b|\belevation\b/.test(s)){
+  const d=Math.PI/180,L=tvGiven/Math.cos(theta*d),dz=L*Math.sin(theta*d),dx=dz/Math.tan(alpha*d);
+  const dy2=tvGiven*tvGiven-dx*dx;if(dy2 < -1e-7)throw Error('The given top-view length, HP inclination and front-view angle are geometrically inconsistent.');
+  const dy=Math.sqrt(Math.max(0,dy2));
+  const P={x:0,y:offsets.vp[0].value*offsets.vp[0].sign,z:offsets.hp[0].value*offsets.hp[0].sign},Q={x:dx,y:P.y+dy,z:P.z+dz};
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'Model 7 · HP inclination, front-view angle and top-view length',method:'Derived-component / apparent-view method',A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:false,notes:['The question does not state whether Q rises or falls, or whether it moves toward or away from VP. The displayed construction takes the positive directions; mirrored alternatives are possible.'],given:[`θ with HP = ${fmt(theta)}°`,`Front-view angle α = ${fmt(alpha)}° to XY`,`Top-view length = ${fmt(tvGiven)} mm`,`A: ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and ${fmt(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP`],find:['True length','True inclination with VP','Front-view length and projection','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'Interpret the apparent-view data',desc:`The top view is ${fmt(tvGiven)} mm. θ = ${fmt(theta)}° is known, and the front view makes α = ${fmt(alpha)}° with XY.`},
+   {title:'Calculate the true length',desc:`Since TV = TL cos θ, rearrange to TL = TV/cos θ. Substitute: TL = ${fmt(tvGiven)}/cos(${fmt(theta)}°) = ${fmt(L)} mm. This is the true length because the given top view is the horizontal projection of a line inclined θ to HP.`},
+   {title:'Resolve the vertical component',desc:`Δz = TL sin θ = ${fmt(dz)} mm.`},
+   {title:'Use the front-view angle to find projector separation',desc:`tan α = |Δz|/Δx, so Δx = ${fmt(dz)}/tan(${fmt(alpha)}°) = ${fmt(dx)} mm.`},
+   {title:'Find the VP-distance change',desc:`TV² = Δx² + Δy², so |Δy| = √(${fmt(tvGiven)}² − ${fmt(dx)}²) = ${fmt(dy)} mm.`},
+   {title:'Locate the second endpoint',desc:`Using the positive-direction convention, Q is ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP. Draw its projector and mark both views.`},
+   {title:'Complete and measure the projections',desc:`Join the front view (FV = ${fmt(m.fvLen)} mm) and top view (TV = ${fmt(m.tvLen)} mm). The true inclination with VP is φ = ${fmt(m.phi)}°.`},
+   {title:'Locate the traces',desc:`HT: ${m.hpTrace?`x = ${fmt(m.hpTrace.x)} mm`:'no finite trace'}. VT: ${m.vpTrace?`x = ${fmt(m.vpTrace.x)} mm`:'no finite trace'}.`}
+  ];return m;
+ }
+ // Model 9: true length and both apparent-view lengths.
+ const paired=readPairedViewLengths(s);
+ if(len&&paired&&offsets.hp.length>=1&&offsets.vp.length>=1){
+  const dx2=paired.tv*paired.tv+paired.fv*paired.fv-len*len;
+  if(dx2 < -1e-7)throw Error('The supplied true length and two apparent-view lengths are inconsistent: they produce a negative projector separation squared.');
+  const dx=Math.sqrt(Math.max(0,dx2)),dy2=paired.tv*paired.tv-dx*dx,dz2=paired.fv*paired.fv-dx*dx;
+  if(dy2 < -1e-7||dz2 < -1e-7)throw Error('The apparent-view lengths cannot both belong to the supplied true length.');
+  const dy=Math.sqrt(Math.max(0,dy2)),dz=Math.sqrt(Math.max(0,dz2));
+  const P={x:0,y:offsets.vp[0].value*offsets.vp[0].sign,z:offsets.hp[0].value*offsets.hp[0].sign},Q={x:dx,y:P.y+dy,z:P.z+dz};
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'Model 9 · true length with both apparent-view lengths',method:'Simultaneous orthographic-view method',A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:true,notes:['The question gives the magnitudes of the two view lengths but does not state the quadrant of Q. The displayed placement assumes Q moves farther in front of VP and higher above HP; mirrored alternatives have the same lengths and inclination magnitudes.'],given:[`PQ true length = ${fmt(len)} mm`,`Top-view length = ${fmt(paired.tv)} mm`,`Front-view length = ${fmt(paired.fv)} mm`,`P: ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and ${fmt(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP`],find:['Projector separation','True inclinations θ and φ','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'List the three given lengths',desc:`TL = ${fmt(len)} mm, TV = ${fmt(paired.tv)} mm, and FV = ${fmt(paired.fv)} mm. Both apparent views are foreshortened projections of the same 3D line.`},
+   {title:'Find the common projector separation',desc:`Using TV² + FV² − TL² = Δx², Δx = √(${fmt(paired.tv)}² + ${fmt(paired.fv)}² − ${fmt(len)}²) = ${fmt(dx)} mm.`},
+   {title:'Find the VP-distance difference',desc:`From TV² = Δx² + Δy², |Δy| = √(${fmt(paired.tv)}² − ${fmt(dx)}²) = ${fmt(dy)} mm.`},
+   {title:'Find the HP-height difference',desc:`From FV² = Δx² + Δz², |Δz| = √(${fmt(paired.fv)}² − ${fmt(dx)}²) = ${fmt(dz)} mm.`},
+   {title:'Locate the two endpoints',desc:`Mark P using its given distances. With the displayed positive-direction convention, Q is ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP.`},
+   {title:'Draw front and top views',desc:`Draw the second projector ${fmt(dx)} mm from the first. Mark q′ and q from their respective signed distances from XY, then join p′q′ and pq.`},
+   {title:'Determine the true inclinations',desc:`θ = sin⁻¹(|Δz|/TL) = ${fmt(m.theta)}°. φ = sin⁻¹(|Δy|/TL) = ${fmt(m.phi)}°.`},
+   {title:'Locate HT and VT',desc:`HT: ${m.hpTrace?`x = ${fmt(m.hpTrace.x)} mm`:'no finite trace'}. VT: ${m.vpTrace?`x = ${fmt(m.vpTrace.x)} mm`:'no finite trace'}.`}
+  ];return m;
+ }
+ // Model 2: true length + both true inclinations + one end in VP.
+ if(len&&theta!==null&&phi!==null&&/\bin\s+(?:the\s+)?vp\b/.test(s)&&offsets.hp.length>=1){
+  const rem=len*len-Math.pow(len*Math.sin(theta*Math.PI/180),2)-Math.pow(len*Math.sin(phi*Math.PI/180),2);
+  if(rem < -1e-7)throw Error('The given true inclinations are inconsistent because sin²θ + sin²φ exceeds 1.');
+  const dx=Math.sqrt(Math.max(0,rem)),dy=len*Math.sin(phi*Math.PI/180),dz=len*Math.sin(theta*Math.PI/180);
+  const endpointOnVP=/\bin\s+(?:the\s+)?vp\b/.test(s);
+  const startVP=endpointOnVP?0:(offsets.vp[0]?offsets.vp[0].value*offsets.vp[0].sign:0);
+  const P={x:0,y:startVP,z:offsets.hp[0].value*offsets.hp[0].sign},Q={x:dx,y:P.y+dy,z:P.z+dz};
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'Model 2 · TL and both true inclinations, one end in VP',method:'True-length rotation / projection method',A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:true,notes:[`“In VP” means the endpoint has zero distance from VP. Its top view lies on XY, but its front view is ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} XY because the endpoint is that distance from HP. Only the top-view mark is on XY; the endpoint is not at the HP/VP intersection. The free end direction is not stated, so the shown arrangement is the rising first-quadrant option.`],given:[`TL = ${fmt(len)} mm`,`θ with HP = ${fmt(theta)}°; φ with VP = ${fmt(phi)}°`,`A: ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and in VP (0 mm from VP)`],find:['Front-view length and top-view length','True inclinations (check given values)','Apparent inclinations','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'Identify the true-length model',desc:`The line is ${fmt(len)} mm long, θ = ${fmt(theta)}° to HP and φ = ${fmt(phi)}° to VP. End A is ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and lies in VP.`},
+   {title:'Draw XY and locate A',desc:`Mark a′ ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} XY. Since A is in VP, only its top view a lies on XY. Keep a on XY and a′ ${fmt(Math.abs(P.z))} mm above/below XY on the same projector; do not place both projections on XY.`},
+   {title:'Set off the true-length components',desc:`Vertical component |Δz| = TL sin θ = ${fmt(dz)} mm. Distance change from VP |Δy| = TL sin φ = ${fmt(dy)} mm.`},
+   {title:'Calculate the distance between projectors',desc:`Δx = √(TL² − Δy² − Δz²) = ${fmt(dx)} mm. This is the common horizontal separation of the endpoint projectors.`},
+   {title:'Locate the second endpoint',desc:`For the displayed first-quadrant placement, mark q′ ${fmt(Math.abs(Q.z))} mm above XY and q ${fmt(Math.abs(Q.y))} mm below XY on the second projector.`},
+   {title:'Join the two views',desc:`Join a′q′ for the front view (${fmt(m.fvLen)} mm) and aq for the top view (${fmt(m.tvLen)} mm).`},
+   {title:'Read apparent inclinations',desc:`The front view makes α = ${fmt(m.alpha)}° with XY; the top view makes β = ${fmt(m.beta)}° with XY.`},
+   {title:'Locate the traces',desc:`HT: ${m.hpTrace?`x = ${fmt(m.hpTrace.x)} mm`:'no finite trace'}. VT: ${m.vpTrace?`x = ${fmt(m.vpTrace.x)} mm`:'no finite trace'}.`}
+  ];return m;
+ }
+ // Model 8: one end on HP and at a known VP distance; TL and both true inclinations.
+ if(len&&theta!==null&&phi!==null&&/\b(?:end\s+[a-z]\s+is\s+on\s+hp|on\s+hp)\b/.test(s)&&offsets.vp.length>=1){
+  const dy=len*Math.sin(phi*Math.PI/180),dz=len*Math.sin(theta*Math.PI/180),rem=len*len-dy*dy-dz*dz;
+  if(rem < -1e-7)throw Error('The supplied true inclinations cannot both belong to this true length.');
+  const dx=Math.sqrt(Math.max(0,rem)),P={x:0,y:offsets.vp[0].value*offsets.vp[0].sign,z:0},Q={x:dx,y:P.y+dy,z:dz};
+  const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'Model 8 · one endpoint on HP, TL and both inclinations',method:'True-length rotation / projection method',A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:true,notes:['The question does not state which side of VP the free end occupies or whether it is above or below HP. The shown arrangement uses the rising, farther-in-front first-quadrant direction; mirrored alternatives are possible.'],given:[`CD true length = ${fmt(len)} mm`,`θ with HP = ${fmt(theta)}°; φ with VP = ${fmt(phi)}°`,`C lies on HP and is ${fmt(Math.abs(P.y))} mm in front of VP`],find:['Front-view and top-view apparent lengths','Apparent inclinations α and β','Horizontal and vertical traces']});
+  m.steps=[
+   {title:'Read the end condition',desc:`C lies on HP, so c′ is on XY. C is ${fmt(Math.abs(P.y))} mm in front of VP, so c is ${fmt(Math.abs(P.y))} mm below XY.`},
+   {title:'Use true length and inclinations',desc:`TL = ${fmt(len)} mm, θ = ${fmt(theta)}°, φ = ${fmt(phi)}°. The vertical component is |Δz| = TL sin θ = ${fmt(dz)} mm.`},
+   {title:'Find the VP-distance change',desc:`|Δy| = TL sin φ = ${fmt(dy)} mm. This is the change in distance from VP between C and D.`},
+   {title:'Find the end-projector separation',desc:`Δx = √(TL² − Δy² − Δz²) = ${fmt(dx)} mm.`},
+   {title:'Locate D and draw the views',desc:`For the displayed first-quadrant direction, mark d′ ${fmt(Math.abs(Q.z))} mm above XY and d ${fmt(Math.abs(Q.y))} mm below XY on the second projector. Join c′d′ and cd.`},
+   {title:'Measure apparent lengths and angles',desc:`Front view = ${fmt(m.fvLen)} mm; top view = ${fmt(m.tvLen)} mm. Apparent FV angle α = ${fmt(m.alpha)}°; apparent TV angle β = ${fmt(m.beta)}°.`},
+   {title:'Locate the traces',desc:`C itself is the horizontal trace (HT). The vertical trace is ${m.vpTrace?`at x = ${fmt(m.vpTrace.x)} mm`:'not finite'}.`}
+  ];return m;
+ }
+ return null;
+}
+function renderSolvedLine(m){
+ ensureTrueLengthSteps(m,!!m.trueLengthGiven);
+ const f=fmt,P=m.A,Q=m.B,A=m.nameA||'P',B=m.nameB||'Q';
+ walkSteps=m.steps;walkIndex=0;current=m;
+ m.drawStage=stage=>drawClassroomRotation($('mainDrawing'),m,stage);
+ m.drawStage(0);
+ $('viewTitle').textContent=m.modelTitle;
+ $('viewSub').textContent=`${m.method} · TL ${f(m.L)} mm · classroom rotation construction`;
+ drawProjection('front',[[P.x,P.z],[Q.x,Q.z]],[`${A}′`,`${B}′`],'fv');
+ drawProjection('top',[[P.x,P.y],[Q.x,Q.y]],[A,B],'tv');
+ const hp=m.hpTrace?`x = ${f(m.hpTrace.x)} mm`:'no finite HT',vp=m.vpTrace?`x = ${f(m.vpTrace.x)} mm`:'no finite VT';
+ $('results').textContent=`TL ${f(m.L)} mm | FV ${f(m.fvLen)} mm | TV ${f(m.tvLen)} mm | θ ${f(m.theta)}° | φ ${f(m.phi)}° | HT ${hp} | VT ${vp}`;
+ $('quadrant').textContent=`${A}: ${quadrantFor(P.y,P.z)}. ${B}: ${quadrantFor(Q.y,Q.z)}.`;
+ $('checkpoint').textContent='Follow the starting projectors, TL rays, auxiliary points, EL/PL transfer, rotation arcs, final views and traces.';
+ setSteps(m.steps.map((v,i)=>`${i+1}. ${v.title} — ${v.desc}`));
+ showInterpretation(m.modelTitle,m.method,m.given,m.find,m.notes.join(' '),[`True length = ${f(m.L)} mm`,`Front-view length / EL = ${f(m.fvLen)} mm`,`Top-view length / PL = ${f(m.tvLen)} mm`,`True inclination θ with HP = ${f(m.theta)}°`,`True inclination φ with VP = ${f(m.phi)}°`,`Apparent FV angle α = ${f(m.alpha)}°`,`Apparent TV angle β = ${f(m.beta)}°`,`Horizontal trace: ${hp}`,`Vertical trace: ${vp}`]);
+ $('status').textContent=`Recognized ${m.modelTitle}. The walkthrough now follows the model setup before the shared classroom rotation sequence. ${m.notes.length?'Review the direction note in Question Analysis.':''}`;
+ registerLineMethods(m,m.drawStage);setSolutionControls(true);updateWalkthrough();
+}
+
 function analyze(){
  try{
+  setDrawingZoom(100);
+  $('interpretation').hidden=true;
   const s=cleanText($('question').value.trim());if(!s)throw Error('Enter a point or straight-line drawing question.');
-  const isLine=/\bline\b|\btrue length\b|\blong\b/.test(s);
-  if(isLine)renderLine(parseLine(s));else renderPoint(parsePoint(s));
+  const isLine=/\bline\b|\btl\b|\bfv length\b|\btv length\b|\bparallel to (?:hp|vp)\b|\bperpendicular to (?:hp|vp)\b|\binclined\b|\btheta\b|\bphi\b/.test(s);
+  if(isLine){
+   const viewAngleCase=parseAlphaBetaHeightLine(s);
+   if(viewAngleCase){renderAlphaBeta(viewAngleCase);
+   }else{const expanded=parseExpandedLineModel(s);if(expanded)renderSolvedLine(expanded);else{const derived=parseGivenPlanLine(s);if(derived)renderDerivedLine(derived);else renderLine(parseLine(s));}}
+  }else renderPoint(parsePoint(s));
  }catch(e){clearAll();$('status').textContent=e.message}
 }
 function clearAll(){
  ['mainDrawing','front','top'].forEach(id=>clearSvg($(id)));
+ setSolutionControls(false);
  $('viewTitle').textContent='Waiting for a question';$('viewSub').textContent='Front view, top view, XY, and construction details will appear here.';
  $('checkpoint').textContent='Checkpoints appear after analysis.';$('results').textContent='No result yet.';$('quadrant').textContent='Point/line classification appears here.';
- $('projectionSteps').innerHTML='';$('constructionSteps').innerHTML='';current=null;walkSteps=[];walkIndex=0;updateWalkthrough();
+ $('projectionSteps').innerHTML='';$('constructionSteps').innerHTML='';$('interpretation').hidden=true;$('methodBar').hidden=true;$('constructionMethod').value='rotation';current=null;walkSteps=[];walkIndex=0;updateWalkthrough();
 }
-$('analyze').addEventListener('click',analyze);
+
+// KTU Module I practice bank: extracted from the five question papers supplied for this project.
+const KTU_LINE_BANK=[
+ {label:'GMEST103 · Dec 2024 · Q1 — view angles, one end on HP and VP',source:'GMEST103 December 2024',text:'The top and front views of a line AB are inclined at 35° and 45° respectively to the XY line. One end is on both HP and VP, while the other end is 50 mm above HP. Draw the projections, determine the true length and inclinations, and locate the traces. The line is in the first quadrant.'},
+ {label:'GMEST103 · Dec 2024 · Q2 — TL and given top-view length',source:'GMEST103 December 2024',text:'A line PQ, 80 mm long, has one end 50 mm in front of VP and 15 mm above HP. The top view measures 65 mm. The other end is 20 mm in front of VP and above HP. Draw the projections, measure the front view, determine the true inclinations, and show the traces.'},
+ {label:'GCEST203 · May 2025 · Q1 — TL, front-view length and plan angle',source:'GCEST203 May 2025',text:'A line PQ 65 mm long has its end P 10 mm above HP and in front of VP. The other end is 50 mm in front of VP and above HP. The front view is 50 mm long and the top view makes 45° with XY. Draw the projections, determine the true inclinations, measure the top view and locate the traces.'},
+ {label:'GCEST203 · May 2025 · Q2 — both endpoint positions and projector gap',source:'GCEST203 May 2025',text:'The distance between end projectors of a line AB is 50 mm. End A lies 20 mm above HP and 10 mm behind VP. End B is 25 mm below HP and 45 mm behind VP. Draw its projections and determine the true length and true inclinations with HP and VP. Also locate the traces.'},
+ {label:'GMEST103 · Dec 2025 · Q1 — one endpoint on HP, TL and inclinations',source:'GMEST103 December 2025',text:'The end C of a line CD is on HP and 25 mm in front of VP. The line is inclined at 30° to HP and 45° to VP. Assume the length of CD is 80 mm. Draw its projections, find the apparent length and apparent inclinations, and locate its traces.'},
+ {label:'GMEST103 · Dec 2025 · Q2 — TL, front-view and top-view lengths',source:'GMEST103 December 2025',text:'A line PQ of length 60 mm has end P 15 mm above HP and 20 mm in front of VP. Its top view and front view measure 50 mm and 40 mm respectively. Draw its projections, determine its true inclinations with HP and VP, and mark its traces.'},
+ {label:'GCEST203 · Apr 2026 · Q1 — both endpoint positions and projector gap',source:'GCEST203 April 2026',text:'A line AB has end A 20 mm above HP and 25 mm in front of VP. The other end B is 45 mm above HP and 55 mm in front of VP. The distance between end projectors is 60 mm. Draw its projections and find the true length and true inclinations with HP and VP.'},
+ {label:'GCEST203 · Apr 2026 · Q2 — HP inclination, front-view angle and top-view length',source:'GCEST203 April 2026',text:'The end A of a line AB is 10 mm in front of VP and 20 mm above HP. The line is inclined at 30° to HP and its front view makes 45° with XY. The top view is 60 mm long. Draw the projections, find the true length and true inclination with VP, and locate the traces.'},
+ {label:'GMEST103 · May 2026 · Q1 — TL and both true inclinations, one end in VP',source:'GMEST103 May 2026',text:'A line AB, 100 mm long, is inclined 45° to VP and 30° to HP. One end is 30 mm above HP and in VP. Draw the projections, measure the front view and top view, and determine the inclinations with HP and VP.'},
+ {label:'GMEST103 · May 2026 · Q2 — first- and second-quadrant endpoints',source:'GMEST103 May 2026',text:'A line PQ 100 mm long has one end 30 mm above HP and 20 mm in front of VP. The line is inclined 45° to HP and 30° to VP. P lies in the first quadrant and Q lies in the second quadrant. Draw the projections, indicate the traces, and find the apparent inclinations.'}
+];
+function initQuestionBank(){
+ const select=$('questionBankSelect');
+ KTU_LINE_BANK.forEach((item,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=item.label;select.appendChild(option)});
+}
+function loadBankQuestion(solve=false){
+ const index=Number($('questionBankSelect').value);
+ if(!Number.isInteger(index)||index<0||index>=KTU_LINE_BANK.length){$('status').textContent='Choose a question from the KTU Module I question bank first.';return}
+ const item=KTU_LINE_BANK[index];$('question').value=item.text;
+ $('bankSourceNote').textContent=`Loaded from ${item.source}. Check the given/find analysis before using the result.`;
+ if(solve)analyze();else $('status').textContent=`Loaded ${item.label}. Select “Understand question” when ready.`;
+}
+
+const MODULE_I_QUIZ=[
+ {q:'What does the XY reference line represent?',o:['The intersection of HP and VP','The top edge of the drawing sheet','The true length of every line'],a:0,e:'XY is the common reference line formed by the intersection of the Horizontal Plane (HP) and Vertical Plane (VP).'},
+ {q:'A point in the second quadrant is located where?',o:['Below HP and in front of VP','Above HP and behind VP','Below HP and behind VP'],a:1,e:'In the second quadrant the point is above HP and behind VP. In first-angle projection both FV and TV appear above XY.'},
+ {q:'In first-angle projection, where is the top view of a point in front of VP placed?',o:['Above XY','On XY in every case','Below XY'],a:2,e:'After HP is rotated downward, a point in front of VP has its top view below XY.'},
+ {q:'A line parallel to HP is seen in true length in which view?',o:['Top view / plan','Front view / elevation','Neither view'],a:0,e:'A line parallel to HP has no height difference, so its top view shows the true length. Its front view is generally foreshortened.'},
+ {q:'The horizontal trace (HT) is the point where the extended line meets which plane?',o:['VP','HP','The profile plane only'],a:1,e:'HT is where the extended line meets HP. VT is where it meets VP.'},
+ {q:'For a line of true length L inclined at θ to HP, what is its top-view length?',o:['L sin θ','L cos θ','L tan θ'],a:1,e:'The top-view length is the horizontal projection: TV = L cos θ. The front-view length is FV = L cos φ, where φ is the inclination with VP.'}
+];
+let quizIndex=0,quizChoice=null,quizLocked=false,quizScore=0,quizFinished=false;
+function renderQuiz(){
+ const q=MODULE_I_QUIZ[quizIndex];$('quizCount').textContent=quizFinished?`MODULE I · SCORE ${quizScore}/${MODULE_I_QUIZ.length}`:`MODULE I · QUESTION ${quizIndex+1} OF ${MODULE_I_QUIZ.length}`;
+ $('quizPrompt').textContent=quizFinished?'You completed the Module I concept check.':q.q;
+ const options=$('quizOptions');options.innerHTML='';
+ if(!quizFinished)q.o.forEach((label,index)=>{const b=document.createElement('button');b.type='button';b.className='quiz-option';b.textContent=`${String.fromCharCode(65+index)}. ${label}`;b.setAttribute('aria-pressed',String(quizChoice===index));b.disabled=quizLocked;b.addEventListener('click',()=>{if(quizLocked)return;quizChoice=index;renderQuiz()});options.appendChild(b)});
+ const feedback=$('quizFeedback');feedback.hidden=!quizLocked&&!quizFinished;feedback.className='quiz-feedback'+(quizLocked?(quizChoice===q.a?' correct':' incorrect'):'');
+ if(quizLocked)feedback.textContent=(quizChoice===q.a?'Correct. ':'Not quite. ')+q.e;
+ if(quizFinished)feedback.textContent=`Your score is ${quizScore} out of ${MODULE_I_QUIZ.length}. Review the reference-plane and projection notes above, then try again.`;
+ $('checkQuiz').disabled=quizFinished||quizLocked||quizChoice===null;
+ $('checkQuiz').hidden=quizFinished;
+ $('nextQuiz').disabled=!quizLocked&&!quizFinished;
+ $('nextQuiz').textContent=quizFinished?'Restart quiz':quizIndex===MODULE_I_QUIZ.length-1?'Finish quiz':'Next question';
+}
+function checkQuiz(){if(quizChoice===null||quizLocked||quizFinished)return;if(quizChoice===MODULE_I_QUIZ[quizIndex].a)quizScore++;quizLocked=true;renderQuiz()}
+function nextQuiz(){
+ if(quizFinished){quizIndex=0;quizChoice=null;quizLocked=false;quizScore=0;quizFinished=false;renderQuiz();return}
+ if(!quizLocked)return;
+ if(quizIndex===MODULE_I_QUIZ.length-1){quizFinished=true;renderQuiz();return}
+ quizIndex++;quizChoice=null;quizLocked=false;renderQuiz();
+}
+
+let drawingZoom=100;
+function setDrawingZoom(value){
+ drawingZoom=Math.max(100,Math.min(180,value));$('mainDrawing').style.width=`${drawingZoom}%`;$('zoomLabel').textContent=`${drawingZoom}%`;
+ const hasDrawing=$('mainDrawing').children.length>0;
+ ['zoomOut','zoomIn','fitDrawing'].forEach(id=>$(id).disabled=!hasDrawing);
+ $('zoomOut').disabled=!hasDrawing||drawingZoom<=100;$('zoomIn').disabled=!hasDrawing||drawingZoom>=180;
+}
+function setSolutionControls(enabled){
+ ['restartStep','showFinalStep','copySolution','printSheet','export','zoomOut','zoomIn','fitDrawing'].forEach(id=>$(id).disabled=!enabled);
+ if(!enabled)setDrawingZoom(100);
+}
+function copyFullSolution(){
+ if(!current){$('status').textContent='Solve a question before copying its solution.';return}
+ const lines=[`GeoDraft · Module I`, `Question: ${$('question').value.trim()}`, '', 'GIVEN INFORMATION', ...[...$('givenList').querySelectorAll('li')].map(x=>`• ${x.textContent}`), '', 'WHAT TO FIND', ...[...$('findList').querySelectorAll('li')].map(x=>`• ${x.textContent}`), '', 'RESULTS', ...[...$('analysisResults').querySelectorAll('li')].map(x=>`• ${x.textContent}`), '', 'CONSTRUCTION STEPS', ...walkSteps.map((x,i)=>`${i+1}. ${x.title}: ${x.desc}`), '', 'Note: Check construction conventions and dimensions with the prescribed classroom method.'];
+ const content=lines.join('\n');
+ const fallback=()=>{const t=document.createElement('textarea');t.value=content;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(content).then(()=>$('status').textContent='Solution summary and construction steps copied.').catch(()=>{$('status').textContent=fallback()?'Solution copied.':'Clipboard access was blocked by the browser.'})}
+ else $('status').textContent=fallback()?'Solution copied.':'Clipboard access was blocked by the browser.';
+}
+
+$('analyze').addEventListener('click',e=>{e.preventDefault();analyze()});
 $('prevStep').addEventListener('click',()=>{if(walkIndex>0){walkIndex--;updateWalkthrough()}});
 $('nextStep').addEventListener('click',()=>{if(walkIndex<walkSteps.length-1){walkIndex++;updateWalkthrough()}});
+$('constructionMethod').addEventListener('change',switchConstructionMethod);
+$('loadBankQuestion').addEventListener('click',()=>loadBankQuestion(false));
+$('solveBankQuestion').addEventListener('click',()=>loadBankQuestion(true));
+$('checkQuiz').addEventListener('click',checkQuiz);
+$('nextQuiz').addEventListener('click',nextQuiz);
+$('restartStep').addEventListener('click',()=>{if(walkSteps.length){walkIndex=0;updateWalkthrough()}});
+$('showFinalStep').addEventListener('click',()=>{if(walkSteps.length){walkIndex=walkSteps.length-1;updateWalkthrough()}});
+$('zoomOut').addEventListener('click',()=>setDrawingZoom(drawingZoom-20));
+$('zoomIn').addEventListener('click',()=>setDrawingZoom(drawingZoom+20));
+$('fitDrawing').addEventListener('click',()=>setDrawingZoom(100));
+$('copySolution').addEventListener('click',copyFullSolution);
+$('printSheet').addEventListener('click',()=>{if(current)window.print()});
 $('question').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')analyze()});
 $('clear').addEventListener('click',()=>{clearAll();$('status').textContent='Drawings cleared.'});
 document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{$('question').value=b.dataset.q;analyze()}));
-$('export').addEventListener('click',()=>{if(!$('mainDrawing').children.length){$('status').textContent='Generate a drawing before exporting.';return}const clone=$('mainDrawing').cloneNode(true);clone.setAttribute('xmlns',NS);const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='GeoDraft-Lines-Projection.svg';a.click();URL.revokeObjectURL(url)});
-clearAll();
+$('export').addEventListener('click',()=>{if(!$('mainDrawing').children.length){$('status').textContent='Generate a drawing before exporting.';return}const clone=$('mainDrawing').cloneNode(true);clone.setAttribute('xmlns',NS);clone.removeAttribute('style');clone.setAttribute('width','1000');clone.setAttribute('height','560');const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='GeoDraft-Lines-Projection.svg';a.click();URL.revokeObjectURL(url)});
+initQuestionBank();renderQuiz();setSolutionControls(false);clearAll();
 </script>
 </body>
 </html>
