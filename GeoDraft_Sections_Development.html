@@ -1,9 +1,10 @@
 <!doctype html>
+<!-- GeoDraft Sections & Development v2.3 responsive development canvas update. Source: v2.2 candidate; previous file preserved unchanged. -->
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>GeoDraft | Sections & Development Workspace</title>
+  <title>GeoDraft | Sections & Development KTU Learning Solver v2.3</title>
   <style>
     :root{
       --bg:#f4f7fb; --panel:#ffffff; --ink:#17243a; --muted:#64748b; --line:#dbe3ef; --accent:#2563eb; --accent-soft:#e8f0ff; --danger:#dc2626; --gold:#f59e0b; --success:#10b981;
@@ -32,6 +33,11 @@
     .question-actions{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:center;margin-top:8px}
     .question-actions .run{margin-top:0}
     .question-actions .result{margin-top:0}
+    .question-readback{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fbff}
+    .question-readback h3{margin:0 0 6px;font-size:14px;color:#334155}
+    .question-readback p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+    .inline-check{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#465a76}
+    .inline-check input{width:auto;margin:0}
     .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .tab{padding:12px 10px;border:1px solid var(--line);border-radius:12px;background:#f8fbff;cursor:pointer;font-weight:700;color:var(--ink);text-align:left}
     .tab b{display:block;font-size:13px}
@@ -68,8 +74,23 @@
     .mini h4{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#465a76}
     .mini p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
     .hidden{display:none}
-    @media(max-width:980px){.app{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}}
-    @media(max-width:620px){.tabs,.question-actions{grid-template-columns:1fr}.grid,.tos{grid-template-columns:1fr}}
+    /* Responsive drawing workspace: keep wide drawings inside the workspace, not the page. */
+    .app{grid-template-columns:360px minmax(0,1fr);min-width:0}
+    .workspace,.canvas-card,.view{min-width:0;max-width:100%}
+    .canvas-card{overflow:hidden}
+    .view{overflow:hidden}
+    .drawing-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    .drawing-heading h3{margin:0;font-size:14px;color:#334155}
+    .drawing-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .drawing-tools button{border:1px solid #cfe0ff;background:#f8fbff;color:#1d4ed8;border-radius:8px;padding:5px 9px;font-weight:700;font-size:12px;cursor:pointer}
+    .drawing-tools button:hover{background:#e8f0ff}
+    .drawing-tools span{font-size:11px;color:var(--muted);min-width:82px;text-align:right}
+    .drawing-viewport{width:100%;max-width:100%;min-width:0;overflow:auto;overscroll-behavior:contain;border:1px solid #e2e8f0;border-radius:9px;background:#fbfdff;max-height:78vh}
+    #true{display:block;width:100%;height:auto;max-width:none;min-width:0}
+    #true.zoomed{max-width:none}
+    .drawing-hint{margin:6px 2px 0;color:#64748b;font-size:11px}
+    @media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:1fr 1fr}}
+    @media(max-width:620px){.tabs,.question-actions{grid-template-columns:1fr}.grid,.tos{grid-template-columns:1fr}.drawing-tools span{min-width:70px}}
   </style>
 </head>
 <body>
@@ -78,7 +99,7 @@
     <div>
       <div class="eyebrow">GeoDraft · KTU Engineering Graphics</div>
       <h1>Sections & Development Workspace</h1>
-      <p class="subtitle">B.Tech classroom guide for module sections and development of solids</p>
+      <p class="subtitle">KTU Engineering Graphics · first-angle construction · sections, true shapes and surface development</p>
     </div>
     <div class="toolbar">
       <span class="chip">Pyramids</span>
@@ -98,6 +119,10 @@
       <button class="run" id="solveQuestion">Generate solution</button>
       <div class="result" id="questionStatus" role="status" aria-live="polite">Enter a question to get started. You can also adjust the controls manually below.</div>
     </div>
+    <div class="question-readback" aria-live="polite">
+      <h3>Check what the solver understood</h3>
+      <p id="questionReadback">After you generate a solution, the recognized solid, dimensions, cut details, and assumptions will appear here. Compare them with your question before using the drawing.</p>
+    </div>
   </section>
   <div class="app">
     <aside class="panel sidebar">
@@ -112,10 +137,11 @@
 
       <section class="panel card" id="section-panel">
         <h2>Section of a solid</h2>
-        <p class="sub">Choose a cutting-plane orientation, then enter its angle or distance from the axis.</p>
+        <p class="sub">Choose the cutting-plane orientation, then enter its angle or distance from the axis. For a base edge lying in HP, its plan angle to XY equals its angle to VP.</p>
         <label>Solid type</label>
         <select id="secSolid">
           <option value="cone" selected>Cone</option>
+          <option value="rectangular-prism">Rectangular prism</option>
           <option value="rectangular-pyramid">Rectangular pyramid</option>
           <option value="regular-pyramid">Regular pyramid</option>
           <option value="prism">Prism</option>
@@ -143,9 +169,9 @@
         <label id="verticalPlaneAngleLabel" class="hidden">Vertical plane angle to VP (°)</label>
         <input id="verticalPlaneAngle" class="hidden" type="number" value="45" min="0" max="90" step="0.1" />
         <label id="sectionOffsetLabel" class="hidden">Cutting-plane distance from axis (mm)</label>
-        <input id="sectionOffset" class="hidden" type="number" value="7.5" min="0.1" step="0.1" />
-        <label>Base-edge angle to VP in plan (°)</label>
-        <input id="a" type="number" value="0" min="-80" max="80" step="0.1" />
+        <input id="sectionOffset" class="hidden" type="number" value="7.5" step="0.1" />
+        <label>Base-edge angle to VP (°)</label>
+        <input id="a" type="number" value="0" min="-90" max="90" step="0.1" />
         <button class="run" id="goSec">Calculate section</button>
         <div class="result" id="secResult">Ready.</div>
       </section>
@@ -158,12 +184,18 @@
           <option value="cone">Cone</option>
           <option value="cylinder">Cylinder</option>
           <option value="prism">Regular prism (set side count)</option>
+          <option value="rectangular-prism">Rectangular prism</option>
           <option value="pyramid">Pyramid</option>
+          <option value="pyramid-frustum">Pyramid frustum</option>
         </select>
         <label>Base diameter / side (mm)</label>
         <input id="d" type="number" value="50" min="1" step="0.1" />
         <label id="devSidesLabel" class="hidden">Polygon sides</label>
         <input id="devSides" class="hidden" type="number" value="6" min="3" max="12" step="1" />
+        <label id="devYLabel" class="hidden">Second base side Y (mm)</label>
+        <input id="devY" class="hidden" type="number" value="25" min="1" step="0.1" />
+        <label id="devTopSideLabel" class="hidden">Top face side (mm)</label>
+        <input id="devTopSide" class="hidden" type="number" value="20" min="0.1" step="0.1" />
         <label>Height (mm)</label>
         <input id="ch" type="number" value="70" min="1" step="0.1" />
         <label>Generator divisions</label>
@@ -183,20 +215,29 @@
         <label>Cut solid type</label>
         <select id="cutSolid">
           <option value="pyramid">Pyramid</option>
-          <option value="prism">Prism</option>
+          <option value="prism">Regular prism</option>
+          <option value="rectangular-prism">Rectangular prism</option>
           <option value="cone">Cone</option>
           <option value="cylinder">Cylinder</option>
         </select>
         <label>Base side (mm)</label>
         <input id="ps" type="number" value="30" min="1" step="0.1" />
-        <label>Polygon sides</label>
+        <label id="cutSidesLabel">Polygon sides</label>
         <input id="cutSides" type="number" value="5" min="3" max="12" step="1" />
+        <label id="cutPrismYLabel" class="hidden">Rectangular prism second base side (mm)</label>
+        <input id="cutPrismY" class="hidden" type="number" value="25" min="1" step="0.1" />
+        <label>Portion to develop</label>
+        <select id="cutRetainedPortion"><option value="lower">Lower portion (below cutting plane)</option><option value="upper">Upper portion (above cutting plane)</option></select>
         <label>Height (mm)</label>
         <input id="ph" type="number" value="75" min="1" step="0.1" />
         <label>Cut angle to HP (°)</label>
-        <input id="pa" type="number" value="30" min="1" max="89" step="0.1" />
+        <input id="pa" type="number" value="30" min="0" max="89.9" step="0.1" />
         <label>Section fraction from base</label>
         <input id="pf" type="number" value="0.5" min="0.05" max="0.95" step="0.05" />
+        <label class="inline-check"><input id="cutCylinderRisesLeft" type="checkbox" /> Plane meets right base point and rises toward left</label>
+        <label class="inline-check"><input id="cutUseEdgeOrientation" type="checkbox" /> Use specified base-edge orientation</label>
+        <label id="cutEdgeAngleLabel" class="hidden">Base edge angle to VP (°)</label>
+        <input id="cutEdgeAngle" class="hidden" type="number" value="0" min="-90" max="90" step="0.1" />
         <button class="run" id="goPyr">Calculate cut surface</button>
         <div class="result" id="pyrResult">Ready.</div>
       </section>
@@ -229,7 +270,21 @@
           <div class="view"><h3>Sectional top view / plan</h3><svg id="plan" viewBox="0 0 420 260"></svg></div>
           <div class="view"><h3>Front view / elevation</h3><svg id="elev" viewBox="0 0 420 260"></svg></div>
         </div>
-        <div class="view" id="resultView" style="margin-top:12px"><h3 id="trueTitle">True shape of section</h3><svg id="true" viewBox="0 0 620 260"></svg></div>
+        <div class="view" id="resultView" style="margin-top:12px">
+          <div class="drawing-heading">
+            <h3 id="trueTitle">True shape of section</h3>
+            <div class="drawing-tools" aria-label="Drawing zoom controls">
+              <button type="button" id="drawingZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+              <button type="button" id="drawingFit" title="Fit drawing to panel">Fit</button>
+              <button type="button" id="drawingZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+              <span id="drawingZoomLabel">Fit to panel</span>
+            </div>
+          </div>
+          <div class="drawing-viewport" id="trueViewport">
+            <svg id="true" viewBox="0 0 620 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Section true shape or developed surface"></svg>
+          </div>
+          <p class="drawing-hint">The drawing automatically fits its full extents. Use + / − to inspect details; scroll inside the drawing area when zoomed in.</p>
+        </div>
       </div>
       <div class="tos">
         <div class="mini">
@@ -249,6 +304,17 @@
           <li>Use the true shape and the development strip to complete the engineering drawing.</li>
         </ol>
       </div>
+      <details class="card learning-guide" open>
+        <summary>Learn the method</summary>
+        <p class="small"><strong>KTU method scope:</strong> Sectioning and standard parallel-line/radial-line development are implemented for supported solids. The notes also include inverse sections (where a true shape is prescribed), multiple cutting planes, pipe mitres, helices, shortest paths on surfaces, and an inscribed-circle task. These require dedicated construction routines and are flagged as not-yet-automatic until their drawings pass validation.</p>
+        <p class="sub" id="learnerTopic">Use this guide to understand the construction, then compare the generated steps with your class method.</p>
+        <p id="learnerMethod">A section is found by locating where the cutting plane meets the solid edges or surface generators, then projecting those points into the required views.</p>
+        <ul class="steps" id="learnerChecks">
+          <li>Check the solid, dimensions, plane orientation, and axis position against the question.</li>
+          <li>Use the construction steps above to follow the drawing sequence.</li>
+          <li>For a true shape, view the cut face parallel to the cutting plane.</li>
+        </ul>
+      </details>
     </div>
   </div>
 </main>
@@ -256,6 +322,53 @@
 <script>
   const $ = id => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
+
+  // Auto-fit the true-shape/development drawing to every generated element.
+  // Earlier fixed 620×260 viewBoxes clipped taller radial nets and wider developments.
+  let drawingZoom = 1;
+  let drawingFitFrame = 0;
+  function fitDevelopmentDrawing() {
+    const svg = $('true');
+    if (!svg || !svg.childElementCount) return;
+    let box;
+    try { box = svg.getBBox(); } catch (_) { return; }
+    if (!box || !Number.isFinite(box.x) || !Number.isFinite(box.y) ||
+        !Number.isFinite(box.width) || !Number.isFinite(box.height) ||
+        box.width <= 0 || box.height <= 0) return;
+    const pad = Math.max(18, Math.min(34, Math.max(box.width, box.height) * 0.035));
+    const minW = 620, minH = 260;
+    const viewW = Math.max(minW, box.width + pad * 2);
+    const viewH = Math.max(minH, box.height + pad * 2);
+    const viewX = box.x + box.width / 2 - viewW / 2;
+    const viewY = box.y + box.height / 2 - viewH / 2;
+    svg.setAttribute('viewBox', `${viewX} ${viewY} ${viewW} ${viewH}`);
+    applyDrawingZoom(false);
+  }
+  function scheduleDevelopmentFit() {
+    if (drawingFitFrame) cancelAnimationFrame(drawingFitFrame);
+    drawingFitFrame = requestAnimationFrame(() => { drawingFitFrame = 0; fitDevelopmentDrawing(); });
+  }
+  function applyDrawingZoom(resetScroll = false) {
+    const svg = $('true');
+    if (!svg) return;
+    svg.style.width = `${drawingZoom * 100}%`;
+    svg.style.height = 'auto';
+    svg.classList.toggle('zoomed', drawingZoom > 1.001);
+    const label = $('drawingZoomLabel');
+    if (label) label.textContent = drawingZoom === 1 ? 'Fit to panel' : `${Math.round(drawingZoom * 100)}%`;
+    if (resetScroll && $('trueViewport')) { $('trueViewport').scrollLeft = 0; $('trueViewport').scrollTop = 0; }
+  }
+  function changeDrawingZoom(factor) {
+    drawingZoom = Math.max(0.65, Math.min(3.5, drawingZoom * factor));
+    applyDrawingZoom(false);
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    const developmentObserver = new MutationObserver(scheduleDevelopmentFit);
+    developmentObserver.observe($('true'), { childList: true, subtree: true });
+  }
+  $('drawingZoomIn').addEventListener('click', () => changeDrawingZoom(1.25));
+  $('drawingZoomOut').addEventListener('click', () => changeDrawingZoom(0.8));
+  $('drawingFit').addEventListener('click', () => { drawingZoom = 1; fitDevelopmentDrawing(); applyDrawingZoom(true); });
 
   function clear(node) {
     while (node.firstChild) node.removeChild(node.firstChild);
@@ -284,6 +397,15 @@
 
   function circle(svg, cx, cy, r, fill = '#2563eb') {
     el(svg, 'circle', { cx, cy, r, fill });
+  }
+
+  function addSectionHatch(svg, patternId) {
+    const defs = el(svg, 'defs');
+    const pattern = el(defs, 'pattern', {
+      id: patternId, patternUnits: 'userSpaceOnUse', width: 8, height: 8,
+      patternTransform: 'rotate(45)'
+    });
+    el(pattern, 'line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#b45309', 'stroke-width': 1.05, opacity: 0.8 });
   }
 
   function regularPolygon(sides, radius, cx = 0, cy = 0, rotation = -Math.PI / 2) {
@@ -506,14 +628,26 @@
         const angle = i * 2 * Math.PI / 60;
         return [radius * Math.cos(angle), radius * Math.sin(angle), 0];
       });
+    } else if (type === 'rectangular-prism') {
+      const y = +$('devY').value || size;
+      base = [[-size/2,-y/2,0],[size/2,-y/2,0],[size/2,y/2,0],[-size/2,y/2,0]];
+    } else if (type === 'pyramid-frustum') {
+      const n = Math.min(12, Math.max(3, Math.round(+sides || 4)));
+      const Rb = size / (2*Math.sin(Math.PI/n));
+      const topSide = +$('devTopSide').value || size/2;
+      const Rt = topSide / (2*Math.sin(Math.PI/n));
+      base = regularPolygon(n,Rb).map(([x,y])=>[x,y,0]);
+      const topRing = regularPolygon(n,Rt).map(([x,y])=>[x,y,height]);
+      drawSolid3D(base,topRing,'prism',height);
+      return;
     } else {
       const radius = size / (2 * Math.sin(Math.PI / sides));
       base = regularPolygon(sides, radius).map(([x, y]) => [x, y, 0]);
     }
-    const top = type === 'prism' || type === 'cylinder'
+    const top = type === 'prism' || type === 'rectangular-prism' || type === 'cylinder'
       ? base.map(([x, y]) => [x, y, height])
       : [[0, 0, height]];
-    const modelType = type === 'pyramid' ? 'regular-pyramid' : type;
+    const modelType = type === 'pyramid' ? 'regular-pyramid' : type === 'rectangular-prism' ? 'prism' : type;
     drawSolid3D(base, top, modelType, height);
   }
 
@@ -562,7 +696,7 @@
         : null
     });
 
-    if (/\b(?:bisect(?:s|ed|ing)?|midpoint|midway|halfway|middle|centre|center)\b|\bhalf\s+(?:of\s+)?(?:the\s+)?axis\b/.test(positionText)) {
+    if (/\b(?:bisect(?:s|ed|ing)?|midpoint|midway|halfway|middle|mid\s*[- ]?height|centre|center)\b|\bhalf\s+(?:of\s+)?(?:the\s+)?(?:axis|height)\b/.test(positionText)) {
       return makePosition(0.5, 'the axis midpoint');
     }
 
@@ -660,6 +794,10 @@
       .replace(/\bh\s*\.?\s*p\.?(?=\s|$|[,;:!?])/g, 'hp')
       .replace(/\bv\s*\.?\s*p\.?(?=\s|$|[,;:!?])/g, 'vp')
       .replace(/millimet(?:er|re)s?/g, 'mm')
+      .replace(/centimet(?:er|re)s?/g, 'cm')
+      .replace(/(\d+(?:\.\d+)?)\s*cm\b/g, (_, value) => String(Number(value) * 10) + ' mm')
+      .replace(/\bmeters?\b|\bmetres?\b/g, 'm')
+      .replace(/(\d+(?:\.\d+)?)\s*m\b/g, (_, value) => String(Number(value) * 1000) + ' mm')
       .replace(/([a-z])\.(?=[a-z])/gi, '$1 ')
       .replace(/,/g, ' ');
     const number = '(\\d+(?:\\.\\d+)?)';
@@ -679,20 +817,47 @@
     const diameter = matchNumber([
       /(?:diameter|dia\.?|ø)\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
       /(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:base\s*)?(?:diameter|dia\.?)\b/
+    ]) ?? (() => {
+      const radius = matchNumber([
+        /(?:base\s*)?radius\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
+        /(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:base\s*)?radius\b/
+      ]);
+      return radius === null ? null : 2 * radius;
+    })();
+    const shortestPortionHeight = matchNumber([
+      /\bshortest\s+(?:portion|part)(?:\s+of\s+(?:the\s+)?(?:cylinder|solid))?[^.;]{0,80}?(\d+(?:\.\d+)?)\s*mm\b/,
+      /\bheight\b[^.;]{0,60}\bshortest\b[^.;]{0,60}?(\d+(?:\.\d+)?)\s*mm\b/
     ]);
-    const height = matchNumber([
+    const statedHeight = matchNumber([
       /(?:axis(?:\s+(?:length|height))?|height|altitude)\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
       /(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:long\s*)?(?:axis(?:\s+(?:length|height))?|height)\b/
     ]);
+    const generatorLength = matchNumber([
+      /generator\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
+      /(\d+(?:\.\d+)?)\s*(?:mm\s*)?generator\b/
+    ]);
+    const inferredConeHeight = statedHeight === null && /\bcone\b/.test(question)
+      && generatorLength !== null && diameter !== null && generatorLength >= diameter / 2
+      ? Math.sqrt(generatorLength ** 2 - (diameter / 2) ** 2)
+      : null;
+    const height = statedHeight ?? inferredConeHeight;
     const side = matchNumber([
+      /(?:base\s*)?(?:side|edge)\s+(?:length|size)\s+(?:of\s+)?(\d+(?:\.\d+)?)/,
       /(?:base\s*)?(?:side|edge)\s*(?:(?:of\s+)?(?:the\s+)?base\s*)?(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
       /(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:base\s*)?(?:side|edge)\b/
     ]) ?? (baseDimensions && /\brectangular\b/.test(question) ? baseDimensions[0] : null);
+    const topSide = matchNumber([
+      /top\s+(?:face\s+)?(?:side|edge)(?:\s+(?:length|size))?\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
+      /(\d+(?:\.\d+)?)\s*(?:mm\s*)?top\s+(?:face\s+)?(?:side|edge)\b/,
+      /edge\s+of\s+(?:the\s+)?(?:square\s+)?face\s+formed\s+after\s+removing\s+(?:the\s+)?(?:top|upper)\s+portion[^.;]{0,35}?(?:is|=)\s*(\d+(?:\.\d+)?)/
+    ]);
     const heightValue = height;
-    const explicitCutStart = question.search(/\bvertical\s+(?:(?:section|cutting)\s+)?plane\b|\b(?:section|cutting)\s+plane\b|\b(?:sectioned|cut)\s+by\s+(?:a\s+)?(?:section\s+)?plane\b/);
+    const explicitCutStart = question.search(/\b(?:aip|avp)\b|\b\d+(?:\.\d+)?\s*(?:°|degrees?|deg)\s+(?:auxiliary\s+)?section\s+plane\b|\bvertical\s+(?:(?:section|cutting)\s+)?plane\b|\b(?:section|cutting)\s+plane\b|\b(?:sectioned|cut)\s+by\s+(?:a\s+)?(?:section\s+)?plane\b/);
     const planeContext = explicitCutStart >= 0 ? question.slice(explicitCutStart) : question;
     const baseOrientationContext = explicitCutStart >= 0 ? question.slice(0, explicitCutStart) : question;
     const angle = (() => {
+      const auxiliaryAngle = planeContext.match(/(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s+(?:auxiliary\s+)?section\s+plane\b/);
+      if (auxiliaryAngle) return Number(auxiliaryAngle[1]);
       const hpReference = planeContext.match(/(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:(?:to|with)\s*(?:the\s*)?(?:hp|horizontal plane)|(?:inclined|at)\b[^.;]{0,25}(?:hp|horizontal plane))/);
       if (hpReference) return Number(hpReference[1]);
       const match = planeContext.match(/(?:inclined|inclination|angle)\s*(?:at|of|to|is)?\s*(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\b(?:\s*(?:to|with)\s*(?:the\s*)?(?:hp|horizontal plane))?/);
@@ -705,30 +870,53 @@
     const edgeAngleMatch = baseOrientationContext.match(/\b(?:the\s+)?(?:\d+(?:\.\d+)?\s*mm\s+)?(?:base\s+)?(?:edge|side)\b[^.;]{0,100}?\b(?:inclined|inclination|angle|makes|making)\b[^.;]{0,60}?\b(\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)\b/)
       || baseOrientationContext.match(/\b(?:base\s+)?(?:edge|side)\b[^.;]{0,100}?(\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)\b/);
     const baseEdgeParallelVP = /\b(?:edge|side)\b[^.;]{0,100}\b(?:parallel\s+to\s+(?:the\s+)?vp|parallel\s+to\s+it)\b/.test(baseOrientationContext);
+    const baseEdgePerpendicularVP = /\b(?:base\s+)?(?:edge|side)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?(?:vp|vertical plane)\b/.test(baseOrientationContext);
+    const facesEquallyInclinedVP = /\b(?:two|both)\s+(?:rectangular\s+)?faces?\b[^.;]{0,100}\bequally\s+inclined\s+to\s+(?:the\s+)?(?:vp|vertical plane)\b/.test(baseOrientationContext);
     const baseEdgeEquallyInclinedVP = /\b(?:all\s+|two\s+adjacent\s+)?(?:base\s+)?(?:sides?|edges?)\b[^.;]{0,100}\bequally\s+inclined\s+to\s+(?:the\s+)?(?:vp|vertical plane)\b/.test(baseOrientationContext)
       || /\b(?:sides?|edges?)\b[^.;]{0,100}\b(?:make|making|at)\b[^.;]{0,20}(?:\d+(?:\.\d+)?\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)[^.;]{0,20}\b(?:equally|one\s+set))/.test(baseOrientationContext);
-    let baseEdgeAngle = edgeAngleMatch ? Number(edgeAngleMatch[1]) : baseEdgeParallelVP ? 0 : null;
-    const offset = matchNumber([
+    let baseEdgeAngle = edgeAngleMatch ? Number(edgeAngleMatch[1]) : baseEdgePerpendicularVP ? 90 : baseEdgeParallelVP ? 0 : null;
+    const directionalOffsetMatch = question.match(/(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:to\s+the\s+)?(left|right|in\s+front|front|behind|back)\s+of\s+(?:the\s+)?axis\b/);
+    const directionalOffset = directionalOffsetMatch
+      ? Number(directionalOffsetMatch[1]) * (/^(?:right|behind|back)$/.test(directionalOffsetMatch[2]) ? -1 : 1)
+      : null;
+    const offset = directionalOffset ?? matchNumber([
       /(?:offset(?:\s+(?:by|of))?|distance\s+of)\s*(\d+(?:\.\d+)?)\s*(?:mm)?\b/,
       /(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:away\s+from|from)\s+(?:the\s+)?axis\b/
     ]);
     const polygonMatch = question.match(/\b(triangular|square|pentagonal|hexagonal|heptagonal|octagonal)\b/);
     const sideCount = polygonMatch
       ? ({ triangular: 3, square: 4, pentagonal: 5, hexagonal: 6, heptagonal: 7, octagonal: 8 }[polygonMatch[1]])
-      : null;
-    if (baseEdgeAngle === null && baseEdgeEquallyInclinedVP && sideCount === 4) baseEdgeAngle = 45;
+      : /\bcube\b/.test(question) ? 4 : null;
+    const frustumHeightFromCut = matchNumber([
+      /\b(?:cuts?|cutting|section\s+plane)[^.;]{0,100}\bdistance\s+of\s*(\d+(?:\.\d+)?)\s*mm\s+from\s+(?:its|the)\s+base\b/
+    ]);
+    const frustumFromSection = /\bpyramid\b/.test(question)
+      && /\bremoving\s+(?:the\s+)?(?:top|upper)\s+portion\b/.test(question)
+      && /\b(?:bottom|lower)\s+portion\b/.test(question)
+      && /\bdevelop(?:ment|ed|ing)?\b/.test(question)
+      && topSide !== null && frustumHeightFromCut !== null;
+    if (baseEdgeAngle === null && (baseEdgeEquallyInclinedVP || facesEquallyInclinedVP) && sideCount === 4) baseEdgeAngle = 45;
     let solid;
-    if (/\bcone\b/.test(question)) solid = 'cone';
+    if (/\btetrahedron\b/.test(question)) solid = 'tetrahedron';
+    else if (/\bcube\b/.test(question)) solid = 'prism';
+    else if (/\bcone\b/.test(question)) solid = 'cone';
     else if (/\bcylinder\b/.test(question)) solid = 'cylinder';
+    else if (/\brectangular\s+prism\b/.test(question)) solid = 'rectangular-prism';
     else if (/\bprism\b/.test(question)) solid = 'prism';
+    else if ((/\bfrustum\b/.test(question) && /\bpyramid\b/.test(question)) || frustumFromSection) solid = 'pyramid-frustum';
     else if (/\bpyramid\b/.test(question)) solid = question.includes('rectangular') ? 'rectangular-pyramid' : 'regular-pyramid';
 
-    const hasPerpendicularHP = /\b(?:perpendicular|normal)\s+to\s+(?:the\s*)?(?:hp|horizontal plane)\b/.test(planeContext);
+    const hasPerpendicularHP = /\b(?:perpendicular|normal)\s+to\s+(?:the\s*)?(?:hp|horizontal plane)\b|\bavp\b/.test(planeContext);
     const hasParallelVP = /\bparallel\s+to\s+(?:the\s*)?(?:vp|vertical plane)\b/.test(planeContext);
-    const hasPerpendicularVP = /\b(?:perpendicular|normal)\s+to\s+(?:the\s*)?(?:vp|vertical plane)\b/.test(planeContext);
-    const hasParallelHP = /\bparallel\s+to\s+(?:the\s*)?(?:hp|horizontal plane)\b/.test(planeContext);
+    const hasPerpendicularVP = /\b(?:perpendicular|normal)\s+to\s+(?:the\s*)?(?:vp|vertical plane)\b|\baip\b/.test(planeContext);
+    const parallelToRestingBase = /\bparallel\s+to\s+(?:the\s+)?resting\s+base\b/.test(planeContext);
+    const solidRestingOnHP = /\b(?:rests?|resting)\b[^.;]{0,70}\bon\s+(?:the\s+)?(?:hp|horizontal plane)\b/.test(baseOrientationContext);
+    const hasParallelHP = /\bparallel\s+to\s+(?:the\s*)?(?:hp|horizontal plane)\b/.test(planeContext)
+      || (parallelToRestingBase && solidRestingOnHP);
+    const profilePlane = /\bprofile\s+plane\b/.test(planeContext) || (hasPerpendicularHP && hasPerpendicularVP);
     const isVerticalPlane = hasPerpendicularHP
       || hasParallelVP
+      || profilePlane
       || /\bvertical\s+(?:section\s+|cutting\s+)?plane\b/.test(planeContext);
     const isHorizontalPlane = hasParallelHP
       && !isVerticalPlane
@@ -736,16 +924,18 @@
     const planeOrientation = isHorizontalPlane
       ? 'horizontal-hp'
       : isVerticalPlane
-      ? verticalPlaneAngle !== null
-        ? verticalPlaneAngle === 0 ? 'vertical-parallel-vp' : 'vertical-inclined-vp'
-        : hasParallelVP ? 'vertical-parallel-vp' : 'vertical-angle-required'
+      ? profilePlane ? 'vertical-inclined-vp'
+        : verticalPlaneAngle !== null
+          ? verticalPlaneAngle === 0 ? 'vertical-parallel-vp' : 'vertical-inclined-vp'
+          : hasParallelVP ? 'vertical-parallel-vp' : 'vertical-angle-required'
       : hasPerpendicularVP ? 'inclined-to-hp'
       : hasParallelVP || hasParallelHP ? 'unsupported'
       : 'inclined-to-hp';
-    const isCutDevelopment =
+    const isCutDevelopment = !frustumFromSection &&
       /\b(develop|development)\b/.test(question)
       && (
         /\b(after cutting|sectioned|truncated|cut surface|cut by|cutting plane)\b/.test(question)
+        || /\bdevelopment\s+of\s+(?:the\s+)?(?:cut|sectioned|truncated)\s+(?:cone|cylinder|prism|pyramid)\b/.test(question)
         || /\bdevelop(?:ed|ing)?\b[^.;]{0,80}\b(?:cut|sectioned|truncated)\b/.test(question)
         || /\b(?:cut|sectioned|truncated)\b[^.;]{0,80}\bdevelop(?:ed|ing)?\b/.test(question)
       );
@@ -766,45 +956,155 @@
     const inferredBodyDiagonalAngle = bodyDiagonalPlane && height !== null && diagonalHorizontalSpan > 0
       ? Math.atan2(height, diagonalHorizontalSpan) * 180 / Math.PI
       : null;
+    const cornerThroughAxis = solid === 'regular-pyramid' && sideCount === 6
+      && baseEdgeAngle === 0 && hasPerpendicularVP
+      && /\b(?:extreme\s+left|leftmost)\b/.test(planeContext)
+      && /\bcorner\b/.test(planeContext)
+      && /\baxis\b/.test(planeContext)
+      && axisPosition.fraction !== null;
+    const inferredCornerPlaneAngle = cornerThroughAxis && side !== null && height !== null
+      ? Math.atan2(height * axisPosition.fraction, side) * 180 / Math.PI
+      : null;
     const sectionAngle = angle
-      ?? (isHorizontalPlane ? 0 : inferredBodyDiagonalAngle);
+      ?? (isHorizontalPlane ? 0 : inferredBodyDiagonalAngle ?? inferredCornerPlaneAngle);
+    const sectionThroughExtremeRightBase = solid === 'cylinder'
+      && /\b(?:through|passing through|passes through)\s+(?:the\s+)?extreme\s+right\s+point\s+of\s+(?:the\s+)?base\b/.test(planeContext)
+      && shortestPortionHeight !== null
+      && diameter !== null
+      && sectionAngle !== null;
+    const sectionThroughExtremeRightTop = solid === 'cylinder'
+      && /\b(?:through|passing through|passes through)\s+(?:the\s+)?extreme\s+right\s+point\s+(?:of|on)\s+(?:the\s+)?top\s+surface\b/.test(planeContext)
+      && diameter !== null && height !== null && sectionAngle !== null
+      && height > (diameter / 2) * Math.tan(sectionAngle * Math.PI / 180);
+    const cylinderRiseAcrossDiameter = sectionThroughExtremeRightBase && diameter !== null
+      ? diameter * Math.tan(sectionAngle * Math.PI / 180)
+      : null;
+    const heightFromShortestPortion = sectionThroughExtremeRightBase
+      ? shortestPortionHeight + cylinderRiseAcrossDiameter
+      : null;
+    const axisHeightFromTopExtreme = sectionThroughExtremeRightTop
+      ? height - (diameter / 2) * Math.tan(sectionAngle * Math.PI / 180)
+      : null;
+    const cubeHeight = /\bcube\b/.test(question) && side !== null ? side : null;
+    const resolvedHeight = height ?? heightFromShortestPortion ?? (frustumFromSection ? frustumHeightFromCut : null) ?? cubeHeight;
+    const profilePlaneThroughAxis = profilePlane && /\b(?:through|passing\s+through|passes\s+through)\s+(?:the\s+)?axis\b/.test(planeContext);
+    const resolvedOffset = profilePlaneThroughAxis ? 0 : offset;
+    const prescribedTrueShape = /\btrue\s+shape\b[^.;]{0,100}\b(?:is|being|to\s+be|given\s+as)\s+(?:an?\s+)?(?:regular\s+)?(?:trapezium|trapezoid|rhombus|rectangle|square|hexagon|hexagonal\s+shape|equilateral\s+triangle|triangle|hyperbola|parabola|ellipse)\b/.test(question);
+    const inverseSectionProblem = /\btrue\s+shape\b/.test(question)
+      && (
+        /\b(?:find|determine|calculate|obtain|measure)\b[^.;]{0,100}\b(?:inclination|angle|height|altitude)\b[^.;]{0,100}\b(?:cutting|section)\s+plane\b/.test(question)
+        || (prescribedTrueShape && angle === null && verticalPlaneAngle === null)
+      );
+    const specialTask = /\b(?:shortest\s+(?:path|route|distance)|ant|insect)\b/.test(question)
+      ? 'shortest-path'
+      : /\b(?:helix|helical|spiral)\b/.test(question)
+        ? 'helix'
+        : /\b(?:pipes?|mitres?|miters?|branch\s+intersection|intersecting\s+pipes?)\b/.test(question)
+          ? 'pipe-intersection'
+          : /\b(?:largest|maximum)\s+(?:possible\s+)?circle\b|\binscribed\s+circle\b/.test(question)
+            ? 'inscribed-circle'
+            : /\b(?:two|multiple|several)\s+(?:(?:different|auxiliary|section|cutting)\s+){0,2}planes?\b|\bmore\s+than\s+one\s+cutting\s+plane\b|\b(?:another|second)\s+(?:(?:\d+(?:\.\d+)?\s*(?:°|degrees?|deg)\s+)|(?:auxiliary\s+))?(?:section|cutting)\s+plane\b/.test(question)
+              ? 'multiple-planes'
+              : null;
+    const derivedAxisFraction = sectionThroughExtremeRightBase && resolvedHeight > 0
+      ? (diameter / 2 * Math.tan(sectionAngle * Math.PI / 180)) / resolvedHeight
+      : sectionThroughExtremeRightTop && resolvedHeight > 0
+        ? axisHeightFromTopExtreme / resolvedHeight
+        : null;
 
     return {
       question,
       planeContext,
       baseDimensions,
       diameter,
-      height: heightValue,
+      generatorLength,
+      heightDerivedFromGenerator: inferredConeHeight !== null,
+      shortestPortionHeight,
+      heightDerivedFromShortestPortion: heightFromShortestPortion !== null,
+      cylinderRiseAcrossDiameter,
+      sectionThroughExtremeRightBase,
+      sectionThroughExtremeRightTop,
+      frustumDevelopmentFromSection: frustumFromSection,
+      height: resolvedHeight ?? heightValue,
       side,
       secondSide: baseDimensions ? baseDimensions[1] : null,
+      topSide,
+      retainedPortion: /\b(?:bottom|lower)\s+(?:portion|part)\b/.test(question)
+        ? 'lower'
+        : /\b(?:upper|top)\s+(?:portion|part)\b/.test(question) ? 'upper' : 'lower',
       angle: sectionAngle,
       baseEdgeAngle,
       baseSideEquallyInclined: baseEdgeEquallyInclinedVP,
       bodyDiagonalPlane,
-      offset,
+      cornerThroughAxis,
+      offset: resolvedOffset,
+      offsetDirection: directionalOffsetMatch ? directionalOffsetMatch[2] : null,
+      profilePlane,
+      inverseSectionProblem,
+      specialTask,
+      isCube: /\bcube\b/.test(question),
       planeOrientation,
-      verticalPlaneAngle: verticalPlaneAngle ?? 0,
+      verticalPlaneAngle: profilePlane ? 90 : verticalPlaneAngle ?? 0,
       isVerticalPlane: planeOrientation.startsWith('vertical-'),
       sideCount,
       solid,
       isCutDevelopment,
       isDevelopment,
-      fraction: axisPosition.fraction,
-      axisPositionDescription: axisPosition.description,
+      fraction: derivedAxisFraction ?? axisPosition.fraction,
+      axisPositionDescription: sectionThroughExtremeRightBase
+        ? 'the axis crossing implied by the plane through the extreme-right point of the base'
+        : sectionThroughExtremeRightTop
+          ? 'the axis crossing implied by the plane through the extreme-right point of the top surface'
+          : frustumFromSection
+            ? `${frustumHeightFromCut} mm frustum height from the base`
+            : axisPosition.description,
       axisPositionError: axisPosition.error
     };
+  }
+
+  function describePlaneOffset(parsed) {
+    if (parsed.offset === null || parsed.offset === undefined) return 'distance from the axis not recognized';
+    const sideText = {
+      left: 'to the left', right: 'to the right',
+      'in front': 'in front', front: 'in front', behind: 'behind', back: 'behind'
+    }[parsed.offsetDirection];
+    return sideText
+      ? `${Math.abs(parsed.offset).toFixed(2)} mm ${sideText} of the axis`
+      : `${parsed.offset.toFixed(2)} mm from the axis (positive model side assumed)`;
   }
 
   function solveQuestion() {
     const raw = $('questionInput').value.trim();
     if (!raw) {
       $('questionStatus').textContent = 'Type or paste a question first.';
+      $('questionReadback').textContent = 'No question was entered.';
       return;
     }
 
     const parsed = readQuestion(raw);
+    updateQuestionReadback(parsed);
     if (!parsed.solid) {
-      $('questionStatus').textContent = 'I could not identify a supported solid. Try a cone, cylinder, prism, or pyramid question, then adjust the controls manually if needed.';
+      $('questionStatus').textContent = 'I could not identify a supported solid. Try a cone, cylinder, prism, pyramid, or cube question, then adjust the controls manually if needed.';
+      clearQuestionSection($('questionStatus').textContent);
+      return;
+    }
+    if (parsed.solid === 'tetrahedron') {
+      clearQuestionSection('The KTU note includes tetrahedron section problems, but this workplace does not yet have a tetrahedron geometry model. No approximate substitute has been drawn.');
+      return;
+    }
+    if (parsed.inverseSectionProblem) {
+      clearQuestionSection('This is an inverse-section problem: the true shape or its defining dimensions are prescribed, so the cutting-plane angle, position, or solid height must be recovered from that shape. The current engine solves forward sectioning (given plane → section), not this inverse construction. No guessed geometry or drawing has been generated.');
+      return;
+    }
+    if (parsed.specialTask) {
+      const messages = {
+        'shortest-path': 'This is a shortest-path-on-surface problem (such as the ant route in the KTU notes). It needs a face-unfolding/geodesic solver, which is not yet implemented. No ordinary development has been substituted.',
+        'helix': 'This is a helical/spiral development problem. It needs a dedicated helix construction routine, which is not yet implemented. No ordinary development has been substituted.',
+        'pipe-intersection': 'This is a pipe/mitre or branch-intersection problem. It needs a dedicated intersection and development routine, which is not yet implemented. No approximate drawing has been generated.',
+        'multiple-planes': 'This question contains more than one cutting plane. The current solver handles one cutting plane at a time; a combined multi-plane construction is not yet implemented. No single-plane substitute has been generated.',
+        'inscribed-circle': 'This asks for the largest circle inscribed in a developed cone surface and its corresponding projections. The tangent-circle and surface-mapping construction is not yet implemented, so no ordinary cone development has been substituted.'
+      };
+      clearQuestionSection(messages[parsed.specialTask]);
       return;
     }
     if (parsed.planeOrientation === 'unsupported') {
@@ -818,7 +1118,7 @@
 
     const isSection = /\b(section|sectional|sectioned|cut|cutting plane|intersect(?:ed|ing)?|true shape)\b/.test(parsed.question);
     if (parsed.isCutDevelopment) {
-      if (!['prism','regular-pyramid','cone','cylinder'].includes(parsed.solid)) {
+      if (!['prism','rectangular-prism','regular-pyramid','cone','cylinder'].includes(parsed.solid)) {
         $('questionStatus').textContent = 'Development after cutting is available for cones, cylinders, prisms, and regular pyramids. The rectangular-pyramid case needs the base side and second side entered manually.';
         return;
       }
@@ -831,31 +1131,53 @@
           || 'I recognized a cut-development question, but could not find where the cutting plane meets the axis. State a midpoint, end, fraction, or distance from an end.';
         return;
       }
+      if (parsed.isVerticalPlane || !['inclined-to-hp', 'horizontal-hp'].includes(parsed.planeOrientation)) {
+        $('questionStatus').textContent = 'The current cut-development calculator supports a plane perpendicular to VP (inclined to HP or parallel to HP). This question describes a different plane orientation, so no development was generated.';
+        return;
+      }
+      if (parsed.angle === null) {
+        $('questionStatus').textContent = 'I recognized the cut-development question, but could not identify the cutting-plane angle to HP. Please include the angle; I will not assume one.';
+        return;
+      }
       showPanel('cut-panel');
       $('cutSolid').value =
         parsed.solid === 'prism' ? 'prism'
+        : parsed.solid === 'rectangular-prism' ? 'rectangular-prism'
         : parsed.solid === 'cone' ? 'cone'
         : parsed.solid === 'cylinder' ? 'cylinder'
         : 'pyramid';
       $('ps').value = parsed.diameter ?? parsed.side;
       $('ph').value = parsed.height;
       $('cutSides').value = parsed.sideCount || 5;
-      $('pa').value = parsed.angle ?? 30;
+      $('cutPrismY').value = parsed.secondSide ?? parsed.side ?? 25;
+      $('cutRetainedPortion').value = parsed.retainedPortion || 'lower';
+      $('pa').value = parsed.angle;
       $('pf').value = parsed.fraction;
+      $('cutCylinderRisesLeft').checked = parsed.sectionThroughExtremeRightBase;
+      $('cutUseEdgeOrientation').checked = parsed.baseEdgeAngle !== null;
+      $('cutEdgeAngle').value = parsed.baseEdgeAngle ?? 0;
+      updateCutEdgeOrientationControls();
+      updateCutSolidFields();
       $('questionStatus').textContent = 'Recognized a development-after-cutting question. The cut boundary is generated from the cutting plane.';
       calcPyramid();
       $('questionStatus').textContent += ` ${$('pyrResult').textContent}`;
       return;
     }
 
-    if (parsed.isDevelopment && !isSection) {
+    if (parsed.isDevelopment && (!isSection || parsed.frustumDevelopmentFromSection)) {
       if ((parsed.diameter === null && parsed.side === null) || parsed.height === null) {
         $('questionStatus').textContent = 'I recognized a complete-development question, but need the base diameter/side and axis/height in millimetres.';
+        return;
+      }
+      if (parsed.solid === 'pyramid-frustum' && (parsed.topSide === null || !(parsed.topSide > 0 && parsed.topSide < parsed.side))) {
+        $('questionStatus').textContent = 'For a pyramid frustum, state both the base side and the smaller top-face side. The top side must be less than the base side.';
         return;
       }
       showPanel('development-panel');
       $('devSolid').value = parsed.solid === 'regular-pyramid' ? 'pyramid' : parsed.solid;
       $('d').value = parsed.diameter ?? parsed.side;
+      $('devY').value = parsed.secondSide ?? parsed.side ?? 25;
+      $('devTopSide').value = parsed.topSide ?? 20;
       $('ch').value = parsed.height;
       $('devSides').value = parsed.sideCount || 6;
       updateDevelopmentFields();
@@ -897,7 +1219,7 @@
     showPanel('section-panel');
     $('secSolid').value = parsed.solid;
     $('x').value = parsed.diameter ?? parsed.side;
-    if (parsed.solid === 'rectangular-pyramid') $('y').value = parsed.secondSide ?? parsed.side;
+    if (parsed.solid === 'rectangular-pyramid' || parsed.solid === 'rectangular-prism') $('y').value = parsed.secondSide ?? parsed.side;
     $('h').value = parsed.height;
     $('sides').value = parsed.sideCount || 4;
     $('cutAngle').value = parsed.angle ?? 45;
@@ -927,6 +1249,143 @@
       : parsed.planeOrientation === 'horizontal-hp'
       ? `Question recognized: ${parsed.solid.replace('-', ' ')}, ${baseDescription}, ${parsed.height} mm axis, with a horizontal cutting plane parallel to HP at ${parsed.axisPositionDescription}. The true shape is the plan boundary shown below.`
       : `Question recognized: ${parsed.solid.replace('-', ' ')}, ${baseDescription}, ${parsed.height} mm axis${parsed.baseEdgeAngle !== null ? `, base ${parsed.baseSideEquallyInclined ? 'sides equally inclined: one edge set at' : 'edge at'} ${parsed.baseEdgeAngle}° to VP` : ''}, ${parsed.angle.toFixed(1)}° cutting plane at ${parsed.axisPositionDescription}. ${parsed.bodyDiagonalPlane ? 'The inclination and midpoint were inferred for the body diagonal rising left-to-right in front view; the opposite diagonal mirrors the cut.' : 'Assumed the standard plane perpendicular to VP.'} Check the construction steps and drawings below.`;
+  }
+
+  function updateQuestionReadback(parsed) {
+    const details = [];
+    details.push('Solid: ' + (parsed.isCube ? 'cube (treated as a square prism)' : parsed.solid ? parsed.solid.replace('-', ' ') : 'not recognized') + '.');
+    if (parsed.diameter !== null) {
+      details.push('Base diameter used: ' + parsed.diameter + ' mm' + (parsed.question.includes('radius') ? ' (converted from radius)' : '') + '.');
+    } else if (parsed.side !== null) {
+      details.push('Base side used: ' + parsed.side + ' mm.');
+    }
+    if (parsed.heightDerivedFromGenerator) {
+      details.push('Axis height inferred from generator ' + parsed.generatorLength + ' mm and base radius ' + (parsed.diameter / 2) + ' mm using h = √(g² − r²).');
+    }
+    if (parsed.heightDerivedFromShortestPortion) {
+      details.push('Cylinder height inferred as shortest remaining height ' + parsed.shortestPortionHeight + ' mm plus cut-plane rise across the diameter ' + parsed.cylinderRiseAcrossDiameter.toFixed(2) + ' mm.');
+    }
+    if (parsed.sectionThroughExtremeRightTop) details.push('Axis crossing inferred from the AIP passing through the extreme-right point of the top rim: z_axis = H − (D/2) tan(angle).');
+    if (parsed.frustumDevelopmentFromSection) details.push('The ' + parsed.retainedPortion + ' portion is treated as a square-pyramid frustum: base side ' + parsed.side + ' mm, top side ' + parsed.topSide + ' mm, and frustum height ' + parsed.height + ' mm.');
+    if ((parsed.solid === 'rectangular-pyramid' || parsed.solid === 'rectangular-prism') && parsed.secondSide !== null && parsed.secondSide !== parsed.side) {
+      details.push('Second base side: ' + parsed.secondSide + ' mm.');
+    }
+    details.push('Axis/height: ' + (parsed.height === null ? 'not recognized' : parsed.height + ' mm') + '.');
+    if (parsed.inverseSectionProblem) details.push('Task recognized: inverse section from a prescribed true shape.');
+    else if (parsed.specialTask) details.push('Task recognized: special construction (' + parsed.specialTask.replace('-', ' ') + ').');
+    else if (parsed.solid === 'tetrahedron') details.push('Task recognized: tetrahedron section; this solid model is not yet available.');
+    else if (parsed.isCutDevelopment) details.push('Task recognized: development of a cut solid.');
+    else if (parsed.isDevelopment && (!/\b(section|sectional|sectioned|cut|cutting plane|intersect(?:ed|ing)?|true shape)\b/.test(parsed.question) || parsed.frustumDevelopmentFromSection)) details.push('Task recognized: complete surface development.');
+    else if (/\b(section|sectional|sectioned|cut|cutting plane|intersect(?:ed|ing)?|true shape)\b/.test(parsed.question)) details.push('Task recognized: section and true shape.');
+    else details.push('Task type: not recognized yet; say “section”, “true shape”, or “development”.');
+    if (parsed.isVerticalPlane) {
+      details.push('Cut plane: vertical, ' + parsed.verticalPlaneAngle + '° to VP; offset ' + describePlaneOffset(parsed) + '.');
+    } else if (parsed.angle !== null) {
+      details.push('Cut plane angle to HP: ' + parsed.angle + '°.');
+    }
+    if (parsed.cornerThroughAxis && parsed.angle !== null) {
+      details.push('That plane angle was inferred from the axis midpoint and the extreme-left hexagon corner.');
+    }
+    if (parsed.fraction !== null) details.push('Axis crossing: ' + parsed.axisPositionDescription + ' (' + (parsed.fraction * 100).toFixed(1) + '% from the base).');
+    else if (!parsed.isDevelopment) details.push('Axis crossing: not recognized.');
+    if (parsed.baseEdgeAngle !== null) details.push('Base orientation: edge at ' + parsed.baseEdgeAngle + '° to VP.');
+    if (parsed.profilePlane) details.push('Profile plane recognized: perpendicular to both HP and VP; modelled as a vertical plane at 90° to VP.');
+    if (parsed.inverseSectionProblem) details.push('Inverse-section problem detected: a prescribed true shape must be used to recover the cutting-plane geometry or missing solid dimension.');
+    if (parsed.specialTask) details.push('Special construction detected: ' + parsed.specialTask.replace('-', ' ') + '. The dedicated construction routine is not yet implemented.');
+    if (/\b(?:in front of|behind)\s+(?:the\s+)?vp\b/.test(parsed.question)) {
+      details.push('The stated distance from VP locates the solid for its projections; it does not change the development dimensions.');
+    }
+    details.push(parsed.isVerticalPlane
+      ? (parsed.offsetDirection ? 'The offset side was read from the stated direction.' : 'No offset side was stated; the positive model side is assumed.')
+      : parsed.planeOrientation === 'horizontal-hp'
+        ? 'Check that the plane is parallel to HP as stated.'
+        : 'For an inclined section, the solver assumes the plane is perpendicular to VP unless the question says otherwise.');
+    if (/\baip\b/.test(parsed.question)) details.push('AIP recognized: cutting plane perpendicular to VP; its given inclination is measured to HP.');
+    if (/\bavp\b/.test(parsed.question)) details.push('AVP recognized: cutting plane perpendicular to HP; its given inclination is measured to VP.');
+    if (parsed.isCutDevelopment) details.push('Sectioned development now clips each lateral face separately, including intersections that meet base or top edges.');
+    details.push('Review each recognized value against the original question before relying on the drawing.');
+    $('questionReadback').textContent = details.join(' ');
+    updateLearnerGuide(parsed);
+  }
+
+  function updateLearnerGuide(parsed) {
+    const checks = [];
+    let topic = 'Sections and surface development';
+    let method = 'A section is found by locating where the cutting plane meets the solid edges or surface generators, then projecting those points into the required views.';
+    const solid = parsed.solid || '';
+    const isSection = /\b(section|sectional|sectioned|cut|cutting plane|intersect(?:ed|ing)?|true shape)\b/.test(parsed.question);
+
+    if (solid === 'tetrahedron') {
+      topic = 'Tetrahedron section · not yet supported';
+      method = 'The module note contains tetrahedron section constructions, but this workplace does not yet include a tetrahedron solid model. It will not substitute a pyramid or another solid.';
+      checks.push('Use the tetrahedron-specific construction from the module note until this geometry routine is added.');
+    } else if (parsed.inverseSectionProblem) {
+      topic = 'Inverse section from a prescribed true shape';
+      method = 'The given true shape is the result of a cutting plane. The construction must work backwards to determine the plane orientation, its position, or a missing solid dimension. This is different from forward sectioning, where the cutting plane is already given.';
+      checks.push('Do not use a guessed cutting-plane angle or axis position.');
+      checks.push('Recover the cutting-plane geometry from the stated true-shape dimensions using an auxiliary construction.');
+      checks.push('The current automatic engine does not yet solve this inverse construction.');
+    } else if (parsed.specialTask) {
+      topic = 'Special surface construction · ' + parsed.specialTask.replace('-', ' ');
+      method = 'This question needs a dedicated construction method rather than an ordinary one-plane section or complete development. GeoDraft flags it instead of displaying a misleading substitute.';
+      checks.push('Identify the specific special method shown by the corresponding worked example in the KTU notes.');
+      checks.push('The automatic construction for this special task is not yet implemented.');
+    } else if (parsed.frustumDevelopmentFromSection) {
+      topic = 'Development of a square-pyramid frustum (lower portion)';
+      method = 'The section plane is parallel to the resting base, so the retained lower portion is a square-pyramid frustum. Use the radial-line method: extend the four slant sides to a virtual apex, find the true slant distances to the base and the new top face, then lay out four trapezoidal faces in their original order.';
+      checks.push('Use the base side 40 mm and the newly formed top-face side 20 mm as separate parallel square boundaries.');
+      checks.push('The retained frustum height is 50 mm, measured from the original base to the cutting plane.');
+      checks.push('Extend the slant edges to the virtual apex; do not use the 50 mm frustum height as the original full-pyramid height.');
+      checks.push('Calculate true slant distances to both the base and top corners, then transfer the top corners onto the corresponding radial edges.');
+      checks.push('Check that the developed bottom edges remain 40 mm and the top edges remain 20 mm.');
+    } else if (parsed.isCutDevelopment) {
+      topic = 'Development of a cut ' + (solid ? solid.replace('-', ' ') : 'solid');
+      method = 'First lay out the complete lateral surface. Transfer each cut point to its matching edge or generator using the appropriate true length or height, keep the points in order, then join them to draw the cut boundary.';
+      checks.push('For a prism or cylinder, mark the cut height on each developed vertical generator.');
+      checks.push('For a pyramid or cone, transfer the true distance along each slant generator from the apex.');
+      checks.push('Keep the generator/face order the same as the plan so the cut boundary does not cross itself.');
+      checks.push('The cut net is clipped face-by-face, so a section may legitimately meet the base or top edge on only part of the surface.');
+    } else if (parsed.isDevelopment && !isSection) {
+      topic = 'Complete development of a ' + (solid ? solid.replace('-', ' ') : 'solid');
+      method = 'A development is the surface unfolded flat at true size. Build the lateral faces in their original order, then add the base shape when the question asks for the complete surface.';
+      checks.push('Cone: slant height L = √(h² + r²); sector angle θ = 360° × r / L.');
+      checks.push('Cylinder: lateral surface is a rectangle πD wide and h high.');
+      checks.push('Regular prism: unfold n adjacent rectangles; total strip width = n × side length.');
+      checks.push('Pyramid: use true slant edges and lay out the triangular faces radially from the apex.');
+    } else if (isSection) {
+      topic = 'Section of a ' + (solid ? solid.replace('-', ' ') : 'solid');
+      method = 'Draw the solid in its simple position and place the cutting plane in the view where its orientation is shown edge-on. Mark where it crosses each visible edge or generator, project corresponding points to the other view, and join them in order. To draw true shape, make a view parallel to the cutting plane.';
+      checks.push(parsed.isVerticalPlane
+        ? 'AVP: the plane is perpendicular to HP; show its true angle to VP in plan and locate its offset from the axis.'
+        : 'AIP: the plane is perpendicular to VP; show its true angle to HP edge-on in elevation.');
+      checks.push('A horizontal section parallel to HP appears at true size in plan.');
+      checks.push('Use an auxiliary view parallel to an inclined cutting plane to obtain its true shape.');
+      checks.push('For horizontal sections (plane parallel to HP), the plan gives the true shape; for a plane parallel to VP, the elevation gives the true shape.');
+    }
+
+    if (!parsed.inverseSectionProblem && !parsed.specialTask && solid !== 'tetrahedron') {
+      if (solid === 'cone') {
+        checks.push('Cone development uses a sector: L = √(h² + r²), θ = 360° × r / L.');
+      } else if (solid === 'cylinder') {
+        checks.push('Cylinder development uses a rectangle of width πD and height h.');
+      } else if (solid === 'prism' || solid === 'rectangular-prism') {
+        checks.push('Prism development uses one rectangle per side; check the side count and face order.');
+      } else if (solid.includes('pyramid')) {
+        checks.push('Pyramid development uses triangular faces; check the true slant length for each face.');
+      }
+      checks.push('Confirm units, base orientation, cut-plane direction, and the axis crossing before copying the result.');
+      checks.push('The plotted cone and cylinder curves use sampled generator divisions, so a hand drawing may show a smoother curve.');
+    }
+
+    $('learnerTopic').textContent = topic + '. Follow the generated construction steps above and use these checks to understand why each step is needed.';
+    $('learnerMethod').textContent = method;
+    const list = $('learnerChecks');
+    clear(list);
+    checks.forEach(note => {
+      const item = document.createElement('li');
+      item.textContent = note;
+      list.appendChild(item);
+    });
   }
 
   function clearQuestionSection(message) {
@@ -971,10 +1430,11 @@
     const type = $('secSolid').value;
     const circular = type === 'cone' || type === 'cylinder';
     const polygonal = type === 'regular-pyramid' || type === 'prism';
+    const rectangular = type === 'rectangular-prism' || type === 'rectangular-pyramid';
     $('xLabel').textContent = circular ? 'Base diameter (mm)' : 'Base side X (mm)';
-    $('yLabel').textContent = circular ? 'Base side Y (mm)' : 'Base side Y (mm)';
-    $('yLabel').classList.toggle('hidden', circular || polygonal);
-    $('y').classList.toggle('hidden', circular || polygonal);
+    $('yLabel').textContent = 'Base side Y (mm)';
+    $('yLabel').classList.toggle('hidden', circular || polygonal || !rectangular);
+    $('y').classList.toggle('hidden', circular || polygonal || !rectangular);
     $('sidesLabel').classList.toggle('hidden', !polygonal);
     $('sides').classList.toggle('hidden', !polygonal);
   }
@@ -982,9 +1442,16 @@
   $('secSolid').addEventListener('change', updateSectionFields);
 
   function updateDevelopmentFields() {
-    const showSides = $('devSolid').value === 'prism' || $('devSolid').value === 'pyramid';
+    const type = $('devSolid').value;
+    const showSides = type === 'prism' || type === 'pyramid' || type === 'pyramid-frustum';
+    const showSecondSide = type === 'rectangular-prism';
+    const showTopSide = type === 'pyramid-frustum';
     $('devSidesLabel').classList.toggle('hidden', !showSides);
     $('devSides').classList.toggle('hidden', !showSides);
+    $('devYLabel').classList.toggle('hidden', !showSecondSide);
+    $('devY').classList.toggle('hidden', !showSecondSide);
+    $('devTopSideLabel').classList.toggle('hidden', !showTopSide);
+    $('devTopSide').classList.toggle('hidden', !showTopSide);
   }
 
   $('devSolid').addEventListener('change', updateDevelopmentFields);
@@ -992,6 +1459,7 @@
   function drawSectionPlan(base, cutPts, planeSlope, axisHeight, baseEdgeAngle = 0) {
     const svg = $('plan');
     clear(svg);
+    addSectionHatch(svg, 'section-hatch-plan');
     const maxDim = Math.max(1, ...base.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1]))));
     const scale = 105 / maxDim;
     const centerX = 210;
@@ -999,7 +1467,7 @@
     const planPts = base.map(([x, y]) => [centerX + x * scale, centerY - y * scale]);
     polygon(svg, planPts, '#3b82f6', 2, '#eff6ff');
     const secPts = cutPts.map(([x, y]) => [centerX + x * scale, centerY - y * scale]);
-    polygon(svg, secPts, '#dc2626', 2, '#fee2e2');
+    polygon(svg, secPts, '#dc2626', 2, 'url(#section-hatch-plan)');
     if (secPts.length <= 12) {
       secPts.forEach((pt, i) => {
         circle(svg, pt[0], pt[1], 4, '#dc2626');
@@ -1018,6 +1486,7 @@
   function drawSectionElevation(base, top, cutPts, height, type, cutAngle, axisHeight) {
     const svg = $('elev');
     clear(svg);
+    addSectionHatch(svg, 'section-hatch-elevation');
     const maxRadius = Math.max(...base.map(p => Math.abs(p[0])));
     const scale = Math.min(150 / Math.max(1, maxRadius), 130 / Math.max(1, height));
     const leftX = 210;
@@ -1053,7 +1522,7 @@
     }
     line(svg, leftX, baseY + 2, leftX, apexY - 2, '#334155', 1.5, '7 4');
     const section = cutPts.map(project);
-    if (section.length > 2) polygon(svg, section, '#dc2626', 2.5, '#fee2e2');
+    if (section.length > 2) polygon(svg, section, '#dc2626', 2.5, 'url(#section-hatch-elevation)');
     const slope = Math.tan(cutAngle * Math.PI / 180);
     if (Math.abs(slope) < 1e-8) {
       const y = baseY - axisHeight * scale;
@@ -1089,6 +1558,7 @@
   function drawTrueShape(cutPts, cutAngle, axisHeight) {
     const svg = $('true');
     clear(svg);
+    addSectionHatch(svg, 'section-hatch-true');
     const angle = cutAngle * Math.PI / 180;
     const points = cutPts.map(([x, y, z]) => [
       x * Math.cos(angle) + (z - axisHeight) * Math.sin(angle), y
@@ -1099,7 +1569,7 @@
     const maxY = Math.max(...points.map(p => p[1]));
     const scale = Math.min(410 / Math.max(maxX - minX, 1), 155 / Math.max(maxY - minY, 1));
     const pts = points.map(([x, y]) => [105 + (x - minX) * scale, 205 - (y - minY) * scale]);
-    polygon(svg, pts, '#dc2626', 2.5, '#fee2e2');
+    polygon(svg, pts, '#dc2626', 2.5, 'url(#section-hatch-true)');
     text(svg, 8, 18, 'True shape of section (plane flattened)', 12, '#475569');
   }
 
@@ -1131,6 +1601,7 @@
   function drawVerticalSectionElevation(base, top, cutPts, height, type, angleToVP) {
     const svg = $('elev');
     clear(svg);
+    addSectionHatch(svg, 'section-hatch-vertical-elevation');
     const maxRadius = Math.max(1, ...base.map(p => Math.abs(p[0])));
     const scale = Math.min(150 / maxRadius, 130 / Math.max(1, height));
     const centerX = 210;
@@ -1166,7 +1637,7 @@
     }
 
     const section = sortOnVerticalSectionPlane(cutPts, angleToVP);
-    if (section.length > 2) polygon(svg, section.map(project), '#dc2626', 2.5, '#fee2e2');
+    if (section.length > 2) polygon(svg, section.map(project), '#dc2626', 2.5, 'url(#section-hatch-vertical-elevation)');
     const orientation = angleToVP === 0 ? 'parallel to VP' : `inclined ${angleToVP.toFixed(1)}° to VP`;
     text(svg, 8, 18, `Elevation: vertical plane ${orientation}`, 12, '#475569');
   }
@@ -1174,6 +1645,7 @@
   function drawVerticalTrueShape(cutPts, angleToVP) {
     const svg = $('true');
     clear(svg);
+    addSectionHatch(svg, 'section-hatch-vertical-true');
     const angle = angleToVP * Math.PI / 180;
     const points = sortOnVerticalSectionPlane(cutPts, angleToVP)
       .map(([x, y, z]) => [x * Math.cos(angle) + y * Math.sin(angle), z]);
@@ -1183,7 +1655,7 @@
     const maxZ = Math.max(...points.map(p => p[1]));
     const scale = Math.min(410 / Math.max(maxX - minX, 1), 155 / Math.max(maxZ - minZ, 1));
     const shape = points.map(([x, z]) => [105 + (x - minX) * scale, 205 - (z - minZ) * scale]);
-    polygon(svg, shape, '#dc2626', 2.5, '#fee2e2');
+    polygon(svg, shape, '#dc2626', 2.5, 'url(#section-hatch-vertical-true)');
     const orientation = angleToVP === 0 ? 'plane parallel to VP' : `plane at ${angleToVP.toFixed(1)}° to VP`;
     text(svg, 8, 18, `True shape of section (${orientation})`, 12, '#475569');
   }
@@ -1223,9 +1695,9 @@
     const verticalPlane = planeOrientation.startsWith('vertical-');
     const nSides = Math.min(12, Math.max(3, Math.round(+$('sides').value || 4)));
 
-    const validBase = type === 'rectangular-pyramid' ? X > 0 && Y > 0 : X > 0;
+    const validBase = (type === 'rectangular-pyramid' || type === 'rectangular-prism') ? X > 0 && Y > 0 : X > 0;
     const validCut = verticalPlane
-      ? planeOffset > 0 && verticalPlaneAngle >= 0 && verticalPlaneAngle <= 90
+      ? Number.isFinite(planeOffset) && verticalPlaneAngle >= 0 && verticalPlaneAngle <= 90
       : cutAngle >= 0 && cutAngle < 89.9 && axisFraction >= 0 && axisFraction <= 1;
     if (!(validBase && H > 0 && Math.abs(A) < Math.PI * 0.75 && validCut)) {
       $('secResult').textContent = verticalPlane
@@ -1237,8 +1709,8 @@
     }
 
     let base = [];
-    if (type === 'rectangular-pyramid') {
-      const rect = [[-Y / 2, -X / 2, 0], [Y / 2, -X / 2, 0], [Y / 2, X / 2, 0], [-Y / 2, X / 2, 0]];
+    if (type === 'rectangular-pyramid' || type === 'rectangular-prism') {
+      const rect = [[-X / 2, -Y / 2, 0], [X / 2, -Y / 2, 0], [X / 2, Y / 2, 0], [-X / 2, Y / 2, 0]];
       base = rect.map(([u, v]) => {
         const x = u * Math.cos(A) - v * Math.sin(A);
         const y = u * Math.sin(A) + v * Math.cos(A);
@@ -1266,26 +1738,28 @@
     let cutPts = [];
     let top = [];
 
-    if (type === 'prism' || type === 'cylinder') {
+    if (type === 'prism' || type === 'rectangular-prism' || type === 'cylinder') {
       top = base.map(([x, y]) => [x, y, H]);
     } else {
       top = [[0, 0, H]];
     }
 
+    const geometryType = type === 'rectangular-prism' ? 'prism' : type;
+
     if (verticalPlane) {
-      cutPts = verticalSectionIntersections(base, top, type, planeOffset, verticalPlaneAngle);
+      cutPts = verticalSectionIntersections(base, top, geometryType, planeOffset, verticalPlaneAngle);
       if (cutPts.length >= 3) cutPts = sortOnVerticalSectionPlane(cutPts, verticalPlaneAngle);
       if (cutPts.length < 3) {
         $('secResult').textContent = 'The vertical plane does not produce a closed section inside this solid. Adjust its distance from the axis.';
         clear($('plan')); clear($('elev')); clear($('true'));
-        drawSolid3D(base, top, type, H);
+        drawSolid3D(base, top, geometryType, H);
         return;
       }
 
       drawVerticalSectionPlan(base, cutPts, planeOffset, verticalPlaneAngle, +$('a').value);
-      drawVerticalSectionElevation(base, top, cutPts, H, type, verticalPlaneAngle);
+      drawVerticalSectionElevation(base, top, cutPts, H, geometryType, verticalPlaneAngle);
       drawVerticalTrueShape(cutPts, verticalPlaneAngle);
-      drawSolid3D(base, top, type, H, cutPts, 0, H / 2, planeOrientation, verticalPlaneAngle);
+      drawSolid3D(base, top, geometryType, H, cutPts, 0, H / 2, planeOrientation, verticalPlaneAngle);
       const planeDescription = verticalPlaneAngle === 0
         ? 'parallel to VP'
         : `inclined ${verticalPlaneAngle.toFixed(1)}° to VP`;
@@ -1305,7 +1779,7 @@
       return;
     }
 
-    cutPts = sectionIntersections(base, top, type, slope, axisHeight);
+    cutPts = sectionIntersections(base, top, geometryType, slope, axisHeight);
     if (cutPts.length >= 3) cutPts = sortOnSectionPlane(cutPts, cutAngleRadians, axisHeight);
 
     if (cutPts.length < 3) {
@@ -1316,15 +1790,15 @@
         ? `The plane passes through the ${axisEnd} of the axis and does not produce a closed section inside this solid.`
         : 'The plane does not produce a closed section inside this solid. Adjust the angle or axis position.';
       clear($('plan')); clear($('elev')); clear($('true'));
-      drawSolid3D(base, top, type, H);
+      drawSolid3D(base, top, geometryType, H);
       $('stepsList').textContent = $('secResult').textContent;
       return;
     }
 
     drawSectionPlan(base, cutPts, slope, axisHeight, +$('a').value);
-    drawSectionElevation(base, top, cutPts, H, type, cutAngle, axisHeight);
+    drawSectionElevation(base, top, cutPts, H, geometryType, cutAngle, axisHeight);
     drawTrueShape(cutPts, cutAngle, axisHeight);
-    drawSolid3D(base, top, type, H, cutPts, cutAngle, axisHeight);
+    drawSolid3D(base, top, geometryType, H, cutPts, cutAngle, axisHeight);
 
     const sectionCount = type === 'cone' || type === 'cylinder'
       ? `Section curve sampled at ${cutPts.length} generator divisions`
@@ -1362,16 +1836,19 @@
 
     if (type === 'cylinder') {
       const perimeter = Math.PI * D;
-      const rect = [
-        [60, 200],
-        [60 + perimeter * 1.4, 200],
-        [60 + perimeter * 1.4, 200 - H * 1.3],
-        [60, 200 - H * 1.3]
-      ];
+      const scale = Math.min(390 / perimeter, 135 / H, 500 / (perimeter + 2 * D + 18));
+      const width = perimeter * scale;
+      const height = H * scale;
+      const r = D / 2 * scale;
+      const x0 = 32, y0 = 220;
+      const rect = [[x0,y0],[x0+width,y0],[x0+width,y0-height],[x0,y0-height]];
       polygon(svg, rect, '#2563eb', 2, '#eff6ff');
       if (!lateralOnly) {
-        el(svg, 'circle', { cx: 60 + perimeter * 1.4 + 42, cy: 200 - 42, r: 32, stroke: '#2563eb', 'stroke-width': 2, fill: '#eff6ff' });
-        el(svg, 'circle', { cx: 60 + perimeter * 1.4 + 42, cy: 200 - 42 - H * 1.3, r: 32, stroke: '#2563eb', 'stroke-width': 2, fill: '#eff6ff' });
+        const cx1 = x0 + width + r + 10;
+        const cx2 = cx1 + 2 * r + 10;
+        const cy = 220 - height / 2;
+        el(svg, 'circle', { cx: cx1, cy, r, stroke: '#2563eb', 'stroke-width': 2, fill: '#eff6ff' });
+        el(svg, 'circle', { cx: cx2, cy, r, stroke: '#2563eb', 'stroke-width': 2, fill: '#eff6ff' });
       }
       text(svg, 70, 70, `Rectangle size = ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm`, 16, '#1d4ed8', 700);
       $('coneResult').textContent = lateralOnly
@@ -1387,35 +1864,99 @@
       return;
     }
 
-    if (type === 'prism') {
-      const n = Math.min(12, Math.max(3, Math.round(+$('devSides').value || 6)));
-      const perimeter = n * D;
-      const scale = Math.min(420 / perimeter, 145 / H);
+    if (type === 'prism' || type === 'rectangular-prism') {
+      const rectangular = type === 'rectangular-prism';
+      const n = rectangular ? 4 : Math.min(12, Math.max(3, Math.round(+$('devSides').value || 6)));
+      const sideY = rectangular ? +$('devY').value : D;
+      if (!(sideY > 0)) { $('coneResult').textContent = 'Enter a positive second base side.'; return; }
+      const panelWidths = rectangular ? [D,sideY,D,sideY] : Array(n).fill(D);
+      const perimeter = panelWidths.reduce((sum,v)=>sum+v,0);
+      const circumradius = rectangular ? Math.hypot(D,sideY)/2 : D / (2 * Math.sin(Math.PI / n));
+      const scale = Math.min(360 / perimeter, 130 / H, 32 / circumradius, 500 / (perimeter + 4 * circumradius + 24));
       const width = perimeter * scale;
       const height = H * scale;
-      const rect = [
-        [60, 225],
-        [60 + width, 225],
-        [60 + width, 225 - height],
-        [60, 225 - height]
-      ];
+      const radius = circumradius * scale;
+      const x0 = 30, y0 = 220;
+      const rect = [[x0,y0],[x0+width,y0],[x0+width,y0-height],[x0,y0-height]];
       polygon(svg, rect, '#2563eb', 2, '#eff6ff');
-      for (let i = 1; i < n; i++) line(svg, 60 + i * D * scale, 225, 60 + i * D * scale, 225 - height, '#94a3b8', 1, '4 4');
+      let boundaryS=0;
+      for (let i = 1; i < n; i++) { boundaryS += panelWidths[i-1]; line(svg, x0 + boundaryS * scale, y0, x0 + boundaryS * scale, y0 - height, '#94a3b8', 1, '4 4'); }
       if (!lateralOnly) {
-        const prismBaseScale = Math.min(38 / Math.max(D, 1), 38 / (2 * Math.sin(Math.PI / n)));
-        const baseCenter = [60 + width + 55, 225 - height / 2];
-        const prismBase = regularPolygon(n, D * prismBaseScale / 2, baseCenter[0], baseCenter[1]).map(([x,y]) => [x,y]);
-        polygon(svg, prismBase, '#2563eb', 2, '#eff6ff');
+        if (rectangular) {
+          const bx = x0 + width + 18;
+          const by = 75;
+          const w = D * scale, hh = sideY * scale;
+          polygon(svg, [[bx,by],[bx+w,by],[bx+w,by+hh],[bx,by+hh]], '#2563eb', 2, '#eff6ff');
+          polygon(svg, [[bx+Math.max(w,hh)+18,by],[bx+Math.max(w,hh)+18+w,by],[bx+Math.max(w,hh)+18+w,by+hh],[bx+Math.max(w,hh)+18,by+hh]], '#2563eb', 2, '#eff6ff');
+        } else {
+          const cx1 = x0 + width + radius + 12;
+          const cx2 = cx1 + 2 * radius + 12;
+          const cy = 115;
+          polygon(svg, regularPolygon(n, radius, cx1, cy), '#2563eb', 2, '#eff6ff');
+          polygon(svg, regularPolygon(n, radius, cx2, cy), '#2563eb', 2, '#eff6ff');
+        }
       }
-      text(svg, 40, 30, `${n}-sided prism strip = ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm`, 14, '#1d4ed8', 700);
+      text(svg, 40, 30, `${rectangular?'Rectangular prism':`${n}-sided prism`} strip = ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm`, 14, '#1d4ed8', 700);
       $('coneResult').textContent = lateralOnly
-        ? `Prism lateral development: strip ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm.`
-        : `Prism development: lateral strip ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm, plus a top and bottom ${n}-gon of side ${D.toFixed(2)} mm.`;
+        ? `${rectangular?'Rectangular prism':'Prism'} lateral development: strip ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm.`
+        : `${rectangular?'Rectangular prism':'Prism'} development: lateral strip ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm, plus top and bottom bases.`;
       $('stepsList').innerHTML = `
-        <li>For a ${n}-sided prism, the development is a strip of ${n} adjacent rectangles.</li>
-        <li>Each rectangle width is the base side ${D.toFixed(2)} mm; total perimeter = ${perimeter.toFixed(2)} mm.</li>
-        <li>Use the axis length as the strip height.</li>
-        <li>Transfer the base edges in order around the developed strip.</li>
+        <li>Use the parallel-line method and unfold the ${n} lateral faces in their original order.</li>
+        <li>${rectangular ? `Alternate face widths ${D.toFixed(2)} mm and ${sideY.toFixed(2)} mm.` : `Each face width is the base side ${D.toFixed(2)} mm.`} Total perimeter = ${perimeter.toFixed(2)} mm.</li>
+        <li>Use the axis length ${H.toFixed(2)} mm as the strip height.</li>
+        <li>Transfer the base edges in sequence and join the first and last strip edges at the seam.</li>
+      `;
+      return;
+    }
+
+    if (type === 'pyramid-frustum') {
+      const baseSide = D;
+      const topSide = +$('devTopSide').value;
+      const n = Math.min(12, Math.max(3, Math.round(+$('devSides').value || 4)));
+      if (!(topSide > 0 && topSide < baseSide)) {
+        $('coneResult').textContent = 'Enter a top-face side smaller than the base side.';
+        clear(svg);
+        return;
+      }
+      const baseRadius = baseSide / (2*Math.sin(Math.PI/n));
+      const topRadius = topSide / (2*Math.sin(Math.PI/n));
+      const virtualApexHeight = H * baseRadius / (baseRadius-topRadius);
+      const baseSlant = Math.hypot(virtualApexHeight,baseRadius);
+      const topSlant = baseSlant * topRadius/baseRadius;
+      const faceAngle = 2*Math.asin(Math.min(1,baseSide/(2*baseSlant)));
+      const start = -n*faceAngle/2;
+      const rawFaces=[];
+      const all=[];
+      for(let i=0;i<n;i++){
+        const a0=start+i*faceAngle, a1=a0+faceAngle;
+        const b0=[baseSlant*Math.cos(a0),baseSlant*Math.sin(a0)];
+        const b1=[baseSlant*Math.cos(a1),baseSlant*Math.sin(a1)];
+        const t0=[topSlant*Math.cos(a0),topSlant*Math.sin(a0)];
+        const t1=[topSlant*Math.cos(a1),topSlant*Math.sin(a1)];
+        const face=[b0,b1,t1,t0]; rawFaces.push(face); all.push(...face);
+      }
+      const minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]));
+      const minY=Math.min(...all.map(p=>p[1])), maxY=Math.max(...all.map(p=>p[1]));
+      const scale=Math.min(470/Math.max(maxX-minX,1),150/Math.max(maxY-minY,1));
+      const ox=300-(minX+maxX)*scale/2, oy=200+(minY+maxY)*scale/2;
+      const screen=([x,y])=>[ox+x*scale,oy-y*scale];
+      rawFaces.forEach(face=>polygon(svg,face.map(screen),'#2563eb',2,'#eff6ff'));
+      if(!lateralOnly){
+        const base=regularPolygon(n,baseSide/(2*Math.sin(Math.PI/n)),60,125);
+        const top=regularPolygon(n,topSide/(2*Math.sin(Math.PI/n)),60+Math.max(baseSide,topSide)+20,125);
+        polygon(svg,base,'#2563eb',2,'#eff6ff');
+        polygon(svg,top,'#2563eb',2,'#eff6ff');
+      }
+      text(svg,22,24,`${n}-sided pyramid frustum · base slant ${baseSlant.toFixed(2)} mm`,14,'#1d4ed8',700);
+      text(svg,22,44,`Top radial transfer ${topSlant.toFixed(2)} mm · face angle ${(faceAngle*180/Math.PI).toFixed(2)}°`,11,'#475569');
+      $('coneResult').textContent = `${n}-sided pyramid-frustum development generated as ${n} trapezoidal radial faces. Base side ${baseSide.toFixed(2)} mm; top side ${topSide.toFixed(2)} mm; height ${H.toFixed(2)} mm.`;
+      $('stepsList').innerHTML = `
+        <li>Determine the base and top circumradii: Rb = ${baseRadius.toFixed(2)} mm and Rt = ${topRadius.toFixed(2)} mm.</li>
+        <li>Extend the frustum sides to the virtual apex. Its height above the base is Ha = H × Rb/(Rb − Rt) = ${virtualApexHeight.toFixed(2)} mm.</li>
+        <li>Find the true slant distances from the virtual apex: base Lb = ${baseSlant.toFixed(2)} mm and top Lt = ${topSlant.toFixed(2)} mm.</li>
+        <li>Find the radial face angle 2 sin⁻¹(base side/(2Lb)) = ${(faceAngle*180/Math.PI).toFixed(2)}°.</li>
+        <li>Lay out ${n} trapezoidal faces radially, placing each top corner on its matching slant edge at true distance Lt from the virtual apex.</li>
+        <li>Check that every developed base edge is ${baseSide.toFixed(2)} mm and every top edge is ${topSide.toFixed(2)} mm.</li>
       `;
       return;
     }
@@ -1434,8 +1975,8 @@
       const maxX = Math.max(0, ...raw.map(p => p[0]));
       const minY = Math.min(0, ...raw.map(p => p[1]));
       const maxY = Math.max(0, ...raw.map(p => p[1]));
-      const scale = Math.min(420 / Math.max(maxX - minX, 1), 145 / Math.max(maxY - minY, 1));
-      const origin = [100 - minX * scale, 210 - maxY * scale];
+      const scale = Math.min(420 / Math.max(maxX - minX, 1), 145 / Math.max(maxY - minY, 1), 34 / radius);
+      const origin = [85 - minX * scale, 210 - maxY * scale];
       const pts = raw.map(([x, y]) => [origin[0] + x * scale, origin[1] + y * scale]);
       for (let i = 0; i < n; i++) {
         line(svg, origin[0], origin[1], pts[i][0], pts[i][1], '#94a3b8', 1.2, '4 4');
@@ -1443,7 +1984,7 @@
       }
       line(svg, origin[0], origin[1], pts[n][0], pts[n][1], '#94a3b8', 1.2, '4 4');
       if (!lateralOnly) {
-        const pyramidBase = regularPolygon(n, Math.min(42, side * 0.9), 510, 205);
+        const pyramidBase = regularPolygon(n, radius * scale, 545, 125);
         polygon(svg, pyramidBase, '#2563eb', 2, '#eff6ff');
       }
       text(svg, 40, 25, `${n}-sided pyramid · true slant edge ${slant.toFixed(2)} mm`, 14, '#1d4ed8', 700);
@@ -1498,203 +2039,231 @@
     const H = +$('ph').value;
     const A = +$('pa').value;
     const F = +$('pf').value;
+    const keepUpper = $('cutRetainedPortion').value === 'upper';
+    const risesTowardLeft = $('cutCylinderRisesLeft').checked && type === 'cylinder';
+    const rectangularPrism = type === 'rectangular-prism';
+    const sideY = rectangularPrism ? +$('cutPrismY').value : S;
 
-    if (!(S > 0 && H > 0 && A >= 0 && A < 89.9 && F > 0 && F < 1)) {
-      $('pyrResult').textContent = 'Check section dimensions and the cut fraction.';
+    if (!(S > 0 && H > 0 && A >= 0 && A < 89.9 && F >= 0 && F <= 1 && sideY > 0)) {
+      $('pyrResult').textContent = 'Check the base dimensions, height, section angle and axis fraction. The axis fraction must be between 0 and 1.';
+      clear($('true'));
       return;
     }
 
-    const n = type === 'cone' || type === 'cylinder'
-      ? 60
-      : Math.min(12, Math.max(3, Math.round(+$('cutSides').value || (type === 'prism' ? 6 : 5))));
+    const circular = type === 'cone' || type === 'cylinder';
+    const n = circular ? 96 : rectangularPrism ? 4 : Math.min(12, Math.max(3, Math.round(+$('cutSides').value || (type === 'prism' ? 6 : 5))));
     const radius = type === 'cone' || type === 'cylinder'
       ? S / 2
-      : S / (2 * Math.sin(Math.PI / n));
-    const base = type === 'cone' || type === 'cylinder'
-      ? Array.from({ length:n }, (_,i) => {
-          const angle = i * 2 * Math.PI / n;
-          return [radius * Math.cos(angle), radius * Math.sin(angle), 0];
-        })
-      : regularPolygon(n, radius).map(([x,y]) => [x,y,0]);
-    const top = type === 'prism' || type === 'cylinder'
-      ? base.map(([x, y]) => [x, y, H])
-      : [[0, 0, H]];
+      : rectangularPrism
+        ? Math.hypot(S, sideY) / 2
+        : S / (2 * Math.sin(Math.PI / n));
+    const useEdgeOrientation = $('cutUseEdgeOrientation').checked && !circular;
+    const edgeAngle = useEdgeOrientation ? (+$('cutEdgeAngle').value || 0) * Math.PI / 180 : 0;
+    const polygonRotation = useEdgeOrientation
+      ? edgeAngle - Math.PI / 2 - Math.PI / n
+      : -Math.PI / 2;
+
+    let base;
+    if (type === 'cone' || type === 'cylinder') {
+      base = Array.from({ length:n }, (_,i) => {
+        const angle = i * 2 * Math.PI / n;
+        return [radius * Math.cos(angle), radius * Math.sin(angle), 0];
+      });
+    } else if (rectangularPrism) {
+      const raw = [[-S/2,-sideY/2],[S/2,-sideY/2],[S/2,sideY/2],[-S/2,sideY/2]];
+      base = raw.map(([x,y]) => [x*Math.cos(edgeAngle)-y*Math.sin(edgeAngle), x*Math.sin(edgeAngle)+y*Math.cos(edgeAngle), 0]);
+    } else {
+      base = regularPolygon(n, radius, 0, 0, polygonRotation).map(([x,y]) => [x,y,0]);
+    }
+    const apex = [0,0,H];
+    const top = type === 'prism' || type === 'rectangular-prism' || type === 'cylinder'
+      ? base.map(([x,y]) => [x,y,H])
+      : [apex];
+
     const axisHeight = F * H;
-    const cutAngleRadians = A * Math.PI / 180;
-    let cutPts = sectionIntersections(base, top, type, Math.tan(cutAngleRadians), axisHeight);
-    if (cutPts.length >= 3) cutPts = sortOnSectionPlane(cutPts, cutAngleRadians, axisHeight);
-    drawSolid3D(base, top, type === 'pyramid' ? 'regular-pyramid' : type, H, cutPts, A, axisHeight);
+    const slope = Math.tan(A * Math.PI / 180) * (risesTowardLeft ? -1 : 1);
+    const planeValueLocal = p => p[2] - axisHeight - slope * p[0];
+    const tolerance = 1e-7;
 
-    const svg = $('true');
+    const dedupe3D = points => points.filter((p,i) => points.findIndex(q =>
+      Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]) < 1e-7
+    ) === i);
+    const interpolate = (p,q,t) => p.map((v,i) => v + (q[i]-v)*t);
+    const clipFace = face => {
+      const output = [];
+      for (let i=0;i<face.length;i++) {
+        const p = face[i], q = face[(i+1)%face.length];
+        const fp = planeValueLocal(p), fq = planeValueLocal(q);
+        const insideP = keepUpper ? fp >= -tolerance : fp <= tolerance;
+        const insideQ = keepUpper ? fq >= -tolerance : fq <= tolerance;
+        if (insideP && insideQ) {
+          output.push(q);
+        } else if (insideP && !insideQ) {
+          const t = fp / (fp - fq);
+          output.push(interpolate(p,q,t));
+        } else if (!insideP && insideQ) {
+          const t = fp / (fp - fq);
+          output.push(interpolate(p,q,t), q);
+        }
+      }
+      return dedupe3D(output);
+    };
+
+    const faceRecords = [];
+    const edgeLengths = [];
+    for (let i=0;i<n;i++) {
+      const j=(i+1)%n;
+      const dx=base[j][0]-base[i][0], dy=base[j][1]-base[i][1];
+      edgeLengths.push(Math.hypot(dx,dy));
+    }
+    const perimeter = edgeLengths.reduce((a,b)=>a+b,0);
+
+    // True-size net coordinates are constructed independently on each face.
+    let cumulative = 0;
+    let coneSlant = Math.hypot(H,radius);
+    let coneSectorAngle = 2*Math.PI*radius/coneSlant;
+    let pyramidSlant = Math.hypot(H,radius);
+    let pyramidFaceAngle = rectangularPrism ? 0 : 2*Math.asin(Math.min(1,S/(2*pyramidSlant)));
+    let pyramidStart = -n*pyramidFaceAngle/2;
+    const apex3 = [0,0,H];
+
+    function barycentricNetPoint(P, B, C, netB, netC) {
+      const v0 = [B[0]-apex3[0], B[1]-apex3[1], B[2]-apex3[2]];
+      const v1 = [C[0]-apex3[0], C[1]-apex3[1], C[2]-apex3[2]];
+      const v2 = [P[0]-apex3[0], P[1]-apex3[1], P[2]-apex3[2]];
+      const dot = (u,v) => u.reduce((sum,val,k)=>sum+val*v[k],0);
+      const d00=dot(v0,v0), d01=dot(v0,v1), d11=dot(v1,v1), d20=dot(v2,v0), d21=dot(v2,v1);
+      const denom=d00*d11-d01*d01;
+      if (Math.abs(denom)<1e-12) return [0,0];
+      const wB=(d11*d20-d01*d21)/denom;
+      const wC=(d00*d21-d01*d20)/denom;
+      return [wB*netB[0]+wC*netC[0], wB*netB[1]+wC*netC[1]];
+    }
+
+    for (let i=0;i<n;i++) {
+      const j=(i+1)%n;
+      let face, mapPoint, faceLabel;
+      if (type === 'prism' || type === 'rectangular-prism' || type === 'cylinder') {
+        face=[base[i],base[j],top[j],top[i]];
+        const edge= edgeLengths[i];
+        const panelWidth=type==='cylinder' ? (2*Math.PI*radius/n) : edge;
+        const startS=cumulative;
+        mapPoint = P => {
+          const vx=base[j][0]-base[i][0], vy=base[j][1]-base[i][1];
+          const denom=vx*vx+vy*vy;
+          const q=denom>1e-12 ? ((P[0]-base[i][0])*vx+(P[1]-base[i][1])*vy)/denom : 0;
+          return [startS+q*panelWidth, P[2]];
+        };
+        faceLabel = `Face ${i+1}`;
+        cumulative += panelWidth;
+      } else {
+        face=[apex3,base[i],base[j]];
+        const isCone=type==='cone';
+        const faceAngle=isCone ? coneSectorAngle/n : pyramidFaceAngle;
+        const startAngle=isCone ? -coneSectorAngle/2+i*faceAngle : pyramidStart+i*faceAngle;
+        const L=isCone ? coneSlant : pyramidSlant;
+        const netB=[L*Math.cos(startAngle),L*Math.sin(startAngle)];
+        const netC=[L*Math.cos(startAngle+faceAngle),L*Math.sin(startAngle+faceAngle)];
+        mapPoint = P => barycentricNetPoint(P,base[i],base[j],netB,netC);
+        faceLabel = `Face ${i+1}`;
+      }
+      const clipped=clipFace(face);
+      if (clipped.length>=3) {
+        const net=clipped.map(mapPoint);
+        const cutPoints=clipped.filter(P=>Math.abs(planeValueLocal(P))<1e-5).map(mapPoint);
+        faceRecords.push({net,cutPoints:dedupe3D(cutPoints.map(p=>[p[0],p[1],0])),label:faceLabel});
+      } else if (clipped.length===2) {
+        const net=clipped.map(mapPoint);
+        const cutPoints=clipped.filter(P=>Math.abs(planeValueLocal(P))<1e-5).map(mapPoint);
+        faceRecords.push({net,cutPoints:dedupe3D(cutPoints.map(p=>[p[0],p[1],0])),label:faceLabel});
+      }
+    }
+
+    const svg=$('true');
     clear(svg);
-
-    if (type === 'cylinder') {
-      const perimeter = Math.PI * S;
-      const scale = Math.min(420 / perimeter, 145 / H);
-      const width = perimeter * scale;
-      const height = H * scale;
-      const rect = [[60,225],[60+width,225],[60+width,225-height],[60,225-height]];
-      polygon(svg, rect, '#2563eb', 2, '#eff6ff');
-      const divisions = 24;
-      const cutBoundary = [];
-      const radius = S / 2;
-      const slope = Math.tan(A * Math.PI / 180);
-      for (let i = 0; i <= divisions; i++) {
-        const angle = i * 2 * Math.PI / divisions;
-        const cutHeight = Math.max(0, Math.min(H, axisHeight + slope * radius * Math.cos(angle)));
-        const sx = 60 + i * width / divisions;
-        const sy = 225 - cutHeight * scale;
-        line(svg, sx, 225, sx, 225-height, '#94a3b8', 1, '4 4');
-        cutBoundary.push([sx,sy]);
-        circle(svg,sx,sy,2.8,'#dc2626');
-      }
-      polygon(svg,cutBoundary,'#dc2626',2.5,'#fee2e2');
-      text(svg,40,30,`Cut cylinder strip · ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm`,14,'#1d4ed8',700);
-      $('pyrResult').textContent = `Cylinder cut-development strip: circumference = ${perimeter.toFixed(2)} mm, height = ${H.toFixed(2)} mm.`;
-      $('stepsList').innerHTML = `
-        <li>Develop the cylinder as a rectangle of width πD = ${perimeter.toFixed(2)} mm and height ${H.toFixed(2)} mm.</li>
-        <li>Divide the circumference into equal generator spacing.</li>
-        <li>Transfer the cutting height at each generator from the elevation.</li>
-        <li>Join the transferred points to form the developed cut boundary.</li>
-      `;
+    if (!faceRecords.length) {
+      $('pyrResult').textContent = `The cutting plane leaves no lateral surface in the selected ${keepUpper?'upper':'lower'} portion for these dimensions. Check the cut angle and axis position.`;
+      $('stepsList').textContent = $('pyrResult').textContent;
       return;
     }
 
-    if (type === 'cone') {
-      const radius = S / 2;
-      const slant = Math.hypot(H,radius);
-      const sectorAngle = 360 * radius / slant;
-      const cx = 300, cy = 175, drawnRadius = 150;
-      const start = -Math.PI / 2;
-      const end = start + sectorAngle * Math.PI / 180;
-      const sector = [[cx,cy]];
-      const divisions = 24;
-      const boundary = [];
-      const slope = Math.tan(A * Math.PI / 180);
-      for (let i = 0; i <= divisions; i++) {
-        const angle = i * 2 * Math.PI / divisions;
-        const a = start + (end-start) * i/divisions;
-        const x = radius * Math.cos(angle);
-        const denominator = H + slope * radius * Math.cos(angle);
-        const cutHeight = denominator > 1e-9
-          ? H * (axisHeight + slope * radius * Math.cos(angle)) / denominator
-          : axisHeight;
-        const sectionDistance = Math.max(0, Math.min(slant, slant * (H - cutHeight) / H));
-        const sx = cx + drawnRadius*(sectionDistance/slant)*Math.cos(a);
-        const sy = cy + drawnRadius*(sectionDistance/slant)*Math.sin(a);
-        sector.push([cx+drawnRadius*Math.cos(a),cy+drawnRadius*Math.sin(a)]);
-        boundary.push([sx,sy]);
-        line(svg,cx,cy,cx+drawnRadius*Math.cos(a),cy+drawnRadius*Math.sin(a),'#94a3b8',1,'4 4');
-        circle(svg,sx,sy,3,'#dc2626');
-      }
-      polygon(svg,sector,'#2563eb',2,'#eff6ff');
-      polygon(svg,boundary,'#dc2626',2.5,'#fee2e2');
-      text(svg,40,30,`Cut cone sector · true slant ${slant.toFixed(2)} mm`,14,'#1d4ed8',700);
-      text(svg,40,48,`Sector angle ${sectorAngle.toFixed(2)}°`,11,'#475569');
-      $('pyrResult').textContent = `Cone cut-development sector: slant height = ${slant.toFixed(2)} mm, sector angle = ${sectorAngle.toFixed(2)}°.`;
-      $('stepsList').innerHTML = `
-        <li>Calculate true slant height L = ${slant.toFixed(2)} mm and sector angle θ = ${sectorAngle.toFixed(2)}°.</li>
-        <li>Divide the base arc into equal generator divisions.</li>
-        <li>Transfer each true apex-to-section distance to the matching generator.</li>
-        <li>Join the red points to complete the developed cut boundary.</li>
-      `;
-      return;
-    }
+    const allNet=faceRecords.flatMap(record=>record.net);
+    const minX=Math.min(...allNet.map(p=>p[0])), maxX=Math.max(...allNet.map(p=>p[0]));
+    const minY=Math.min(...allNet.map(p=>p[1])), maxY=Math.max(...allNet.map(p=>p[1]));
+    const spanX=Math.max(maxX-minX,1e-6), spanY=Math.max(maxY-minY,1e-6);
+    const scale=Math.min(530/spanX,170/spanY);
+    const offsetX=310-(minX+maxX)*scale/2;
+    const offsetY=205+(minY+maxY)*scale/2;
+    const screen=([x,y])=>[offsetX+x*scale,offsetY-y*scale];
 
-    if (type === 'prism') {
-      const perimeter = n * S;
-      const scale = Math.min(420 / perimeter, 145 / H);
-      const width = perimeter * scale;
-      const height = H * scale;
-      const strip = [
-        [60, 225],
-        [60 + width, 225],
-        [60 + width, 225 - height],
-        [60, 225 - height]
-      ];
-      polygon(svg, strip, '#2563eb', 2, '#eff6ff');
-      const cutBoundary = [];
-      const slope = Math.tan(A * Math.PI / 180);
-      for (let i = 0; i <= n; i++) {
-        const edgeIndex = i % n;
-        const [x] = base[edgeIndex];
-        const cutHeight = Math.max(0, Math.min(H, axisHeight + slope * x));
-        const sx = 60 + i * S * scale;
-        const sy = 225 - cutHeight * scale;
-        line(svg, sx, 225, sx, 225 - height, '#94a3b8', 1, '4 4');
-        cutBoundary.push([sx, sy]);
-        circle(svg, sx, sy, 3.2, '#dc2626');
+    faceRecords.forEach(record=>{
+      const pts=record.net.map(screen);
+      if (pts.length>=3) polygon(svg,pts,'#3b82f6',1.35,'#eff6ff');
+      else if (pts.length===2) line(svg,pts[0][0],pts[0][1],pts[1][0],pts[1][1],'#3b82f6',1.35);
+      const cuts=record.cutPoints.map(screen);
+      if (cuts.length>=2) {
+        let pair=[cuts[0],cuts[1]], farthest=0;
+        for(let a=0;a<cuts.length;a++) for(let b=a+1;b<cuts.length;b++) {
+          const d=Math.hypot(cuts[a][0]-cuts[b][0],cuts[a][1]-cuts[b][1]);
+          if(d>farthest){farthest=d;pair=[cuts[a],cuts[b]];}
+        }
+        line(svg,pair[0][0],pair[0][1],pair[1][0],pair[1][1],'#dc2626',2.7);
       }
-      if (cutBoundary.length > 1) {
-        polygon(svg, cutBoundary, '#dc2626', 2.5, 'none');
-        line(svg, cutBoundary[0][0], cutBoundary[0][1], cutBoundary[n][0], cutBoundary[n][1], '#dc2626', 2.5);
-      }
-      text(svg, 40, 30, `Cut ${n}-sided prism strip · ${perimeter.toFixed(2)} × ${H.toFixed(2)} mm`, 14, '#1d4ed8', 700);
-      text(svg, 40, 48, 'Red line: cut heights projected from the section elevation', 11, '#991b1b', 700);
-      $('pyrResult').textContent = `Prism cut-development strip: perimeter = ${perimeter.toFixed(2)} mm, height = ${H.toFixed(2)} mm. Cut points transferred to the ${n} vertical edges.`;
-      $('stepsList').innerHTML = `
-        <li>Set the cutting plane at ${A}° to HP through ${F.toFixed(2)} of the axis.</li>
-        <li>Develop ${n} adjacent rectangles, each ${S.toFixed(2)} mm wide and ${H.toFixed(2)} mm high.</li>
-        <li>Project each vertical-edge cutting height from the elevation.</li>
-        <li>Mark that height on the matching edge of the developed strip.</li>
-        <li>Join the red cut points in order to complete the developed cut surface.</li>
-      `;
-      return;
-    }
+    });
 
-    const slant = Math.hypot(H, radius);
-    const faceAngle = 2 * Math.asin(Math.min(1, S / (2 * slant)));
-    const start = -n * faceAngle / 2;
-    const raw = Array.from({ length: n + 1 }, (_, i) => [
-      slant * Math.cos(start + i * faceAngle), slant * Math.sin(start + i * faceAngle)
-    ]);
-    const minX = Math.min(0, ...raw.map(p => p[0]));
-    const maxX = Math.max(0, ...raw.map(p => p[0]));
-    const minY = Math.min(0, ...raw.map(p => p[1]));
-    const maxY = Math.max(0, ...raw.map(p => p[1]));
-    const scale = Math.min(420 / Math.max(maxX - minX, 1), 145 / Math.max(maxY - minY, 1));
-    const origin = [100 - minX * scale, 210 - maxY * scale];
-    const points = raw.map(([x, y]) => [origin[0] + x * scale, origin[1] + y * scale]);
-    for (let i = 0; i < n; i++) {
-      line(svg, origin[0], origin[1], points[i][0], points[i][1], '#94a3b8', 1.2, '4 4');
-      line(svg, points[i][0], points[i][1], points[i + 1][0], points[i + 1][1], '#2563eb', 2);
+    const portionLabel=keepUpper?'upper portion (above the cutting plane)':'lower portion (below the cutting plane)';
+    if (type==='cylinder' || type==='cone') {
+      text(svg,18,22,`${type==='cone'?'Cone radial':'Cylinder parallel-line'} development · ${portionLabel}`,13,'#1d4ed8',700);
+    } else if (type==='pyramid') {
+      text(svg,18,22,`Pyramid radial-line development · ${portionLabel}`,13,'#1d4ed8',700);
+    } else {
+      text(svg,18,22,`${rectangularPrism?'Rectangular prism':'Prism'} parallel-line development · ${portionLabel}`,13,'#1d4ed8',700);
     }
-    line(svg, origin[0], origin[1], points[n][0], points[n][1], '#94a3b8', 1.2, '4 4');
-    const slope = Math.tan(A * Math.PI / 180);
-    const cutBoundary = [];
-    for (let i = 0; i <= n; i++) {
-      const vertexIndex = i % n;
-      const [vx, vy] = base[vertexIndex];
-      const denominator = H + slope * vx;
-      const t = denominator > 1e-9
-        ? Math.max(0, Math.min(1, (axisHeight + slope * vx) / denominator))
-        : 0;
-      const cutDistance = t * slant;
-      const directionX = points[i][0] - origin[0];
-      const directionY = points[i][1] - origin[1];
-      const px = origin[0] + directionX * cutDistance / slant;
-      const py = origin[1] + directionY * cutDistance / slant;
-      cutBoundary.push([px, py]);
-      circle(svg, px, py, 3.2, '#dc2626');
-    }
-    polygon(svg, cutBoundary, '#dc2626', 2.5, '#fee2e2');
-    text(svg, 40, 48, 'Red points: true distances transferred from apex', 11, '#991b1b', 700);
-    text(svg, 40, 25, `Cut ${n}-sided pyramid · true slant edge ${slant.toFixed(2)} mm`, 14, '#1d4ed8', 700);
-    $('pyrResult').textContent = `Pyramid cut-development layout: ${n} triangular faces; true slant edge = ${slant.toFixed(2)} mm.`;
+    text(svg,18,40,`Cutting plane: ${A.toFixed(1)}° to HP · axis crossing ${axisHeight.toFixed(2)} mm`,10,'#64748b');
+    text(svg,18,56,'Red segments = actual cutting-plane boundary · blue edges = original base/top boundary',10,'#64748b');
+
+    // Reconstruct the section outline on the original solid for the companion 3D view.
+    const geometryType = type==='pyramid' ? 'regular-pyramid' : type==='rectangular-prism' ? 'prism' : type;
+    const cutPts = sectionIntersections(base,top,geometryType,slope,axisHeight);
+    const orderedCutPts = cutPts.length>=3 ? sortOnSectionPlane(cutPts,A*Math.PI/180,axisHeight) : cutPts;
+    drawSolid3D(base,top,geometryType,H,orderedCutPts,A*(risesTowardLeft?-1:1),axisHeight);
+
+    const family = type==='cone' ? 'cone' : type==='cylinder' ? 'cylinder' : type==='pyramid' ? `${n}-sided pyramid` : rectangularPrism ? 'rectangular prism' : `${n}-sided prism`;
+    $('pyrResult').textContent = `${family} cut-development generated by clipping each lateral face individually. ${faceRecords.length} face panels retained; ${portionLabel}. Partial intersections on base/top edges are included rather than clamped to invented generator points.`;
     $('stepsList').innerHTML = `
-      <li>Project the cut plane through the pyramid at ${A}° to HP.</li>
-      <li>Mark where it crosses the axis: ${F.toFixed(2)} × ${H.toFixed(2)} = ${(F * H).toFixed(2)} mm above HP.</li>
-      <li>Lay out ${n} triangular faces using true slant edge ${slant.toFixed(2)} mm and face angle ${(faceAngle * 180 / Math.PI).toFixed(2)}°.</li>
-      <li>Find each true apex distance and mark it on the corresponding developed slant edge.</li>
-      <li>Join the transferred red points in sequence to complete the cut boundary.</li>
+      <li>Draw the original ${family} in its simple position. The cutting plane is at ${A.toFixed(2)}° to HP and crosses the axis at ${axisHeight.toFixed(2)} mm above the base.</li>
+      ${type==='cone' ? `<li>Find the true slant height L = √(H² + r²) = ${coneSlant.toFixed(2)} mm and sector angle θ = 360° × r/L = ${(coneSectorAngle*180/Math.PI).toFixed(2)}°.</li>` : ''}
+      ${type==='pyramid' ? `<li>Lay out the ${n} triangular faces radially using the true slant edge ${pyramidSlant.toFixed(2)} mm; the included face angle is ${(pyramidFaceAngle*180/Math.PI).toFixed(2)}°.</li>` : ''}
+      ${type==='cylinder' || type==='prism' || rectangularPrism ? `<li>Unfold the lateral surface as adjacent panels. Total developed width = ${perimeter.toFixed(2)} mm${type==='cylinder'?' (πD)':''}; panel boundaries follow the original generator order.</li>` : ''}
+      <li>For every lateral face, evaluate the cutting-plane condition at its corners and find the exact edge intersections by linear interpolation.</li>
+      <li>Clip each face to the selected ${keepUpper?'upper':'lower'} portion. Intersections on base and top edges are retained as real boundary points; faces fully on one side are kept or omitted.</li>
+      <li>Transfer each clipped point to its matching developed face using true surface coordinates: parallel-line coordinates for prisms/cylinders and radial distances for pyramids/cones.</li>
+      <li>Join the red cut segments in face order. Blue boundary edges remain the original base/top edges of the retained portion.</li>
+      <li>Compare the developed cut boundary with the sectional views and check corresponding generator labels before completing the drawing.</li>
     `;
   }
 
   $('goPyr').addEventListener('click', calcPyramid);
 
+  function updateCutEdgeOrientationControls() {
+    const enabled = $('cutUseEdgeOrientation').checked;
+    $('cutEdgeAngleLabel').classList.toggle('hidden', !enabled);
+    $('cutEdgeAngle').classList.toggle('hidden', !enabled);
+  }
+  function updateCutSolidFields() {
+    const rectangular = $('cutSolid').value === 'rectangular-prism';
+    $('cutPrismYLabel').classList.toggle('hidden', !rectangular);
+    $('cutPrismY').classList.toggle('hidden', !rectangular);
+    $('cutSidesLabel').classList.toggle('hidden', rectangular || $('cutSolid').value === 'cone' || $('cutSolid').value === 'cylinder');
+    $('cutSides').classList.toggle('hidden', rectangular || $('cutSolid').value === 'cone' || $('cutSolid').value === 'cylinder');
+  }
+  $('cutUseEdgeOrientation').addEventListener('change', updateCutEdgeOrientationControls);
+  $('cutSolid').addEventListener('change', updateCutSolidFields);
+
   updateSectionFields();
   updateDevelopmentFields();
   calcSection();
+  scheduleDevelopmentFit();
 </script>
 </body>
 </html>
