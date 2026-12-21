@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10203d">
-<title>GeoDraft | Lines Learning Engine v2</title>
+<title>GeoDraft | Lines Learning Engine v3.7</title>
 <style>
 :root{--ink:#17243a;--muted:#64748b;--line:#dbe3ef;--panel:#fff;--accent:#2563eb;--navy:#10203d;--shadow:0 12px 30px rgba(15,23,42,.08)}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f7f9fd,#eef4ff);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
@@ -119,9 +119,9 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;fill:#4
    <label for="constructionMethod">Construction method</label>
    <select id="constructionMethod" aria-label="Choose line construction method">
     <option value="rotation">Line rotation method</option>
-    <option value="trapezoid" disabled>Trapezoidal method · awaiting class-note reference</option>
+    <option value="trapezoid">Trapezoidal method · dual-plane construction</option>
    </select>
-   <span class="method-help" id="methodHelp">The rotation construction is available. Trapezoidal mode will be enabled after your college method is checked against your notebook reference.</span>
+   <span class="method-help" id="methodHelp">Choose rotation for the classic auxiliary-position sequence or trapezoidal for the paired VP/HP unfolding construction.</span>
   </div>
   <div class="walk-content"><div class="walk-number" id="walkNumber">—</div><div><h4 id="walkStepTitle">Enter a question to begin</h4><p id="walkDescription">Each step will explain what to draw, where to mark it, and why it is needed.</p></div></div>
   <div class="walk-actions"><button class="secondary" id="prevStep" type="button" disabled>← Previous</button><button class="primary" id="nextStep" type="button" disabled>Next step →</button></div>
@@ -233,42 +233,31 @@ function parsePoint(s){
  return{kind:'point',name:pointName(s,'A'),h:h.value,v:v.value,above:h.positive,inFront:v.positive,q};
 }
 function parseLine(s){
- const lenPatterns=[
-  /\b(?:tl|length|long)\s*(?:of|is|equals|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/,
-  /\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|line\s+long|in\s+length)\b/,
-  /\bline\s+(?:of\s+)?length\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?/
- ];
- let lenMatch=null;for(const re of lenPatterns){lenMatch=s.match(re);if(lenMatch)break;}
- if(!lenMatch){
+ const L=readLineLength(s);
+ if(L===null){
   const known=s.match(/\b(tv|fv)\s+length\s*(?:of|is|equals|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
-  if(known)throw Error(`I recognized the ${known[1]==='tv'?'plan/top-view':'elevation/front-view'} length (${known[2]} ${known[3]||'mm'}). It is an apparent view length, not automatically the true length. This version needs a verified construction branch for this given-data combination.`);
-  throw Error('I could not identify a true length. Try “TL 80 mm”, “the line is 80 mm long”, or “length of line AB is 80 mm”.');
+  if(known)throw Error(`I recognized the ${known[1]==='tv'?'plan/top-view':'elevation/front-view'} length (${known[2]} ${known[3]||'mm'}). It is an apparent view length, not automatically the true length. A matching construction branch is required for this given-data combination.`);
+  throw Error('I could not identify the line true length. Try “line AB 80 mm long”, “AB measures 80 mm”, or “TL = 80 mm”.');
  }
- const L=mm(Number(lenMatch[1]),lenMatch[2]||'mm');
- if(!(L>0))throw Error('Line length must be greater than zero.');
- const h=readDist(s,'hp'),v=readDist(s,'vp');
- if(!h||!v)throw Error('I found the line length, but need the position of one endpoint from both HP and VP. Example: “A is 20 mm above HP and 15 mm in front of VP.”');
+ const names=readEndpointLabels(s),positions=readEndpointPositions(s,names),ep=positions[names.nameA];
+ let h=readDist(s,'hp'),v=readDist(s,'vp');
+ let z=ep?.z?.known?posNumber(ep.z):(h?(h.positive?h.value:-h.value):null);
+ let y=ep?.y?.known?posNumber(ep.y):(v?(v.positive?v.value:-v.value):null);
+ if(z===null&&ep?.z?.on)z=0;if(y===null&&ep?.y?.on)y=0;
+ if(z===null||y===null)throw Error('I found the true length, but need one endpoint position from both HP and VP. State its distances or say it lies on HP/VP.');
  const parHP=/\bparallel\s+to\s+hp\b/.test(s),parVP=/\bparallel\s+to\s+vp\b/.test(s);
  const perpHP=/\bperpendicular\s+to\s+hp\b/.test(s),perpVP=/\bperpendicular\s+to\s+vp\b/.test(s);
- const angHP=s.match(/(?:theta\s*=\s*|inclined\s*)?(\d+(?:\.\d+)?)\s*deg\s*(?:to|with|at)\s*(?:the\s+)?hp\b/)
-  ||s.match(/\bhp\s+(?:inclination|angle)\s*(?:is|=)?\s*(\d+(?:\.\d+)?)\s*deg\b/);
- const angVP=s.match(/(?:phi\s*=\s*|inclined\s*)?(\d+(?:\.\d+)?)\s*deg\s*(?:to|with|at)\s*(?:the\s+)?vp\b/)
-  ||s.match(/\bvp\s+(?:inclination|angle)\s*(?:is|=)?\s*(\d+(?:\.\d+)?)\s*deg\b/);
- let theta=angHP?Number(angHP[1]):(parHP?0:(perpHP?90:(perpVP?0:null)));
- let phi=angVP?Number(angVP[1]):(parVP?0:(perpVP?90:(perpHP?0:null)));
- if(theta===null||phi===null)throw Error('I recognized the line and endpoint position, but not both line inclinations/relations. State θ and φ, or give the line relation to both HP and VP.');
+ const theta=readInclination(s,'hp')??(parHP?0:(perpHP?90:(perpVP?0:null)));
+ const phi=readInclination(s,'vp')??(parVP?0:(perpVP?90:(perpHP?0:null)));
+ if(theta===null||phi===null)throw Error('I recognized the line and endpoint position, but not both true inclinations/relations. State θ and φ, or the line relation to HP and VP.');
  if(theta<0||theta>90||phi<0||phi>90)throw Error('Inclinations to HP and VP must be between 0° and 90°.');
- if(perpHP&&perpVP)throw Error('A non-zero line cannot be perpendicular to both HP and VP.');
- const sinT=Math.sin(theta*Math.PI/180),sinP=Math.sin(phi*Math.PI/180),remain=1-sinT*sinT-sinP*sinP;
- if(remain < -1e-8)throw Error(`The supplied inclinations are inconsistent: sin²(${theta}°) + sin²(${phi}°) cannot exceed 1.`);
- const dx=L*Math.sqrt(Math.max(0,remain)),dy=L*sinP,dz=L*sinT;
- const signY=v.positive?1:-1,signZ=h.positive?1:-1;
- const A={x:0,y:(v.positive?1:-1)*v.value,z:(h.positive?1:-1)*h.value};
- const B={x:dx,y:A.y+signY*dy,z:A.z+signZ*dz};
- const endpointNames=readEndpointLabels(s);
- return{kind:'line',nameA:endpointNames.nameA,nameB:endpointNames.nameB,L,theta,phi,A,B,dx,dy:signY*dy,dz:signZ*dz,endpointAbove:h.positive,endpointFront:v.positive,trueLengthGiven:true};
+ const d=Math.PI/180,sy=deriveDirectionSign(s,names,'y',ep,null,Math.sign(y)||1),sz=deriveDirectionSign(s,names,'z',ep,null,Math.sign(z)||1);
+ const dx2=L*L-(L*Math.sin(theta*d))**2-(L*Math.sin(phi*d))**2;
+ if(dx2<-1e-7)throw Error(`The supplied inclinations are inconsistent with the true length: sin²(${theta}°) + sin²(${phi}°) cannot exceed 1.`);
+ const dx=Math.sqrt(Math.max(0,dx2)),A={x:0,y,z},B={x:dx,y:y+sy*L*Math.sin(phi*d),z:z+sz*L*Math.sin(theta*d)};
+ const m=finalizeSolvedModel({kind:'solvedLine',modelTitle:'True length and true inclinations from one endpoint',method:'Line rotation method',A,B,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:true,notes:[`The direction toward the free endpoint is selected from the stated quadrant/side conditions; where no direction is stated, GeoDraft displays one consistent orientation and notes that a mirrored orientation may also satisfy the magnitudes.`],given:[`TL = ${fmt(L)} mm`,`θ with HP = ${fmt(theta)}°; φ with VP = ${fmt(phi)}°`,`${names.nameA}: ${fmt(Math.abs(z))} mm ${z>=0?'above':'below'} HP and ${fmt(Math.abs(y))} mm ${y>=0?'in front of':'behind'} VP`],find:['Front view and top view','True inclinations and apparent angles','Horizontal and vertical traces']});
+ m.steps=coordinateSteps(m);return m;
 }
-
 function parseGivenPlanLine(s){
  // A line specified by TL, plan length, and the VP positions of both ends.
  const tl=s.match(/\b(?:true\s+length|tl|length|long)\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/)
@@ -562,7 +551,7 @@ function registerLineMethods(m,rotationDrawStage){
  current=m;
  $('methodBar').hidden=false;
  $('constructionMethod').value='rotation';
- $('methodHelp').textContent='Rotation method is available and retained. Trapezoidal mode is temporarily disabled until your college construction sequence is verified.';
+ $('methodHelp').textContent='Rotation method is available and retained. Trapezoidal mode independently unfolds the VP and HP constructions and checks that both give the same true length.';
  const summary=lineSummary(m);
  showInterpretation(m.modelTitle||'Straight-line projections',m.method||'Line rotation method',summary.given,summary.findings,summary.note,summary.results);
 }
@@ -662,12 +651,6 @@ function switchConstructionMethod(){
  if(!current||!current.rotationSteps)return;
  const method=$('constructionMethod').value;
  if(method==='trapezoid'){
-  $('constructionMethod').value='rotation';
-  $('methodHelp').textContent='Trapezoidal mode is awaiting the classroom reference you said you would send. GeoDraft will not show an unverified trapezoidal drawing.';
-  $('status').textContent='Trapezoidal construction is paused until the college notebook sequence is supplied and verified.';
-  return;
- }
- if(method==='trapezoid'){
   walkSteps=makeTrapezoidSteps(current);
   current.drawStage=stage=>drawTrapezoidalStage($('mainDrawing'),current,stage);
   current.activeConstructionMethod='trapezoid';
@@ -684,7 +667,7 @@ function switchConstructionMethod(){
   $('viewTitle').textContent=current.rotationViewTitle;
   $('viewSub').textContent=current.rotationViewSub;
   $('checkpoint').textContent=current.rotationCheckpoint;
-  $('methodHelp').textContent='Rotation method is available and retained. Trapezoidal mode is temporarily disabled until your college construction sequence is verified.';
+  $('methodHelp').textContent='Rotation method is available and retained. Trapezoidal mode independently unfolds the VP and HP constructions and checks that both give the same true length.';
   const z=lineSummary(current);
   showInterpretation(current.modelTitle||'Straight-line projections','Line rotation method',z.given,z.findings,z.note,z.results);
  }
@@ -709,12 +692,13 @@ function setSteps(items){$('projectionSteps').innerHTML='';$('constructionSteps'
 function parseAlphaBetaHeightLine(s){
  // Recognize the common KTU wording: plan/top and elevation/front view angles
  // are given to XY, one end is at the XY origin, and the other has a height.
- const angleValues=[...s.matchAll(/(\d+(?:\.\d+)?)\s*(?:deg|°)/g)].map(m=>Number(m[1]));
- const hasViewPair=/\b(?:top|plan)\b[\s\S]{0,140}\b(?:front|elevation)\b|\b(?:front|elevation)\b[\s\S]{0,140}\b(?:top|plan)\b/.test(s)
-   || /\b(?:top|plan)\s+(?:and|&)\s+(?:front|elevation)\s+views?\b/.test(s)
-   || /\b(?:top|plan)\s+and\s+elevations?\b/.test(s);
- if(!hasViewPair||angleValues.length<2)return null;
- const beta=angleValues[0],alpha=angleValues[1];
+ const paired=readPairedViewAngles(s);
+ const hasViewPair=/\b(?:top|plan)\b[\s\S]{0,160}\b(?:front|elevation)\b|\b(?:front|elevation)\b[\s\S]{0,160}\b(?:top|plan)\b/.test(s)
+   || /\b(?:top|plan)\s+(?:and|&)\s+(?:front|elevation)\b/.test(s)
+   || /\b(?:front|elevation)\s+(?:and|&)\s+(?:top|plan)\b/.test(s);
+ if(!hasViewPair)return null;
+ const alpha=paired?.alpha??readViewAngle(s,'fv'),beta=paired?.beta??readViewAngle(s,'tv');
+ if(alpha===null||beta===null)return null;
  if(beta<=0||beta>=90||alpha<=0||alpha>=90)throw Error('The plan and elevation angles to XY must each be between 0° and 90° for this construction.');
  const bothAtOrigin=/\bone\s+end\b[\s\S]{0,100}\b(?:on|lies?\s+at|is\s+at)\s+(?:(?:the|both)\s+)*(?:intersection\s+of\s+)?(?:both\s+)?hp\b[\s\S]{0,35}\bvp\b/.test(s)
   ||/\bone\s+end\b[\s\S]{0,70}\b(?:on|at)\s+both\s+(?:the\s+)?hp\s+and\s+(?:the\s+)?vp\b/.test(s)
@@ -775,45 +759,119 @@ function showInterpretation(modelTitle,method,given,findings,note='',results=[])
  $('analysisNote').hidden=!note;$('analysisNote').textContent=note;
 }
 function readLineLength(s){
+ // Avoid mistaking endpoint offsets or projector separations for TL.
  const patterns=[
-  /\b(?:true\s+length|tl)\s+of\s+(?:the\s+)?line\s*(?:is|equals|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/,
-  /\b(?:true\s+length|tl|length)\s*(?:(?:of\s+[a-z]{1,3}\s+)?(?:is|equals|=)|of)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/,
-  /\b(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|in\s+length)\b/
+  /\b(?:true\s+length|tl)\s*(?:of\s+(?:the\s+)?line\s*)?(?:is|equals|=|of|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i,
+  /\blength\s+of\s+(?:the\s+)?(?:line\s+)?(?:[a-z]{2}\s*)?(?:is|equals|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i,
+  /\b(?:assume|assuming)\s+(?:the\s+)?length\s+of\s+[a-z]{2}\s*(?:is|equals|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i,
+  /\bline\s+[a-z]{2}\s+(?:of\s+length|of)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|in\s+length)?\b/i,
+  /\bline\s+[a-z]{2}\s+(?:measuring|measures?)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|in\s+length)?\b/i,
+  /\bline\s+[a-z]{2}\s+(?:is|=)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)\s+(?:long|in\s+length)\b/i,
+  /\bline\s+[a-z]{2}\s*,?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)\s*(?:long|in\s+length)\b/i,
+  /\bline\s+[a-z]{2}\s*,?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)\s*(?=(?:inclined|parallel|perpendicular|and|with|having|whose|has|$))/i,
+  /\b(?:straight\s+)?line\s+(?:measuring|measures?)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|in\s+length)?\b/i,
+  /\b(?:the\s+)?line\s+(?:is\s+)?(\d+(?:\.\d+)?)\s*(mm|cm|m)\s+long\b/i,
+  /\b(\d+(?:\.\d+)?)\s*(mm|cm|m)\s+long\s+line\b/i,
+  /\b([a-z]{2})\s+(?:measures?|measuring)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)\s*(?:long|in\s+length)?\b/i
  ];
- for(const re of patterns){const m=s.match(re);if(m)return mm(Number(m[1]||m[3]),m[2]||m[4]||'mm')}
+ for(let i=0;i<patterns.length;i++){
+  const m=s.match(patterns[i]);if(!m)continue;
+  const value=Number(i===11?m[2]:m[1]),unit=(i===11?(m[3]||'mm'):(m[2]||'mm')).toLowerCase();
+  if(value>0)return mm(value,unit);
+ }
  return null;
 }
 function readInclination(s,plane){
- const p=plane==='hp'?'hp':'vp';
- const m=s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:to|with|at)\\s*(?:the\\s+)?'+p+'\\b'))
-   ||s.match(new RegExp('\\b'+p+'\\s+(?:inclination|angle)\\s*(?:is|=)?\\s*(\\d+(?:\\.\\d+)?)\\s*deg\\b'));
- return m?Number(m[1]):null;
-}
-function readViewAngle(s,view){
- const key=view==='fv'?'elevation':'plan';
- const m=s.match(new RegExp('\\b'+key+'\\b[\\s\\S]{0,75}?(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:with|to)\\s*xy\\b'))
-  ||s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:with|to)\\s*xy\\b[\\s\\S]{0,75}\\b'+key+'\\b'));
- return m?Number(m[1]):null;
-}
-function readViewLength(s,view){
- const key=view==='fv'?'(?:fv|elevation|front\\s+view)':'(?:tv|plan|top\\s+view)';
+ const aliases=plane==='hp'?'(?:hp|horizontal\\s+plane|ground)':'(?:vp|vertical\\s+plane)';
  const patterns=[
-  new RegExp('\\b'+key+'\\b(?:\\s+(?:length|measures?|measuring))?\\s*(?:of|is|=|measures?)?\\s*(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\s*(?:long)?\\b'),
-  new RegExp('\\b'+key+'\\b[\\s\\S]{0,35}?(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\s*(?:long)?\\b')
+  new RegExp('(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:to|with|at)\\s*(?:the\\s+)?'+aliases+'\\b','i'),
+  new RegExp('\\b'+aliases+'\\s+(?:inclination|angle)\\s*(?:is|of|=)?\\s*(\\d+(?:\\.\\d+)?)\\s*deg\\b','i'),
+  new RegExp('\\b(?:inclined|inclination|angle)\\b[\\s\\S]{0,35}?(?:to|with)\\s*(?:the\\s+)?'+aliases+'\\s*(?:at|of|=)?\\s*(\\d+(?:\\.\\d+)?)\\s*deg\\b','i'),
+  new RegExp('\\b(?:angle|inclination)\\s+of\\s*(\\d+(?:\\.\\d+)?)\\s*deg\\s*(?:to|with)\\s*(?:the\\s+)?'+aliases+'\\b','i')
  ];
- for(const re of patterns){const m=s.match(re);if(m)return mm(Number(m[1]),m[2]||'mm')}
+ for(const re of patterns){const m=s.match(re);if(m)return Number(m[1]);}
  return null;
 }
+function readPairedViewAngles(s){
+ // KTU wording commonly gives the front and top-view angles "respectively".
+ // Cleaned text may say elevation/plan instead of front/top view.
+ const paired=[
+  {re:/\b(front|elevation|elevations)\s+(?:view\s+)?and\s+(top|plan|plans)\s+(?:view\s+)?[\s\S]{0,145}?\binclined\s+(?:at\s*)?(\d+(?:\.\d+)?)\s*(?:deg\s*)?(?:and|&)\s*(\d+(?:\.\d+)?)\s*(?:deg)?\s*(?:respectively\s*)?(?:to|with)\s*(?:the\s*)?xy(?:\s*[- ]?line)?\b/i,frontFirst:true},
+  {re:/\b(top|plan|plans)\s+(?:view\s+)?and\s+(front|elevation|elevations)\s+(?:view\s+)?[\s\S]{0,145}?\binclined\s+(?:at\s*)?(\d+(?:\.\d+)?)\s*(?:deg\s*)?(?:and|&)\s*(\d+(?:\.\d+)?)\s*(?:deg)?\s*(?:respectively\s*)?(?:to|with)\s*(?:the\s*)?xy(?:\s*[- ]?line)?\b/i,frontFirst:false},
+  {re:/\b(front|elevation|elevations)\s+and\s+(top|plan|plans)\b[\s\S]{0,145}?\binclined\s+(?:at\s*)?(\d+(?:\.\d+)?)\s*(?:deg\s*)?(?:and|&)\s*(\d+(?:\.\d+)?)\s*(?:deg)?\s*(?:respectively\s*)?(?:to|with)\s*(?:the\s*)?xy(?:\s*[- ]?line)?\b/i,frontFirst:true},
+  {re:/\b(top|plan|plans)\s+and\s+(front|elevation|elevations)\b[\s\S]{0,145}?\binclined\s+(?:at\s*)?(\d+(?:\.\d+)?)\s*(?:deg\s*)?(?:and|&)\s*(\d+(?:\.\d+)?)\s*(?:deg)?\s*(?:respectively\s*)?(?:to|with)\s*(?:the\s*)?xy(?:\s*[- ]?line)?\b/i,frontFirst:false}
+ ];
+ for(const p of paired){
+  const m=s.match(p.re);
+  if(m){const first=Number(m[3]),second=Number(m[4]);return p.frontFirst?{alpha:first,beta:second}:{beta:first,alpha:second};}
+ }
+ // Also accept separately labelled statements such as "front-view angle = 35°;
+ // top-view angle = 45°", in either order.
+ const findAngle=(kind)=>{
+  const own=kind==='fv'?/\b(?:front|elevation|elevations)\b/g:/\b(?:top|plan|plans)\b/g;
+  const other=kind==='fv'?/\b(?:top|plan|plans)\b/g:/\b(?:front|elevation|elevations)\b/g;
+  for(const hit of s.matchAll(own)){
+   const begin=hit.index+hit[0].length;
+   const rest=s.slice(begin);
+   const next=other.exec(rest);
+   const seg=rest.slice(0,next?next.index:Math.min(rest.length,100));
+   const m=seg.match(/(?:angle\s*(?:is|of|=)?\s*|inclined\s+(?:at\s*)?|makes?\s*(?:an?\s+angle\s+of\s*)?|is\s*)?(\d+(?:\.\d+)?)\s*deg\b/i);
+   if(m)return Number(m[1]);
+  }
+  return null;
+ };
+ const alpha=findAngle('fv'),beta=findAngle('tv');
+ if(alpha!==null&&beta!==null)return{alpha,beta};
+ return null;
+}
+function readViewAngle(s,view){
+ const pair=readPairedViewAngles(s);if(pair)return view==='fv'?pair.alpha:pair.beta;
+ const own=view==='fv'?/(?:\bfv\b|\bfront\s+view\b|\bfront\s+elevation\b|\belevation(?:\s+view)?\b)/gi:/(?:\btv\b|\btop\s+view\b|\bplan(?:\s+view)?\b)/gi;
+ const other=view==='fv'?/(?:\btv\b|\btop\s+view\b|\bplan(?:\s+view)?\b)/gi:/(?:\bfv\b|\bfront\s+view\b|\bfront\s+elevation\b|\belevation(?:\s+view)?\b)/gi;
+ for(const hit of s.matchAll(own)){
+  const begin=hit.index+hit[0].length;other.lastIndex=begin;const next=other.exec(s);
+  const segment=s.slice(begin,Math.min(s.length,next?next.index:begin+115));
+  const m=segment.match(/[\s\S]{0,45}?(?:makes?|is|inclined\s+at|inclined\s+to|at)\s*(\d+(?:\.\d+)?)\s*deg\s*(?:with|to)\s*(?:the\s+)?xy\b/i)
+   ||segment.match(/\b(\d+(?:\.\d+)?)\s*deg\s*(?:with|to)\s*(?:the\s+)?xy\b/i);
+  if(m)return Number(m[1]);
+ }
+ // Dimension can precede the view label, but do not cross another view label.
+ const reverse=view==='fv'?/(\d+(?:\.\d+)?)\s*deg\s*(?:with|to)\s*xy\b[\s\S]{0,35}\b(?:front\s+view|front\s+elevation|elevation)\b/i:/(\d+(?:\.\d+)?)\s*deg\s*(?:with|to)\s*xy\b[\s\S]{0,35}\b(?:top\s+view|plan)\b/i;
+ const m=s.match(reverse);return m?Number(m[1]):null;
+}
+function readViewLength(s,view){
+ const own=view==='fv'?/(?:\bfv\b|\bfront\s+view\b|\bfront\s+elevation\b|\belevation(?:\s+view)?\b)/gi:/(?:\btv\b|\btop\s+view\b|\bplan(?:\s+view)?\b)/gi;
+ const other=view==='fv'?/(?:\btv\b|\btop\s+view\b|\bplan(?:\s+view)?\b)/gi:/(?:\bfv\b|\bfront\s+view\b|\bfront\s+elevation\b|\belevation(?:\s+view)?\b)/gi;
+ const stops=/\b(?:ht|vt|horizontal\s+trace|vertical\s+trace|hp|vp|end\s+[a-z]|other\s+end|midpoint|projectors?)\b/gi;
+ for(const hit of s.matchAll(own)){
+  const begin=hit.index+hit[0].length;other.lastIndex=begin;const next=other.exec(s);stops.lastIndex=begin;const stop=stops.exec(s);
+  const end=Math.min(s.length,next?next.index:s.length,stop?stop.index:s.length,begin+100);const segment=s.slice(begin,end);
+  const patterns=[
+   /^\s*(?:of\s+[a-z]{2}\s*)?(?:length\s*)?(?:measures?|measuring|is|equals?|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)\s*(?:long|in\s+length)?\b/i,
+   /\b(?:measures?|measuring|length\s+(?:is|of))\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:long|in\s+length)?\b/i,
+   /\b(?:is|equals?)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)\s*(?:long|in\s+length)\b/i
+  ];
+  for(const re of patterns){const m=segment.match(re);if(m){const value=mm(Number(m[1]),m[2]||'mm');if(value>0)return value;}}
+ }
+ const before=view==='fv'?/(\d+(?:\.\d+)?)\s*(mm|cm|m)\s+(?:in\s+the\s+)?(?:front\s+view|front\s+elevation|elevation)\b/i:/(\d+(?:\.\d+)?)\s*(mm|cm|m)\s+(?:in\s+the\s+)?(?:top\s+view|plan)\b/i;
+ const m=s.match(before);return m?mm(Number(m[1]),m[2]):null;
+}
 function readPairedViewLengths(s){
- const m=s.match(/\bplan\s+and\s+elevation\s+measures?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
- if(m)return{tv:mm(Number(m[1]),m[2]||'mm'),fv:mm(Number(m[3]),m[4]||m[2]||'mm')};
- // Normalized KTU wording may appear as "fv length 80 mm" / "tv length 70 mm"
- // and may state the front view before the top view.
- const fvMatch=s.match(/\b(?:fv|elevation|front\s+view)\s+(?:length\s*)?(?:of|is|equals|=|measures?)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/);
- const tvMatch=s.match(/\b(?:tv|plan|top\s+view)\s+(?:length\s*)?(?:of|is|equals|=|measures?)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/);
- if(fvMatch&&tvMatch)return{tv:mm(Number(tvMatch[1]),tvMatch[2]||'mm'),fv:mm(Number(fvMatch[1]),fvMatch[2]||'mm')};
- const m2=s.match(/\b(?:top\s+view|plan)\b[\s\S]{0,55}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?[\s\S]{0,55}\b(?:front\s+view|elevation)\b[\s\S]{0,35}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
- return m2?{tv:mm(Number(m2[1]),m2[2]||'mm'),fv:mm(Number(m2[3]),m2[4]||m2[2]||'mm')}:null;
+ const pair=/\b(top|plan|front|elevation)(?:\s+view)?\s+(?:and|&)\s*(top|plan|front|elevation)(?:\s+view)?\s+views?\b[\s\S]{0,120}?(?:are|measure|measures|measuring|of)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i;
+ let m=s.match(pair);
+ if(!m){
+  m=s.match(/\b(top|plan|front|elevation)\s+and\s+(top|plan|front|elevation)\s+views?\b[\s\S]{0,120}?(?:are|measure|measures|measuring)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i);
+ }
+ if(m){
+  const first=mm(Number(m[3]),m[4]||'mm'),second=mm(Number(m[5]),m[6]||m[4]||'mm');
+  const firstIsFront=/^(front|elevation)$/i.test(m[1]);return firstIsFront?{fv:first,tv:second}:{tv:first,fv:second};
+ }
+ // The text cleaner may reduce "top and front views" to "top and elevations" or "plan and elevation".
+ m=s.match(/\b(plan|elevation|front|top)\s+and\s+(plan|elevation|front|top)\w*\b[\s\S]{0,120}?(?:are|measure|measures|measuring)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i);
+ if(m){const first=mm(Number(m[3]),m[4]||'mm'),second=mm(Number(m[5]),m[6]||m[4]||'mm');return /^(elevation|front)$/i.test(m[1])?{fv:first,tv:second}:{tv:first,fv:second};}
+ const fv=readViewLength(s,'fv'),tv=readViewLength(s,'tv');
+ if(fv!==null&&tv!==null)return{fv,tv};
+ return null;
 }
 function collectEndpointOffsets(s){
  const hpRe=/(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:in\s+)?(above|below)\s*(?:the\s*)?hp\b/g;
@@ -824,10 +882,17 @@ function collectEndpointOffsets(s){
  return{hp,vp};
 }
 function readProjectorGap(s){
- const m=s.match(/\bdistance\s+between\b[\s\S]{0,45}?\bprojectors?\b[\s\S]{0,45}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/)
-  ||s.match(/\bprojectors?\s+(?:are\s+)?(?:\d+(?:\.\d+)?\s*(mm|cm|m)?\s+)?apart\s*(?:by\s*)?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/);
- if(!m)return null;
- const n=Number(m[1]||m[2]);const unit=m[2]&&m[1]?m[2]:(m[3]||'mm');return mm(n,unit);
+ const patterns=[
+  /\bdistance\s+between\b[\s\S]{0,55}?\bprojectors?\b[\s\S]{0,45}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i,
+  /\b(?:end\s+)?projectors?\s+(?:are|is|=)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+apart\b/i,
+  /\bprojectors?\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+apart\b/i,
+  /\bprojector\s+gap\s*(?:is|of|=|:)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i,
+  /\bprojectors?\s+are\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+away\s+from\s+each\s+other\b/i,
+  /\bdistance\s+between\s+(?:points?\s+)?[a-z]\s+and\s+[a-z]\s+(?:along|on)\s+(?:the\s+)?xy(?:\s*[- ]?line)?\s*(?:is|of|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i,
+  /\bdistance\s+between\s+(?:the\s+)?(?:two\s+)?ends?\s+(?:along|on)\s+(?:the\s+)?xy(?:\s*[- ]?line)?\s*(?:is|of|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i
+ ];
+ for(const re of patterns){const m=s.match(re);if(m)return mm(Number(m[1]),m[2]||'mm');}
+ return null;
 }
 function quadrantSigns(s,letter){
  const re=new RegExp('\\b'+letter+'\\b[\\s\\S]{0,55}?\\b(first|1st|second|2nd|third|3rd|fourth|4th)\\s+quadrant\\b');
@@ -837,13 +902,27 @@ function quadrantSigns(s,letter){
 }
 function quadrantFor(y,z){if(Math.abs(z)<1e-7&&Math.abs(y)<1e-7)return'on XY (HP and VP)';if(Math.abs(z)<1e-7)return y>0?'on HP, in front of VP':'on HP, behind VP';if(Math.abs(y)<1e-7)return z>0?'above HP, in VP':'below HP, in VP';return z>0?(y>0?'first quadrant':'second quadrant'):(y<0?'third quadrant':'fourth quadrant')}
 function readEndpointLabels(s){
- const reserved=new Set(['is','of','in','to','an','at','on','by','hp','vp','xy']);
+ const reserved=new Set(['is','of','in','to','an','at','on','by','hp','vp','xy','tl','fv','tv']);
  const direct=[...s.matchAll(/\bline\s+([a-z]{2})\b/gi)].find(v=>!reserved.has(v[1]));
  if(direct)return{nameA:direct[1][0].toUpperCase(),nameB:direct[1][1].toUpperCase()};
  const separated=s.match(/\bline\s+([a-z])\s*[-–]\s*([a-z])\b/i);
  if(separated)return{nameA:separated[1].toUpperCase(),nameB:separated[2].toUpperCase()};
  const byLength=s.match(/\blength\s+of\s+([a-z])\s*([a-z])\b/i);
- return byLength?{nameA:byLength[1].toUpperCase(),nameB:byLength[2].toUpperCase()}:{nameA:'P',nameB:'Q'};
+ if(byLength)return{nameA:byLength[1].toUpperCase(),nameB:byLength[2].toUpperCase()};
+ const pair=s.match(/\b(?:ends?\s+)?([a-z])\s+and\s+(?:end\s+)?([a-z])\s+(?:are|lie|lies|rest|rests|have|has)\b/i);
+ if(pair&&!reserved.has(pair[1])&&!reserved.has(pair[2]))return{nameA:pair[1].toUpperCase(),nameB:pair[2].toUpperCase()};
+ const ends=[...s.matchAll(/\b(?:end|point)\s+([a-z])\b/gi)].map(x=>x[1].toUpperCase());
+ if(ends.length>=2)return{nameA:ends[0],nameB:ends[1]};
+ if(ends.length===1){
+  const other=[...s.matchAll(/(?:^|[.;,]\s*)([a-z])\s+(?:is|lies|rests|sits)\b/gi)].map(x=>x[1].toUpperCase()).find(v=>v!==ends[0]);
+  if(other)return{nameA:ends[0],nameB:other};
+  const n=ends[0].charCodeAt(0);return{nameA:ends[0],nameB:n<90?String.fromCharCode(n+1):'Q'};
+ }
+ const standalone=[...s.matchAll(/(?:^|[.;,]\s*)([a-z])\s+(?:is|lies|rests|sits)\s+(?:\d|in\b|on\b|at\b)/gi)].map(x=>x[1].toUpperCase());
+ const unique=[...new Set(standalone)];
+ if(unique.length>=2)return{nameA:unique[0],nameB:unique[1]};
+ if(unique.length===1){const n=unique[0].charCodeAt(0);return{nameA:unique[0],nameB:n<90?String.fromCharCode(n+1):'Q'};}
+ return{nameA:'P',nameB:'Q'};
 }
 function drawSvgCard(s,x,y,w,h,title){
  svg(s,'rect',{x,y,width:w,height:h,rx:12,fill:'#f8fbff',stroke:'#bfcee5','stroke-width':1.4});
@@ -1062,7 +1141,810 @@ function finalizeSolvedModel(m){
  m.hpTrace=traceAt(m,'hp');m.vpTrace=traceAt(m,'vp');
  return m;
 }
+function endpointMarkers(s,names){
+ const marks=[];
+ for(const name of [names.nameA,names.nameB]){
+  const l=name.toLowerCase();
+  const regs=[
+   new RegExp('\\b(?:end|point)\\s+'+l+'\\b','g'),
+   new RegExp('\\b'+l+'(?=\\s*(?:is|lies|rests|sits|has|at|on|in|\\d))','g')
+  ];
+  for(const re of regs){let m;while((m=re.exec(s))!==null)marks.push({name,start:m.index,end:m.index+m[0].length});}
+ }
+ const mids=[...s.matchAll(/\bmid(?:dle)?\s*[- ]?point\s+([a-z])\b/gi)];mids.forEach(m=>marks.push({name:m[1].toUpperCase(),start:m.index,end:m.index+m[0].length,midpoint:true}));
+ marks.sort((a,b)=>a.start-b.start);
+ return marks.filter((m,i)=>!marks.slice(0,i).some(q=>q.name===m.name&&Math.abs(q.start-m.start)<3));
+}
+function readPositionClause(clause){
+ const unit='(mm|cm|m)?';let h=null,v=null;
+ let m=clause.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*'+unit+'\\s*(above|below)\\s*(?:the\\s*)?hp\\b','i'));
+ if(m)h={value:mm(Number(m[1]),m[2]||'mm'),sign:m[3].toLowerCase()==='above'?1:-1,known:true};
+ else if(/\b(?:on|in|at)\s+(?:the\s+)?hp\b|\bon\s+(?:the\s+)?ground\b/i.test(clause))h={value:0,sign:0,known:true,on:true};
+ else if(/\babove\s+(?:the\s+)?hp\b/i.test(clause))h={value:0,sign:1,known:false,sideOnly:true};
+ else if(/\bbelow\s+(?:the\s+)?hp\b/i.test(clause))h={value:0,sign:-1,known:false,sideOnly:true};
+ else {
+  m=clause.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*'+unit+'\\s*(?:away\\s+)?from\\s+(?:the\\s+)?hp\\b','i'));
+  if(m)h={value:mm(Number(m[1]),m[2]||'mm'),sign:null,known:true,ambiguousSide:true};
+ }
+ m=clause.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*'+unit+'\\s*(in\\s+front\\s+of|front\\s+of|ahead\\s+of|behind)\\s*(?:the\\s+)?vp\\b','i'));
+ if(m)v={value:mm(Number(m[1]),m[2]||'mm'),sign:/behind/i.test(m[3])?-1:1,known:true};
+ else if(/\b(?:on|in|at)\s+(?:the\s+)?vp\b/i.test(clause))v={value:0,sign:0,known:true,on:true};
+ else if(/\bbehind\s+(?:the\s+)?vp\b/i.test(clause))v={value:0,sign:-1,known:false,sideOnly:true};
+ else if(/\b(?:in\s+front\s+of|front\s+of)\s+(?:the\s+)?vp\b/i.test(clause))v={value:0,sign:1,known:false,sideOnly:true};
+ else {
+  m=clause.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*'+unit+'\\s*(?:away\\s+)?from\\s+(?:the\\s+)?vp\\b','i'));
+  if(m)v={value:mm(Number(m[1]),m[2]||'mm'),sign:null,known:true,ambiguousSide:true};
+ }
+ const q=(clause.match(/\b(first|1st|second|2nd|third|3rd|fourth|4th)\s+quadrant\b/i)||[])[1];
+ let quadrant=null;
+ if(q){const t=q.toLowerCase();const n=/^(first|1st)$/.test(t)?1:/^(second|2nd)$/.test(t)?2:/^(third|3rd)$/.test(t)?3:4;quadrant={y:n===1||n===4?1:-1,z:n===1||n===2?1:-1,q:n};}
+ const both=clause.match(/(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:away\s+)?from\s+both\s+(?:(?:the\s+)?hp\s+and\s+(?:the\s+)?vp|(?:the\s+)?reference\s+planes)\b/i);
+ if(both){const d=mm(Number(both[1]),both[2]||'mm');h={value:d,sign:quadrant?quadrant.z:null,known:true,ambiguousSide:!quadrant};v={value:d,sign:quadrant?quadrant.y:null,known:true,ambiguousSide:!quadrant};}
+ return{y:v,z:h,quadrant,clause};
+}
+function readEndpointPositions(s,names){
+ const marks=endpointMarkers(s,names),out={};
+ for(let i=0;i<marks.length;i++){
+  const mark=marks[i],next=marks.slice(i+1).find(q=>q.name!==mark.name);
+  const clause=s.slice(mark.start,next?next.start:Math.min(s.length,mark.start+220));
+  const pos=readPositionClause(clause);
+  if(pos.y||pos.z||pos.quadrant)out[mark.name]=pos;
+ }
+ // If explicit labels are not repeated as prose, use the older ordered-distance reader as a cautious fallback.
+ // Paired wording used in KTU questions: "end A and B are 10 mm and 45 mm above HP respectively".
+ const pairedHp=s.match(/\b(?:end\s+)?([a-z])\s+and\s+(?:end\s+)?([a-z])\s+(?:are|lie|have)\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+(above|below)\s+(?:the\s+)?hp\b/i);
+ if(pairedHp){
+  const aName=pairedHp[1].toUpperCase(),bName=pairedHp[2].toUpperCase(),sign=pairedHp[7].toLowerCase()==='above'?1:-1;
+  const va=mm(Number(pairedHp[3]),pairedHp[4]||'mm')*sign,vb=mm(Number(pairedHp[5]),pairedHp[6]||pairedHp[4]||'mm')*sign;
+  out[aName]={...(out[aName]||{}),z:{value:Math.abs(va),sign,known:true}};
+  out[bName]={...(out[bName]||{}),z:{value:Math.abs(vb),sign,known:true}};
+ }
+ // Paired VP distances: "A and B are 20 mm and 50 mm in front of VP respectively".
+ const pairedVp=s.match(/\b(?:end\s+)?([a-z])\s+and\s+(?:end\s+)?([a-z])\s+(?:are|lie|have)\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+(in\s+front\s+of|behind)\s+(?:the\s+)?vp\b/i);
+ if(pairedVp){
+  const aName=pairedVp[1].toUpperCase(),bName=pairedVp[2].toUpperCase(),sign=/behind/i.test(pairedVp[7])?-1:1;
+  const va=mm(Number(pairedVp[3]),pairedVp[4]||'mm')*sign,vb=mm(Number(pairedVp[5]),pairedVp[6]||pairedVp[4]||'mm')*sign;
+  out[aName]={...(out[aName]||{}),y:{value:Math.abs(va),sign,known:true}};
+  out[bName]={...(out[bName]||{}),y:{value:Math.abs(vb),sign,known:true}};
+ }
+ if(!out[names.nameA]&&!out[names.nameB]&&!/\b(?:ht|vt|horizontal\s+trace|vertical\s+trace)\b/.test(s)){
+  const offsets=collectEndpointOffsets(s);
+  if(offsets.hp.length||offsets.vp.length){
+   out[names.nameA]={...(out[names.nameA]||{}),y:offsets.vp[0]?{...offsets.vp[0],known:true}:null,z:offsets.hp[0]?{...offsets.hp[0],known:true}:null};
+   if(offsets.hp.length>1||offsets.vp.length>1)out[names.nameB]={...(out[names.nameB]||{}),y:offsets.vp[1]?{...offsets.vp[1],known:true}:null,z:offsets.hp[1]?{...offsets.hp[1],known:true}:null};
+  }
+ }
+ return out;
+}
+function posNumber(v){return v&&v.known?(v.value*(v.sign===null?1:v.sign)):null;}
+function completeEndpointPosition(pos){return !!(pos&&pos.y&&pos.y.known&&pos.z&&pos.z.known);}
+function signFromEndpointText(s,name,plane,fallback){
+ const q=quadrantSigns(s,name.toLowerCase());if(q)return plane==='y'?q.y:q.z;
+ const clause=(readEndpointPositions(s,{nameA:name,nameB:name})[name]||{}).clause||'';
+ if(plane==='y'){
+  if(/\bbehind\s+(?:the\s+)?vp\b/i.test(clause))return -1;
+  if(/\bin\s+front\s+of\s+(?:the\s+)?vp\b/i.test(clause))return 1;
+ }else{
+  if(/\bbelow\s+(?:the\s+)?hp\b/i.test(clause))return -1;
+  if(/\babove\s+(?:the\s+)?hp\b/i.test(clause))return 1;
+ }
+ return fallback;
+}
+function coordinateSteps(m,intro){
+ const f=fmt,A=m.nameA,B=m.nameB,P=m.A,Q=m.B;
+ return[
+  {title:'Interpret the given endpoint positions',desc:intro||`${A} is ${f(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP and ${f(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP. ${B} is ${f(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP and ${f(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP.`},
+  {title:'Draw the XY reference line and first projector',desc:`Draw XY. On the first projector, locate ${A}′ from its signed height relative to HP and ${A} from its signed distance relative to VP. In first-angle projection, front views above HP are above XY and top views in front of VP are below XY.`},
+  {title:'Set the end-projector separation',desc:`Draw the second projector ${f(Math.abs(Q.x-P.x))} mm from the first. The signed differences are Δx = ${f(m.dx)} mm, Δy = ${f(m.dy)} mm and Δz = ${f(m.dz)} mm.`},
+  {title:'Locate the second endpoint',desc:`On the second projector, mark ${B}′ ${f(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} XY and ${B} ${f(Math.abs(Q.y))} mm ${Q.y>=0?'below':'above'} XY. Keep both on the same projector.`},
+  {title:'Complete front view and top view',desc:`Join ${A}′${B}′ for the front view: FV = √(Δx² + Δz²) = ${f(m.fvLen)} mm. Join ${A}${B} for the top view: TV = √(Δx² + Δy²) = ${f(m.tvLen)} mm.`},
+  {title:'Calculate true length and inclinations',desc:`TL = √(Δx² + Δy² + Δz²) = ${f(m.L)} mm. θ with HP = sin⁻¹(|Δz|/TL) = ${f(m.theta)}°. φ with VP = sin⁻¹(|Δy|/TL) = ${f(m.phi)}°. Apparent angles: α = ${f(m.alpha)}° and β = ${f(m.beta)}°.`},
+  {title:'Locate the horizontal and vertical traces',desc:`Extend the 3D line to z = 0 for HT and y = 0 for VT. HT: ${m.hpTrace?`x = ${f(m.hpTrace.x)} mm`:'no finite HT (parallel to HP or lies in HP)'}. VT: ${m.vpTrace?`x = ${f(m.vpTrace.x)} mm`:'no finite VT (parallel to VP or lies in VP)'}.`}
+ ];
+}
+function makeCoordinateModel(P,Q,names,modelTitle,method,notes=[],given=[],expectedL=null){
+ if(Q.x<P.x){const t=P;P=Q;Q=t;const n=names.nameA;names={nameA:names.nameB,nameB:n};}
+ Q={x:Q.x-P.x,y:Q.y,z:Q.z};P={x:0,y:P.y,z:P.z};
+ const m=finalizeSolvedModel({kind:'solvedLine',modelTitle,method,A:P,B:Q,nameA:names.nameA,nameB:names.nameB,trueLengthGiven:expectedL!==null,notes,given,find:['Front view and top view','Projector separation','True length and inclinations θ and φ','Apparent inclinations α and β','Horizontal and vertical traces']});
+ if(expectedL!==null&&Math.abs(m.L-expectedL)>Math.max(1.0,expectedL*0.015))throw Error(`The supplied true length (${fmt(expectedL)} mm) conflicts with the endpoint/projector data, which produce ${fmt(m.L)} mm. Check the dimensions and endpoint quadrants.`);
+ m.steps=coordinateSteps(m);return m;
+}
+function deriveDirectionSign(s,names,plane,posA,posB,fallback){
+ const a=plane==='y'?posA?.y:posA?.z,b=plane==='y'?posB?.y:posB?.z;
+ if(a&&b&&a.known&&b.known)return Math.sign(b.value*b.sign-a.value*a.sign)||fallback;
+ if(b&&b.known&&b.sign===0&&a&&a.known&&a.sign!==0)return Math.sign(-a.sign)||fallback;
+ if(a&&a.known&&a.sign===0&&b&&b.known&&b.sign!==0)return Math.sign(b.sign)||fallback;
+ const q=quadrantSigns(s,names.nameB.toLowerCase());if(q)return plane==='y'?q.y:q.z;
+ return fallback;
+}
+function parseGeneralLineModel(s){
+ const names=readEndpointLabels(s),positions=readEndpointPositions(s,names),Apos=positions[names.nameA],Bpos=positions[names.nameB];
+ const len=readLineLength(s),theta=readInclination(s,'hp'),phi=readInclination(s,'vp'),gap=readProjectorGap(s);
+ const pairedAngles=readPairedViewAngles(s);
+ const pairedViews=readPairedViewLengths(s);
+ const fv=readViewLength(s,'fv'),tv=readViewLength(s,'tv'),alpha=readViewAngle(s,'fv'),beta=readViewAngle(s,'tv');
+ // Lower end on HP and upper end in VP, with TL/FV/TV given.
+ const lowerEndInHP=/\blower\s+end\b[\s\S]{0,45}\b(?:on|in)\s+(?:the\s+)?hp\b/i.test(s);
+ const upperEndInVP=/\bupper\s+end\b[\s\S]{0,45}\b(?:on|in)\s+(?:the\s+)?vp\b/i.test(s);
+ if(len!==null&&pairedViews&&lowerEndInHP&&upperEndInVP){
+  const dx2=pairedViews.fv*pairedViews.fv+pairedViews.tv*pairedViews.tv-len*len;
+  if(dx2< -1e-7)throw Error('The stated true length is shorter than the two given orthographic-view lengths combined.');
+  const dx=Math.sqrt(Math.max(0,dx2)),dy=Math.sqrt(Math.max(0,pairedViews.tv*pairedViews.tv-dx*dx)),dz=Math.sqrt(Math.max(0,pairedViews.fv*pairedViews.fv-dx*dx));
+  const P={x:0,y:dy,z:0},Q={x:dx,y:0,z:dz};
+  return makeCoordinateModel(P,Q,names,'Lower endpoint on HP and upper endpoint in VP','Orthographic-view component method',[
+   'The lower endpoint is placed in HP and the upper endpoint in VP. Their remaining offsets are determined from the supplied true length, front-view length and top-view length.'
+  ],[`TL = ${fmt(len)} mm; FV = ${fmt(pairedViews.fv)} mm; TV = ${fmt(pairedViews.tv)} mm`,`Derived Δx = ${fmt(dx)} mm; Δy = ${fmt(dy)} mm; Δz = ${fmt(dz)} mm`],len);
+ }
+ // The two traces coincide on XY: use the common trace plus a known TV and β.
+ const commonXYTraces=/\b(?:ht\s+and\s+vt|horizontal\s+and\s+vertical\s+traces)\b[\s\S]{0,65}\b(?:coincide|same\s+point|meet)\b[\s\S]{0,45}\bxy\b/i.test(s);
+ if(commonXYTraces&&len!==null&&tv!==null&&beta!==null&&Apos?.y?.known){
+  const d=Math.PI/180,dyAbs=tv*Math.sin(beta*d),dx=tv*Math.cos(beta*d),dzAbs=Math.sqrt(Math.max(0,len*len-tv*tv));
+  const sy=-Math.sign(posNumber(Apos.y)||-1),sz=Apos.z?.sideOnly?-Apos.z.sign:(Apos.quadrant?-Apos.quadrant.z:1);
+  const dy=sy*dyAbs,dz=sz*dzAbs,t=-posNumber(Apos.y)/dy;
+  if(t< -1e-7||t>1+1e-7)throw Error('The stated starting VP distance and top-view angle place the common XY trace outside the line segment. Check the endpoint direction.');
+  const zA=-t*dz,P={x:0,y:posNumber(Apos.y),z:zA},Q={x:dx,y:P.y+dy,z:P.z+dz};
+  return makeCoordinateModel(P,Q,names,'Coincident HT and VT on XY','Common-trace / top-view component method',[
+   'The horizontal and vertical traces coincide at a point on XY. The start point height is derived by making both trace conditions occur at the same parameter on the line.',
+   `The displayed direction takes the line from ${P.y<0?'behind':'in front of'} VP toward the opposite side and from ${P.z<0?'below':'above'} HP toward the opposite side.`
+  ],[`TL = ${fmt(len)} mm; TV = ${fmt(tv)} mm; top-view angle β = ${fmt(beta)}°`,`Common trace parameter t = ${fmt(t)} from ${names.nameA}`,`Derived start height = ${fmt(zA)} mm`],len);
+ }
+ // One endpoint at the HP-VP intersection; other endpoint height plus apparent
+ // front/top-view angles uniquely determine the line components.
+ const originEndpoint=/\bone\s+end\b[\s\S]{0,100}\b(?:on|at)\s+both\s+(?:the\s+)?hp\s+and\s+(?:the\s+)?vp\b|\bone\s+end\b[\s\S]{0,100}\bintersection\s+of\s+(?:the\s+)?hp\s+and\s+(?:the\s+)?vp\b/i.test(s);
+ if(len===null&&pairedAngles&&originEndpoint){
+  const heightMatch=s.match(/\bother\s+end\b[\s\S]{0,80}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(above|below)\s*(?:the\s+)?hp\b/i);
+  if(heightMatch){
+   const dz=(heightMatch[3].toLowerCase()==='above'?1:-1)*mm(Number(heightMatch[1]),heightMatch[2]||'mm'),d=Math.PI/180;
+   const alpha=pairedAngles.alpha,beta=pairedAngles.beta;
+   const dx=Math.abs(dz)/Math.max(Math.tan(alpha*d),1e-9),dyAbs=dx*Math.tan(beta*d);
+   const quadrant=/\b(second|2nd)\s+quadrant\b/i.test(s)?2:/\b(third|3rd)\s+quadrant\b/i.test(s)?3:/\b(fourth|4th)\s+quadrant\b/i.test(s)?4:1;
+   const sy=(quadrant===1||quadrant===4)?1:-1,sz=(quadrant===1||quadrant===2)?1:-1;
+   const A={x:0,y:0,z:0},B={x:dx,y:sy*dyAbs,z:dz};
+   return makeCoordinateModel(A,B,names,'One endpoint at HP-VP intersection with apparent FV/TV angles','Apparent-angle / origin-endpoint method',[
+    'The endpoint at the intersection of HP and VP is placed at the origin. The other endpoint height and the two apparent view angles determine the remaining components.',
+    `The stated quadrant selects ${sy>0?'in front of':'behind'} VP; the height wording selects ${dz>=0?'above':'below'} HP.`
+   ],[`Front-view angle α = ${fmt(alpha)}°; top-view angle β = ${fmt(beta)}°`,`Height difference = ${fmt(dz)} mm`,`Derived projector separation = ${fmt(dx)} mm; VP-distance change = ${fmt(sy*dyAbs)} mm`]);
+  }
+ }
+ // No TL is supplied: θ (true HP inclination), FV apparent angle α, and TV
+ // length define the line. Used for prompts like "TV is 60 mm; FV makes 45°".
+ if(len===null&&theta!==null&&alpha!==null&&tv!==null&&Apos&&completeEndpointPosition(Apos)&&beta===null){
+  const d=Math.PI/180,dzAbs=tv*Math.tan(theta*d),dx=Math.abs(dzAbs)/Math.max(Math.tan(alpha*d),1e-9),dy2=tv*tv-dx*dx;
+  if(dy2< -1e-7)throw Error('The given top-view length, HP inclination and front-view angle are geometrically inconsistent.');
+  const dyAbs=Math.sqrt(Math.max(0,dy2)),sy=deriveDirectionSign(s,names,'y',Apos,Bpos,1),sz=deriveDirectionSign(s,names,'z',Apos,Bpos,1);
+  const P={x:0,y:posNumber(Apos.y),z:posNumber(Apos.z)},Q={x:dx,y:P.y+sy*dyAbs,z:P.z+sz*dzAbs};
+  return makeCoordinateModel(P,Q,names,'Top-view length, true HP inclination and apparent front-view angle','Apparent-view / component method',[
+   'The true length is not explicitly given. It is derived from the given top-view length, true HP inclination and apparent front-view angle.',
+   `The free-end direction is taken ${sy>0?'towards the front':'towards the rear'} of VP and ${sz>0?'upwards':'downwards'} from HP.`
+  ],[`TV = ${fmt(tv)} mm; θ = ${fmt(theta)}°; α = ${fmt(alpha)}°`,`Derived Δz = ${fmt(sz*dzAbs)} mm; Δx = ${fmt(dx)} mm; Δy = ${fmt(sy*dyAbs)} mm`]);
+ }
+ const isTrace=/\b(?:ht|vt|horizontal\s+trace|vertical\s+trace)\b/.test(s);
+ // Both endpoint coordinates and end-projector separation: the true length is derived directly.
+ if(Apos&&Bpos&&completeEndpointPosition(Apos)&&completeEndpointPosition(Bpos)&&gap===null&&/\bsame\s+projector\b/.test(s)){
+  return makeCoordinateModel({x:0,y:posNumber(Apos.y),z:posNumber(Apos.z)},{x:0,y:posNumber(Bpos.y),z:posNumber(Bpos.z)},names,'Endpoints on the same projector','Same-projector coordinate method',[],['Both endpoints lie on the same projector; Δx = 0 mm.']);
+ }
+ if(Apos&&Bpos&&completeEndpointPosition(Apos)&&completeEndpointPosition(Bpos)&&gap!==null){
+  const P={x:0,y:posNumber(Apos.y),z:posNumber(Apos.z)},Q={x:gap,y:posNumber(Bpos.y),z:posNumber(Bpos.z)};
+  return makeCoordinateModel(P,Q,names,'Both endpoint positions and end-projector separation','Coordinate / trapezoidal construction method',[],[`Projector separation = ${fmt(gap)} mm`,`A: ${fmt(Math.abs(P.z))} mm ${P.z>=0?'above':'below'} HP; ${fmt(Math.abs(P.y))} mm ${P.y>=0?'in front of':'behind'} VP`,`B: ${fmt(Math.abs(Q.z))} mm ${Q.z>=0?'above':'below'} HP; ${fmt(Math.abs(Q.y))} mm ${Q.y>=0?'in front of':'behind'} VP`],len);
+ }
+ // Both endpoint coordinates and TL: derive the missing projector separation.
+ if(Apos&&Bpos&&completeEndpointPosition(Apos)&&completeEndpointPosition(Bpos)&&len!==null){
+  const ay=posNumber(Apos.y),az=posNumber(Apos.z),by=posNumber(Bpos.y),bz=posNumber(Bpos.z),dy=by-ay,dz=bz-az;
+  const dx2=len*len-dy*dy-dz*dz;if(dx2<-1e-7)throw Error('The two endpoint offsets already exceed the stated true length.');
+  const dx=gap??Math.sqrt(Math.max(0,dx2));
+  return makeCoordinateModel({x:0,y:ay,z:az},{x:dx,y:by,z:bz},names,'Both endpoint positions and true length','Coordinate / trapezoidal construction method',[],[`TL = ${fmt(len)} mm`,`A: ${fmt(az)} mm from HP and ${fmt(ay)} mm from VP`,`B: ${fmt(bz)} mm from HP and ${fmt(by)} mm from VP`],len);
+ }
+ // Given TL, HP inclination and a measured front view (Q6-type): recover the plan component.
+ if(len!==null&&theta!==null&&fv!==null&&Apos&&completeEndpointPosition(Apos)&&phi===null){
+  const d=Math.PI/180,dzAbs=len*Math.sin(theta*d),dx2=fv*fv-dzAbs*dzAbs,dy2=len*len-fv*fv;
+  if(dx2< -1e-7||dy2< -1e-7)throw Error('The stated true length, inclination and front-view length are geometrically inconsistent.');
+  const dx=Math.sqrt(Math.max(0,dx2)),dyAbs=Math.sqrt(Math.max(0,dy2)),sy=deriveDirectionSign(s,names,'y',Apos,Bpos,1),sz=deriveDirectionSign(s,names,'z',Apos,Bpos,1);
+  const P={x:0,y:posNumber(Apos.y),z:posNumber(Apos.z)},Q={x:dx,y:P.y+sy*dyAbs,z:P.z+sz*dzAbs};
+  return makeCoordinateModel(P,Q,names,'True length, true HP inclination and front-view length','Front-view / component method',[`The front-view length fixes the projector and vertical components. The remaining VP-distance component is derived from true length. The unlocated direction is selected as ${sy>0?'towards the front':'towards the rear'} of VP and ${sz>0?'upwards':'downwards'} from HP.`],[`TL = ${fmt(len)} mm; θ = ${fmt(theta)}°`,`FV = ${fmt(fv)} mm`,`Derived TV = ${fmt(Math.hypot(dx,sy*dyAbs))} mm`],len);
+ }
+ // Given TL, top-view length and both endpoint VP distances; a side-only HP condition fixes the rise/fall (Q7-type).
+ if(len!==null&&tv!==null&&Apos?.y?.known&&Apos?.z?.known&&Bpos?.y?.known&&Bpos?.z?.sideOnly){
+  const dy=posNumber(Bpos.y)-posNumber(Apos.y),dx2=tv*tv-dy*dy,dz2=len*len-tv*tv;
+  if(dx2< -1e-7||dz2< -1e-7)throw Error('The endpoint VP distances, top-view length and true length are inconsistent.');
+  const dx=Math.sqrt(Math.max(0,dx2)),dz=Math.sqrt(Math.max(0,dz2)),sgn=Bpos.z.sign||1;
+  const P={x:0,y:posNumber(Apos.y),z:posNumber(Apos.z)},Q={x:dx,y:posNumber(Bpos.y),z:P.z+sgn*dz};
+  return makeCoordinateModel(P,Q,names,'True length, top-view length and endpoint VP positions','Top-view / component method',[`The second endpoint is stated to be ${sgn>0?'above':'below'} HP, but its exact height is not given. Its height is derived from TL and TV.`],[`TL = ${fmt(len)} mm; TV = ${fmt(tv)} mm`,`VP distance changes from ${fmt(P.y)} mm to ${fmt(Q.y)} mm`,`Derived height change = ${fmt(sgn*dz)} mm`],len);
+ }
+ // Given projector gap, front-view length and both endpoint VP distances (Q12-type).
+ if(gap!==null&&fv!==null&&Apos&&completeEndpointPosition(Apos)&&Bpos?.y?.known&&!Bpos?.z?.known){
+  const dy=posNumber(Bpos.y)-posNumber(Apos.y),dz2=fv*fv-gap*gap;
+  if(dz2< -1e-7)throw Error('The given front-view length is shorter than the end-projector separation.');
+  const dz=Math.sqrt(Math.max(0,dz2)),sgn=Bpos.z?.sideOnly?(Bpos.z.sign||1):deriveDirectionSign(s,names,'z',Apos,Bpos,1);
+  const P={x:0,y:posNumber(Apos.y),z:posNumber(Apos.z)},Q={x:gap,y:posNumber(Bpos.y),z:P.z+sgn*dz};
+  return makeCoordinateModel(P,Q,names,'Front-view length, endpoint VP distances and projector gap','Projector / front-view component method',[`The second endpoint height is not numerically specified; the consistent rising/falling branch is selected from the wording or shown as a declared assumption.`],[`FV = ${fmt(fv)} mm; projector separation = ${fmt(gap)} mm`,`A VP distance = ${fmt(P.y)} mm; B VP distance = ${fmt(Q.y)} mm`,`Derived height change = ${fmt(sgn*dz)} mm`]);
+ }
+ // Given true inclinations plus top-view apparent angle β (Q9-type).
+ if(len!==null&&theta!==null&&beta!==null&&Apos?.z?.on&&Apos?.y?.known&&phi===null){
+  const d=Math.PI/180,tvLen=len*Math.cos(theta*d),dx=tvLen*Math.cos(beta*d),dyAbs=tvLen*Math.sin(beta*d),dzAbs=len*Math.sin(theta*d);
+  const sy=deriveDirectionSign(s,names,'y',Apos,Bpos,1),sz=deriveDirectionSign(s,names,'z',Apos,Bpos,1);
+  const P={x:0,y:posNumber(Apos.y),z:0},Q={x:dx,y:P.y+sy*dyAbs,z:sz*dzAbs};
+  return makeCoordinateModel(P,Q,names,'True length, true HP inclination and apparent top-view angle','Top-view angle / component method',[`The plan direction is taken as ${sy>0?'increasing front-of-VP distance':'decreasing front-of-VP distance'}; the free endpoint height is ${sz>0?'above':'below'} HP.`],[`TL = ${fmt(len)} mm; θ = ${fmt(theta)}°`,`Top-view angle β = ${fmt(beta)}°`,`Derived TV = ${fmt(tvLen)} mm`],len);
+ }
+ // KTU Q9-style assumption: TL, θ and apparent plan angle β are sufficient to
+ // determine all three line components. If the question does not repeat the
+ // endpoint location, use A at the HP–VP intersection as an explicit reference
+ // origin (the line's translation is otherwise arbitrary).
+ if(len!==null&&theta!==null&&beta!==null&&phi===null&&(!Apos||(!Apos.y?.known&&!Apos.z?.known))){
+  const d=Math.PI/180,tvLen=len*Math.cos(theta*d),dx=tvLen*Math.cos(beta*d),dyAbs=tvLen*Math.sin(beta*d),dzAbs=len*Math.sin(theta*d);
+  const q=quadrantSigns(s,names.nameB.toLowerCase())||({first:/\b(?:first|1st)\s+quadrant\b/i.test(s)}.first?{y:1,z:1}:null);
+  const sy=q?q.y:1,sz=q?q.z:1,A={x:0,y:0,z:0},B={x:dx,y:sy*dyAbs,z:sz*dzAbs};
+  return makeCoordinateModel(A,B,names,'True length, true HP inclination and apparent top-view angle','Top-view angle / assumed-origin method',[
+   'The question gives TL, θ and the apparent top-view angle β but does not state an endpoint position. For a drawable projection, GeoDraft places A at the HP–VP intersection as a reference origin; translating the entire line would not change its lengths or angles.',
+   `The free endpoint is placed in the ${q?'stated':'assumed first'} quadrant. A different stated quadrant would mirror the view while preserving the calculated lengths and inclination magnitudes.`
+  ],[`TL = ${fmt(len)} mm; θ = ${fmt(theta)}°`,`Top-view angle β = ${fmt(beta)}°`,`TV = ${fmt(tvLen)} mm; Δx = ${fmt(dx)} mm; Δy = ${fmt(sy*dyAbs)} mm; Δz = ${fmt(sz*dzAbs)} mm`],len);
+ }
+ // Given apparent FV/TV angles and a known height difference (Q8-type).
+ if(alpha!==null&&beta!==null&&Apos&&completeEndpointPosition(Apos)&&Bpos?.z?.known&&!Bpos.z.sideOnly){
+  const dz=posNumber(Bpos.z)-posNumber(Apos.z),d=Math.PI/180;
+  const dx=Math.abs(dz)/Math.max(Math.tan(alpha*d),1e-9),dyAbs=dx*Math.tan(beta*d),sy=deriveDirectionSign(s,names,'y',Apos,Bpos,1);
+  const P={x:0,y:posNumber(Apos.y),z:posNumber(Apos.z)},Q={x:dx,y:P.y+sy*dyAbs,z:posNumber(Bpos.z)};
+  return makeCoordinateModel(P,Q,names,'Apparent front/top-view angles with endpoint heights','Apparent-angle / component method',[`The VP-distance direction is not explicitly specified; the shown solution uses ${sy>0?'increasing':'decreasing'} distance from VP.`],[`α (front-view angle) = ${fmt(alpha)}°; β (top-view angle) = ${fmt(beta)}°`,`Height difference = ${fmt(dz)} mm`,`Derived projector separation = ${fmt(dx)} mm`]);
+ }
+ // True length and two true inclinations; use any explicitly stated endpoint plane/position.
+ if(len!==null&&theta!==null&&phi!==null){
+  const d=Math.PI/180,dyAbs=len*Math.sin(phi*d),dzAbs=len*Math.sin(theta*d),dx2=len*len-dyAbs*dyAbs-dzAbs*dzAbs;
+  if(dx2<-1e-7)throw Error(`The given true inclinations are inconsistent: sin²(${fmt(theta)}°) + sin²(${fmt(phi)}°) exceeds 1.`);
+  const dx=Math.sqrt(Math.max(0,dx2));
+  let ay=Apos?.y&&Apos.y.known?posNumber(Apos.y):null,az=Apos?.z&&Apos.z.known?posNumber(Apos.z):null;
+  let by=Bpos?.y&&Bpos.y.known?posNumber(Bpos.y):null,bz=Bpos?.z&&Bpos.z.known?posNumber(Bpos.z):null;
+  let note=[];
+  // Resolve endpoint labels that lie on a reference plane even when no offset is numerically stated.
+  if(ay===null&&Apos?.y?.on)ay=0;if(az===null&&Apos?.z?.on)az=0;
+  if(by===null&&Bpos?.y?.on)by=0;if(bz===null&&Bpos?.z?.on)bz=0;
+  // If only one end is positioned, retain the given coordinates and choose a documented direction for the free end.
+  if(ay===null&&by===0){const sy=deriveDirectionSign(s,names,'y',Apos,Bpos,1);ay=(Apos?.z?.on&&Bpos?.y?.on)?dyAbs:-sy*dyAbs;}
+  if(by===null&&ay===0){const sy=deriveDirectionSign(s,names,'y',Apos,Bpos,1);by=sy*dyAbs;}
+  if(az===null&&bz===0){const sz=deriveDirectionSign(s,names,'z',Apos,Bpos,1);az=-sz*dzAbs;}
+  if(bz===null&&az===0){const sz=Bpos?.z?.sideOnly?(Bpos.z.sign||1):deriveDirectionSign(s,names,'z',Apos,Bpos,1);bz=sz*dzAbs;}
+  if(ay===null&&Apos?.y?.known===false)ay=0;if(az===null&&Apos?.z?.known===false)az=0;
+  // Fallback: one endpoint has both distances; the other end direction is inferred from quadrant language or mirrored convention.
+  if(ay===null||az===null){
+   if(Apos&&Apos.y?.known&&Apos.z?.known){ay=posNumber(Apos.y);az=posNumber(Apos.z);}
+   else if(Bpos&&Bpos.y?.known&&Bpos.z?.known){by=posNumber(Bpos.y);bz=posNumber(Bpos.z);}
+  }
+  if(ay!==null&&az!==null&&by===null&&bz===null){
+   let sy=deriveDirectionSign(s,names,'y',Apos,Bpos,Math.sign(ay)||1),sz=deriveDirectionSign(s,names,'z',Apos,Bpos,Math.sign(az)||1);
+   by=ay+sy*dyAbs;bz=az+sz*dzAbs;
+   if(!Bpos||(!Bpos.y?.known&&!Bpos.z?.known))note.push(`The free endpoint direction is not completely specified; the shown solution uses the ${by>=0?'front':'rear'} side of VP and ${bz>=0?'upper':'lower'} side of HP. A mirrored solution may also satisfy the same inclination magnitudes.`);
+  }
+  if(by!==null&&bz!==null&&ay===null&&az===null){
+   let sy=deriveDirectionSign(s,names,'y',Apos,Bpos,Math.sign(by)||1),sz=deriveDirectionSign(s,names,'z',Apos,Bpos,Math.sign(bz)||1);
+   ay=by-sy*dyAbs;az=bz-sz*dzAbs;
+  }
+  // If A has both known coordinates and B has one plane condition, derive the missing coordinate from the true inclination.
+  if(ay!==null&&az!==null){
+   if(by===null)by=ay+deriveDirectionSign(s,names,'y',Apos,Bpos,Math.sign(ay)||1)*dyAbs;
+   if(bz===null)bz=az+deriveDirectionSign(s,names,'z',Apos,Bpos,Math.sign(az)||1)*dzAbs;
+  }
+  if(by!==null&&bz!==null){
+   if(ay===null)ay=by-deriveDirectionSign(s,names,'y',Apos,Bpos,1)*dyAbs;
+   if(az===null)az=bz-deriveDirectionSign(s,names,'z',Apos,Bpos,1)*dzAbs;
+  }
+  if(ay!==null&&az!==null&&by!==null&&bz!==null){
+   const actualDy=by-ay,actualDz=bz-az;
+   if(Math.abs(Math.abs(actualDy)-dyAbs)>Math.max(1,dyAbs*.02)||Math.abs(Math.abs(actualDz)-dzAbs)>Math.max(1,dzAbs*.02)){
+    // Only keep the fully explicit endpoint coordinates if their differences match the supplied inclinations.
+    if(Apos&&Bpos&&completeEndpointPosition(Apos)&&completeEndpointPosition(Bpos))throw Error('The stated endpoint positions do not agree with the given true inclinations.');
+    note.push('One or more endpoint sides were not specified, so a consistent direction was selected for the unlocated end.');
+   }
+   const P={x:0,y:ay,z:az},Q={x:dx,y:by,z:bz};
+   return makeCoordinateModel(P,Q,names,'True length with true inclinations and endpoint/plane conditions','True-length component method',note,[`TL = ${fmt(len)} mm`,`θ with HP = ${fmt(theta)}°; φ with VP = ${fmt(phi)}°`],len);
+  }
+ }
+ // Profile-plane / ladder type: A lies in HP, B lies in VP, and true length + true angles define the line.
+ if(len!==null&&theta!==null&&phi!==null&&Apos?.z?.on&&Bpos?.y?.on){
+  const d=Math.PI/180,dx=len*Math.sqrt(Math.max(0,1-Math.sin(theta*d)**2-Math.sin(phi*d)**2));
+  const dy=len*Math.sin(phi*d),dz=len*Math.sin(theta*d);
+  const P={x:0,y:dy,z:0},Q={x:dx,y:0,z:dz};
+  return makeCoordinateModel(P,Q,names,'Line with one end in HP and the other in VP','Profile-plane / true-component method',['The endpoint positions on HP and VP are fixed. Since the question does not state which side of VP the HP endpoint occupies, the displayed construction places A in front of VP and B on VP. The height direction is taken upward for the requested height of B.'],[`TL = ${fmt(len)} mm`,`θ = ${fmt(theta)}° to HP; φ = ${fmt(phi)}° to VP`,`A lies in HP; B lies in VP`],len);
+ }
+ // True length plus FV/TV lengths with one endpoint on both HP and VP.
+ const pairAtOrigin=readPairedViewLengths(s);
+ const endpointAtOrigin=/\b(?:one\s+end|end\s+[a-z])\b[\s\S]{0,100}\b(?:on|at)\s+both\s+(?:the\s+)?hp\s+and\s+(?:the\s+)?vp\b|\bintersection\s+of\s+(?:the\s+)?hp\s+and\s+vp\b/.test(s);
+ if(len!==null&&pairAtOrigin&&endpointAtOrigin){
+  const dx2=pairAtOrigin.fv*pairAtOrigin.fv+pairAtOrigin.tv*pairAtOrigin.tv-len*len;
+  if(dx2< -1e-7)throw Error('The supplied true length and both view lengths are inconsistent.');
+  const dx=Math.sqrt(Math.max(0,dx2)),dy=Math.sqrt(Math.max(0,pairAtOrigin.tv*pairAtOrigin.tv-dx*dx)),dz=Math.sqrt(Math.max(0,pairAtOrigin.fv*pairAtOrigin.fv-dx*dx));
+  return makeCoordinateModel({x:0,y:0,z:0},{x:dx,y:dy,z:dz},names,'True length with both apparent-view lengths','Simultaneous orthographic-view method',[],[`TL = ${fmt(len)} mm`,`FV = ${fmt(pairAtOrigin.fv)} mm; TV = ${fmt(pairAtOrigin.tv)} mm`,`One endpoint lies on both HP and VP`],len);
+ }
+ // Midpoint + true length and inclinations: recover both endpoints symmetrically about M.
+ const midName=(s.match(/\bmid(?:dle)?\s*[- ]?point\s+([a-z])\b/i)||[])[1];
+ if(midName&&len!==null&&theta!==null&&phi!==null){
+  const clause=s.slice(s.search(/\bmid(?:dle)?\s*[- ]?point\b/i));const mp=readPositionClause(clause);
+  if(mp.y?.known&&mp.z?.known){
+   const d=Math.PI/180,dx=len*Math.sqrt(Math.max(0,1-Math.sin(theta*d)**2-Math.sin(phi*d)**2)),dy=len*Math.sin(phi*d),dz=len*Math.sin(theta*d);
+   const ym=posNumber(mp.y),zm=posNumber(mp.z),A={x:0,y:ym-dy/2,z:zm-dz/2},B={x:dx,y:ym+dy/2,z:zm+dz/2};
+   return makeCoordinateModel(A,B,names,'Midpoint position with true length and inclinations','Midpoint / symmetric coordinate method',[`The line direction is displayed with increasing x, y and z; reversing the endpoint order gives the same geometric line.`],[`Midpoint M: ${fmt(zm)} mm ${zm>=0?'above':'below'} HP and ${fmt(ym)} mm ${ym>=0?'in front of':'behind'} VP`,`TL = ${fmt(len)} mm; θ = ${fmt(theta)}°; φ = ${fmt(phi)}°`],len);
+  }
+ }
+ // Midpoint + FV/TV + one endpoint VP distance (Q20-style): derive projector and height differences.
+ if(midName&&readPairedViewLengths(s)){
+  const clause=s.slice(s.search(/\bmid(?:dle)?\s*[- ]?point\b/i));const mp=readPositionClause(clause),pair=readPairedViewLengths(s);
+  const endA=positions[names.nameA];
+  const aY=endA?.y&&endA.y.known?posNumber(endA.y):null;
+  if(mp.y?.known&&mp.z?.known&&aY!==null){
+   const ym=posNumber(mp.y),zm=posNumber(mp.z),dy=2*(ym-aY);
+   const dx2=pair.tv*pair.tv-dy*dy;if(dx2< -1e-7)throw Error('The midpoint VP distance and top-view length are inconsistent.');
+   const dx=Math.sqrt(Math.max(0,dx2)),dzAbs=Math.sqrt(Math.max(0,pair.fv*pair.fv-dx*dx));
+   let dz=dzAbs;
+   const secondBelow=/\b(?:other|second)\s+end\b[\s\S]{0,80}\bbelow\s+(?:the\s+)?hp\b/.test(s);
+   if(secondBelow)dz=-dzAbs;
+   const A={x:0,y:aY,z:zm-dz/2},B={x:dx,y:2*ym-aY,z:zm+dz/2};
+   return makeCoordinateModel(A,B,names,'Midpoint with given front/top-view lengths','Midpoint / orthographic-component method',[`The endpoint ${names.nameA} is interpreted as the stated nearer endpoint in front of VP; the other endpoint is placed symmetrically about the given midpoint.`],[`Midpoint M: ${fmt(zm)} mm ${zm>=0?'above':'below'} HP; ${fmt(ym)} mm ${ym>=0?'in front of':'behind'} VP`,`FV = ${fmt(pair.fv)} mm; TV = ${fmt(pair.tv)} mm`,`A VP distance = ${fmt(aY)} mm`]);
+  }
+ }
+ return null;
+}
+function readTraceMeasurement(s,kind){
+ const key=kind==='ht'?'(?:horizontal\\s+trace|ht)':'(?:vertical\\s+trace|vt)';
+ const hits=[...s.matchAll(new RegExp('\\b'+key+'\\b','gi'))];
+ for(const hit of hits){
+  const start=hit.index+hit[0].length;
+  const next=hits.find(q=>q.index>hit.index);
+  const c=s.slice(start,Math.min(s.length,start+180,next?next.index+95:s.length));let m;
+  if(kind==='ht'){
+   m=c.match(/(?:is|lies?|=|at)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:in\s+front\s+of|front\s+of|behind)\s*(?:the\s+)?vp\b/i);
+   if(m)return{value:mm(Number(m[1]),m[2]||'mm')*(/behind/i.test(m[0])?-1:1),kind:'y'};
+   m=c.match(/(?:is|lies?|=|at)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(above|below)\s*(?:the\s*)?xy\b/i);
+   if(m)return{value:mm(Number(m[1]),m[2]||'mm')*(/above/i.test(m[3])?-1:1),kind:'y'};
+  }else{
+   m=c.match(/(?:is|lies?|=|at)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(above|below)\s*(?:the\s*)?(?:hp|xy)\b/i);
+   if(m)return{value:mm(Number(m[1]),m[2]||'mm')*(/above/i.test(m[3])?1:-1),kind:'z'};
+  }
+ }
+ return null;
+}
+function readTraceProjectorGap(s){
+ const n='(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?';
+ const patterns=[
+  new RegExp('\\bprojectors?\\s+(?:drawn\\s+)?through\\s+(?:the\\s+)?(?:ht|horizontal\\s+trace)[\\s\\S]{0,65}?(?:and|&)\\s+(?:the\\s+)?(?:vt|vertical\\s+trace)[\\s\\S]{0,55}?(?:are|is|=)\\s*'+n+'\\s*(?:apart)?\\b','i'),
+  new RegExp('\\b(?:ht|horizontal\\s+trace)\\s+and\\s+(?:the\\s+)?(?:vt|vertical\\s+trace)\\s+projectors?[\\s\\S]{0,65}?(?:are|is|=)\\s*'+n+'\\s*(?:apart)?\\b','i'),
+  new RegExp('\\bdistance\\s+between\\s+(?:the\\s+)?projectors?[\\s\\S]{0,55}?(?:through\\s+)?(?:the\\s+)?(?:ht|horizontal\\s+trace)[\\s\\S]{0,55}?(?:and|&)\\s+(?:the\\s+)?(?:vt|vertical\\s+trace)[\\s\\S]{0,55}?(?:is|of|=|:)\\s*'+n+'\\b','i'),
+  new RegExp('\\bprojectors?\\s+through\\s+(?:the\\s+)?(?:vt|vertical\\s+trace)[\\s\\S]{0,55}?(?:and|&)\\s+(?:the\\s+)?(?:ht|horizontal\\s+trace)[\\s\\S]{0,55}?(?:are|is|=)\\s*'+n+'\\s*(?:apart)?\\b','i')
+ ];
+ for(const re of patterns){const m=s.match(re);if(m)return mm(Number(m[1]),m[2]||'mm');}
+ return null;
+}
+function readEndProjectorGap(s){
+ const n='(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?';
+ const patterns=[
+  new RegExp('\\b(?:end|endpoint)\\s+projectors?\\s+(?:are|is|=)\\s*'+n+'\\s+apart\\b','i'),
+  new RegExp('\\bprojectors?\\s+through\\s+(?:the\\s+)?(?:end\\s+points?|endpoints?|ends?|a\\s+and\\s+b)\\s+(?:are|is|=)\\s*'+n+'\\s*(?:apart)?\\b','i'),
+  new RegExp('\\bthose\\s+(?:drawn\\s+)?through\\s+(?:its\\s+)?(?:end\\s+points?|endpoints?|ends?)\\s+(?:are|is|=)\\s*'+n+'\\s*(?:apart)?\\b','i'),
+  new RegExp('\\b(?:end|endpoint)\\s+projector\\s+separation\\s*(?:is|of|=|:)\\s*'+n+'\\b','i'),
+  new RegExp('\\bdistance\\s+between\\s+(?:the\\s+)?(?:end\\s+)?projectors?\\s+(?:through\\s+)?(?:the\\s+)?ends?\\s*(?:is|of|=|:)\\s*'+n+'\\b','i')
+ ];
+ for(const re of patterns){const m=s.match(re);if(m)return mm(Number(m[1]),m[2]||'mm');}
+ // A single, unambiguous end-projector statement may use the short wording
+ // “projectors are 60 mm apart”. Do not take this fallback when HT/VT projectors
+ // are also described, because the two separations are different quantities.
+ if(!/\b(?:ht|horizontal\s+trace|vt|vertical\s+trace)\b[\s\S]{0,100}\bprojectors?\b/i.test(s)){
+  const m=s.match(/\bprojectors?\s+(?:are|is)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+apart\b/i);
+  if(m)return mm(Number(m[1]),m[2]||'mm');
+ }
+ return null;
+}
+function parseTraceProblem(s){
+ const ht=readTraceMeasurement(s,'ht'),vt=readTraceMeasurement(s,'vt');
+ if(!ht||!vt)return null;
+ const traceGap=readTraceProjectorGap(s),endGap=readEndProjectorGap(s),names=readEndpointLabels(s),positions=readEndpointPositions(s,names);
+ const len=readLineLength(s),theta=readInclination(s,'hp'),phi=readInclination(s,'vp'),alpha=readViewAngle(s,'fv'),beta=readViewAngle(s,'tv');
+ let dx=traceGap;
+ if(dx===null&&alpha!==null)dx=Math.abs(vt.value)/Math.tan(alpha*Math.PI/180);
+ if(dx===null&&beta!==null)dx=Math.abs(ht.value)/Math.tan(beta*Math.PI/180);
+ if(dx===null&&len!==null&&theta!==null&&phi!==null){
+  const dy=Math.abs(ht.value),dz=Math.abs(vt.value),r=len*len-dy*dy-dz*dz;
+  if(r< -1e-7)throw Error('The stated trace offsets are already longer than the given true length.');dx=Math.sqrt(Math.max(0,r));
+ }
+ if(dx===null)return null;
+ if(!(dx>=0&&Number.isFinite(dx)))throw Error('The trace conditions do not produce a valid distance between the HT and VT projectors.');
+ const H={x:0,y:ht.value,z:0},V={x:dx,y:0,z:vt.value};
+ const vx=V.x-H.x,vy=V.y-H.y,vz=V.z-H.z,traceLength=Math.hypot(vx,vy,vz);
+ if(len!==null&&Math.abs(len-traceLength)>Math.max(1,len*.02)&&!endGap){
+  // TL may describe a segment extending beyond the traces; do not force the trace-to-trace distance to equal TL.
+ }
+ let tA=null,tB=null;
+ const Apos=positions[names.nameA],Bpos=positions[names.nameB];
+ const getT=(pos)=>{
+  if(!pos)return null;
+  if(pos.z?.known&&Math.abs(vz)>1e-9)return(posNumber(pos.z)-H.z)/vz;
+  if(pos.y?.known&&Math.abs(vy)>1e-9)return(posNumber(pos.y)-H.y)/vy;
+  if(pos.z?.on)return 0;
+  if(pos.y?.on)return 1;
+  return null;
+ };
+ tA=getT(Apos);tB=getT(Bpos);
+ if(tA===null&&Apos&&Apos.z?.on)tA=0;
+ if(tB===null&&Bpos&&Bpos.y?.on)tB=1;
+ if(tA===null&&endGap!==null&&tB===null){
+  if(Apos?.z?.known)tA=(posNumber(Apos.z)-H.z)/vz;
+  else if(Apos?.z?.on)tA=0;
+  if(tA!==null)tB=tA+endGap/dx;
+ }
+ if(tA===null&&Apos&&Apos.z?.known)tA=(posNumber(Apos.z)-H.z)/vz;
+ if(tB===null&&Bpos&&Bpos.y?.known)tB=(posNumber(Bpos.y)-H.y)/vy;
+ if(tA!==null&&tB===null&&endGap!==null)tB=tA+endGap/dx;
+ if(tA!==null&&tB!==null){
+  const point=t=>({x:H.x+t*vx,y:H.y+t*vy,z:H.z+t*vz});
+  const P=point(tA),Q=point(tB);
+  const notes=[];
+  if(endGap!==null)notes.push(`The end-projector separation is ${fmt(endGap)} mm; the endpoints are located by extending/interpolating the HT–VT line.`);
+  return makeCoordinateModel(P,Q,names,'Line located from horizontal and vertical traces','Trace-coordinate / trapezoidal method',notes,[`HT: ${fmt(ht.value)} mm ${ht.value>=0?'in front of':'behind'} VP`,`VT: ${fmt(vt.value)} mm ${vt.value>=0?'above':'below'} HP`,`HT–VT projector separation = ${fmt(dx)} mm`],len);
+ }
+ // A true length plus one endpoint position can locate the other endpoint along
+ // the straight 3D line through HT and VT. The direction toward VT is displayed
+ // when the question does not specify which side of the located endpoint B lies.
+ if(len!==null&&traceGap!==null&&traceLength>1e-9&&(tA!==null||tB!==null)){
+  const dt=len/traceLength,point=t=>({x:H.x+t*vx,y:H.y+t*vy,z:H.z+t*vz});
+  let ta=tA,tb=tB,notes=[];
+  if(ta!==null&&tb===null){tb=ta+dt;notes.push('Only one endpoint position is supplied. The second endpoint is placed along the HT-to-VT direction; the reverse orientation is also geometrically possible unless a quadrant/side condition is specified.');}
+  else if(tb!==null&&ta===null){ta=tb-dt;notes.push('Only one endpoint position is supplied. The first endpoint is placed on the opposite side along the HT-to-VT direction; the reverse orientation is also geometrically possible unless a quadrant/side condition is specified.');}
+  if(ta!==null&&tb!==null){
+   const P=point(ta),Q=point(tb);
+   return makeCoordinateModel(P,Q,names,'Line located from HT, VT, projector separation, true length and one endpoint','Trace-coordinate / true-length method',notes,[`TL = ${fmt(len)} mm`,`HT–VT projector separation = ${fmt(dx)} mm`,`HT: ${fmt(ht.value)} mm ${ht.value>=0?'in front of':'behind'} VP`,`VT: ${fmt(vt.value)} mm ${vt.value>=0?'above':'below'} HP`],len);
+  }
+ }
+ // If both traces alone define the requested segment, draw the trace-to-trace line.
+ if(!Apos&&!Bpos&&(len===null||Math.abs(len-traceLength)<=Math.max(1,len*.015))){
+  return makeCoordinateModel(H,V,names,'Line defined by its horizontal and vertical traces','Trace-coordinate method',[],[`HT: ${fmt(ht.value)} mm ${ht.value>=0?'in front of':'behind'} VP`,`VT: ${fmt(vt.value)} mm ${vt.value>=0?'above':'below'} HP`,`Trace projector separation = ${fmt(dx)} mm`]);
+ }
+ return null;
+}
+function parseTraceDerivedCases(s){
+ const names=readEndpointLabels(s),pos=readEndpointPositions(s,names),len=readLineLength(s),theta=readInclination(s,'hp'),phi=readInclination(s,'vp');
+ const ht=readTraceMeasurement(s,'ht'),vt=readTraceMeasurement(s,'vt');
+ const fv=readViewLength(s,'fv'),alpha=readViewAngle(s,'fv'),beta=readViewAngle(s,'tv');
+ // Q32-style: two endpoint VP distances, projector gap, θ and the horizontal-trace
+ // position define the full 3D line even though neither endpoint height is stated.
+ const gap=readProjectorGap(s),posA0=pos[names.nameA],posB0=pos[names.nameB];
+ if(theta!==null&&ht&&gap!==null&&posA0?.y?.known&&posB0?.y?.known&&/\b(?:third|3rd)\s+quadrant\b/i.test(s)){
+  const yA=posNumber(posA0.y),yB=posNumber(posB0.y),dy=yB-yA;
+  if(Math.abs(dy)<1e-8)throw Error('The two endpoints have the same VP distance, so the stated horizontal-trace condition cannot locate a finite line direction.');
+  const dx=gap,planLen=Math.hypot(dx,dy),L=planLen/Math.max(Math.cos(theta*Math.PI/180),1e-9),dz=-planLen*Math.tan(theta*Math.PI/180);
+  const t=(ht.value-yA)/dy,zA=-t*dz,zB=zA+dz;
+  if(zA>=0||zB>=0)throw Error('The stated third-quadrant condition and horizontal-trace position do not place both endpoints below HP. Check the direction or trace offset.');
+  const A={x:0,y:yA,z:zA},B={x:dx,y:yB,z:zB};
+  return makeCoordinateModel(A,B,names,'Third-quadrant line from endpoint VP distances, projector gap and HT','Trace / true-inclination component method',[
+   'Both endpoints are behind VP and below HP. The third-quadrant condition fixes the signs of the vertical and VP-distance changes.',
+   'The HT location is interpreted as its top-view distance from XY; “10 mm above XY” means 10 mm behind VP in first-angle projection.'
+  ],[`Projector gap Δx = ${fmt(dx)} mm; VP-distance change Δy = ${fmt(dy)} mm`,`Plan length = ${fmt(planLen)} mm; θ = ${fmt(theta)}°; derived TL = ${fmt(L)} mm`,`HT top-view position = ${fmt(ht.value)} mm; derived endpoint heights = ${fmt(zA)} mm and ${fmt(zB)} mm`],L);
+ }
+ // Q36-style wording often omits endpoint labels: “line ends are 10 and 45 mm above HP”.
+ // The front-view length, θ and HT then determine the two endpoint coordinates.
+ const unlabelledHeights=s.match(/\bline\s+ends?\s+(?:are|lie|have|measure)\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+(above|below)\s+(?:the\s+)?hp\b/i)
+  ||s.match(/\bends?\s+of\s+(?:the\s+)?line\s+[a-z]{2}\s+(?:are|lie|have|measure)\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+(above|below)\s+(?:the\s+)?hp\b/i);
+ if(fv!==null&&theta!==null&&ht&&unlabelledHeights){
+  const sign=/below/i.test(unlabelledHeights[5])?-1:1,zA=mm(Number(unlabelledHeights[1]),unlabelledHeights[2]||'mm')*sign,zB=mm(Number(unlabelledHeights[3]),unlabelledHeights[4]||unlabelledHeights[2]||'mm')*sign,dz=zB-zA,d=Math.PI/180;
+  if(Math.abs(Math.sin(theta*d))<1e-8)throw Error('A zero HP inclination cannot produce the stated difference between endpoint heights.');
+  const L=Math.abs(dz/Math.sin(theta*d)),dx2=fv*fv-dz*dz;
+  if(dx2< -1e-7)throw Error('The stated front-view length is shorter than the difference in endpoint heights.');
+  const dx=Math.sqrt(Math.max(0,dx2)),dyAbs=Math.sqrt(Math.max(0,L*L-fv*fv)),t=-zA/dz,sy=1,dy=sy*dyAbs,yA=ht.value-t*dy;
+  const A={x:0,y:yA,z:zA},B={x:dx,y:yA+dy,z:zB};
+  return makeCoordinateModel(A,B,names,'Unlabelled endpoint heights, front-view length, θ and HT','Trace / apparent-view component method',[
+   'The note gives the two endpoint heights without naming the endpoints. The solver labels them in the order stated and uses the front-view length and true HP inclination to calculate the projector and VP components.',
+   'The VP-distance direction is not specified by the question; the displayed construction takes the second endpoint farther in front of VP and records this assumption.'
+  ],[`Endpoint heights = ${fmt(zA)} mm and ${fmt(zB)} mm; θ = ${fmt(theta)}°`,`FV = ${fmt(fv)} mm; derived Δx = ${fmt(dx)} mm; TL = ${fmt(L)} mm`,`HT = ${fmt(ht.value)} mm in front of VP; derived start VP distance = ${fmt(yA)} mm`],L);
+ }
+ // Given front-view length, endpoint heights and HT distance: solve the missing plan offset (Q36-style).
+ if(fv!==null&&theta!==null&&ht&&pos[names.nameA]?.z?.known&&pos[names.nameB]?.z?.known){
+  const zA=posNumber(pos[names.nameA].z),zB=posNumber(pos[names.nameB].z),dz=zB-zA,d=Math.PI/180;
+  if(Math.abs(Math.sin(theta*d))<1e-8)throw Error('A zero HP inclination cannot produce the supplied height change.');
+  const L=Math.abs(dz/Math.sin(theta*d)),dx2=fv*fv-dz*dz;
+  if(dx2< -1e-7)throw Error('The front-view length is shorter than the stated height difference.');
+  const dx=Math.sqrt(Math.max(0,dx2)),dyAbs=Math.sqrt(Math.max(0,L*L-fv*fv)),t=-zA/dz;
+  const yA=ht.value-t*dyAbs, A={x:0,y:yA,z:zA},B={x:dx,y:yA+dyAbs,z:zB};
+  return makeCoordinateModel(A,B,names,'Front-view length, endpoint heights and horizontal trace','Trace / component method',[`The distance of HT from VP fixes the starting VP offset through the line interpolation. The shown direction takes the VP-distance change as positive.`],[`FV = ${fmt(fv)} mm; θ = ${fmt(theta)}°`,`A height = ${fmt(zA)} mm; B height = ${fmt(zB)} mm`,`HT is ${fmt(ht.value)} mm ${ht.value>=0?'in front of':'behind'} VP`]);
+ }
+ // Q40-style case: both endpoint heights are given without endpoint labels,
+ // together with FV, true VP inclination φ and VT. Derive TL and θ.
+ const q40Heights=s.match(/\bends?\s+of\s+(?:the\s+)?line\s+[a-z]{2}\s+(?:are|lie|have|measure)\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+and\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+(above|below)\s+(?:the\s+)?hp\b/i);
+ if(fv!==null&&phi!==null&&vt&&q40Heights){
+  const sign=/below/i.test(q40Heights[5])?-1:1,zA=mm(Number(q40Heights[1]),q40Heights[2]||'mm')*sign,zB=mm(Number(q40Heights[3]),q40Heights[4]||q40Heights[2]||'mm')*sign,dz=zB-zA;
+  const fv2=fv*fv-dz*dz;if(fv2< -1e-7)throw Error('The front-view length is shorter than the stated difference between endpoint heights.');
+  const dx=Math.sqrt(Math.max(0,fv2)),L=fv/Math.cos(phi*Math.PI/180),dyAbs=Math.sqrt(Math.max(0,L*L-fv*fv));
+  if(Math.abs(dz)<1e-9)throw Error('Equal endpoint heights with a non-zero VT offset cannot define this Q40 construction.');
+  const t=(vt.value-zA)/dz,sy=1,dy=sy*dyAbs,yA=-t*dy,A={x:0,y:yA,z:zA},B={x:dx,y:yA+dy,z:zB};
+  const theta=Math.asin(Math.min(1,Math.abs(dz)/L))*180/Math.PI;
+  return makeCoordinateModel(A,B,names,'Front-view length, unlabelled endpoint heights, true VP inclination and VT','Trace / orthographic-component method',[
+   'The two endpoint heights are interpreted in the order stated. FV and the height difference determine the projector separation; φ determines TL and the VP-distance change; VT fixes the absolute VP location.',
+   'The direction of VP-distance change is not specified. The shown solution takes the second endpoint farther in front of VP; the mirrored alternative has the same length and inclination magnitudes.'
+  ],[`FV = ${fmt(fv)} mm; endpoint heights = ${fmt(zA)} mm and ${fmt(zB)} mm`,`φ with VP = ${fmt(phi)}°; TL = FV/cosφ = ${fmt(L)} mm`,`Derived Δx = ${fmt(dx)} mm; ΔVP = ${fmt(dy)} mm; θ with HP = ${fmt(theta)}°`,`VT = ${fmt(vt.value)} mm ${vt.value>=0?'above':'below'} HP`],L);
+ }
+ // Given FV and its apparent angle, a VT position and true VP inclination (Q34/35-style).
+ const endpointAOnHP=/\ba\s+(?:is|lies|rests)\s+(?:on|in)\s+(?:the\s+)?hp\b/i.test(s);
+ if(fv!==null&&alpha!==null&&phi!==null&&vt&&(pos[names.nameA]?.z?.on||endpointAOnHP)){
+  const d=Math.PI/180,dx=fv*Math.cos(alpha*d),dz=fv*Math.sin(alpha*d),L=fv/Math.cos(phi*d),dy=L*Math.sin(phi*d),t=vt.value/dz;
+  if(!Number.isFinite(t))return null;
+  const yA=-t*dy,A={x:0,y:yA,z:0},B={x:dx,y:yA+dy,z:dz};
+  return makeCoordinateModel(A,B,names,'Front-view angle, true VP inclination and vertical trace','Trace / apparent-view method',[`The vertical trace is used as the point where VP distance becomes zero; the starting endpoint is stated to lie on HP.`],[`FV = ${fmt(fv)} mm; apparent FV angle α = ${fmt(alpha)}°`,`φ with VP = ${fmt(phi)}°`,`VT = ${fmt(vt.value)} mm ${vt.value>=0?'above':'below'} HP`]);
+ }
+ // Symmetric Q40-type case: FV, true VP inclination, two endpoint heights and VT.
+ const posA=pos[names.nameA],posB=pos[names.nameB];
+ if(fv!==null&&phi!==null&&vt&&posA?.z?.known&&!posA.z.sideOnly&&posB?.z?.known&&!posB.z.sideOnly){
+  const zA=posNumber(posA.z),zB=posNumber(posB.z),dz=zB-zA,dx2=fv*fv-dz*dz;
+  if(dx2< -1e-7)throw Error('The front-view length is shorter than the stated difference in endpoint heights.');
+  const dx=Math.sqrt(Math.max(0,dx2)),L=fv/Math.cos(phi*Math.PI/180),dyAbs=Math.sqrt(Math.max(0,L*L-fv*fv)),t=(vt.value-zA)/(dz||1);
+  const sy=deriveDirectionSign(s,names,'y',posA,posB,1),dy=sy*dyAbs,yA=-t*dy,A={x:0,y:yA,z:zA},B={x:dx,y:yA+dy,z:zB};
+  return makeCoordinateModel(A,B,names,'Front-view length, endpoint heights, true VP inclination and vertical trace','Trace / apparent-view component method',[
+   'The VT fixes the VP-distance origin along the line. The two endpoint heights and front-view length establish the elevation geometry; the true VP inclination supplies the remaining depth component.'
+  ],[`FV = ${fmt(fv)} mm; φ = ${fmt(phi)}°`,`Endpoint heights: ${fmt(zA)} mm and ${fmt(zB)} mm`,`VT = ${fmt(vt.value)} mm; derived ΔVP = ${fmt(dy)} mm`]);
+ }
+ // Q209-type case: two apparent view angles, FV length, one endpoint height and VT.
+ if(fv!==null&&alpha!==null&&beta!==null&&vt&&posA?.z?.known&&!posA.z.sideOnly&&!posA.y?.known){
+  const d=Math.PI/180,dx=fv*Math.cos(alpha*d),dz=fv*Math.sin(alpha*d),dy=dx*Math.tan(beta*d),zA=posNumber(posA.z),t=(vt.value-zA)/(dz||1),yA=-t*dy;
+  const A={x:0,y:yA,z:zA},B={x:dx,y:yA+dy,z:zA+dz};
+  return makeCoordinateModel(A,B,names,'Front-view length and apparent angles with a vertical trace','Trace / apparent-angle component method',[
+   'The two apparent view angles determine the three spatial components from the front-view length. The vertical trace fixes the otherwise unknown starting distance from VP.'
+  ],[`FV = ${fmt(fv)} mm; α = ${fmt(alpha)}°; β = ${fmt(beta)}°`,`VT = ${fmt(vt.value)} mm; start VP distance = ${fmt(yA)} mm`,`Derived TL = ${fmt(Math.hypot(dx,dy,dz))} mm`]);
+ }
+ // Q28-type case: θ, apparent plan angle, endpoint VP distances, side of HP, and VT.
+ if(theta!==null&&beta!==null&&vt&&posA?.y?.known&&posB?.y?.known&&posA?.z?.sideOnly&&posB?.z?.sideOnly){
+  const d=Math.PI/180,dy=posNumber(posB.y)-posNumber(posA.y),dx=Math.abs(dy)/Math.max(Math.tan(beta*d),1e-9),tvLen=Math.hypot(dx,dy),dzMag=tvLen*Math.tan(theta*d);
+  const t=(0-posNumber(posA.y))/(dy||1),zA=vt.value-t*dzMag,zB=zA+dzMag;
+  if((posA.z.sign<0&&zA>=0)||(posA.z.sign>0&&zA<=0)||(posB.z.sign<0&&zB>=0)||(posB.z.sign>0&&zB<=0))throw Error('The endpoint HP sides and stated VT do not agree with the given top-view angle and HP inclination.');
+  const A={x:0,y:posNumber(posA.y),z:zA},B={x:dx,y:posNumber(posB.y),z:zB};
+  return makeCoordinateModel(A,B,names,'True HP inclination, apparent plan angle and vertical trace','Trace / plan-angle component method',[
+   'The known VP distances determine the plan displacement. The plan angle determines the projector gap, and the VT fixes the absolute endpoint heights.'
+  ],[`θ = ${fmt(theta)}°; β = ${fmt(beta)}°`,`VP distances: ${fmt(A.y)} mm and ${fmt(B.y)} mm`,`VT = ${fmt(vt.value)} mm; derived heights = ${fmt(zA)} mm and ${fmt(zB)} mm`]);
+ }
+ // Given true TL, A position and projector distance to VT; extend the line from A through VT (Q33-style).
+ const endpointTraceGap=s.match(/(?:projectors?\s+through\s+(?:end\s+)?[a-z]\s+and\s+(?:the\s+)?(?:vt|vertical\s+trace)|distance\s+between\s+(?:the\s+)?projectors?\s+through\s+[a-z][\s\S]{0,30}?(?:vt|vertical\s+trace))[\s\S]{0,35}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i);
+ if(len!==null&&vt&&endpointTraceGap&&pos[names.nameA]&&completeEndpointPosition(pos[names.nameA])){
+  const A={x:0,y:posNumber(pos[names.nameA].y),z:posNumber(pos[names.nameA].z)},dx=mm(Number(endpointTraceGap[1]),endpointTraceGap[2]||'mm'),V={x:dx,y:0,z:vt.value};
+  const vx=V.x-A.x,vy=V.y-A.y,vz=V.z-A.z,d=Math.hypot(vx,vy,vz);
+  if(d>len+1e-7)throw Error('The distance from the given endpoint to VT exceeds the stated line true length.');
+  const k=len/d,Q={x:A.x+k*vx,y:A.y+k*vy,z:A.z+k*vz};
+  return makeCoordinateModel(A,Q,names,'True length with a known endpoint-to-VT projector distance','Trace extension method',[`The VT lies on the extension of the line beyond the measured endpoint-to-VT projector interval; the line is continued through VT to the other end.`],[`TL = ${fmt(len)} mm`,`A: ${fmt(A.z)} mm relative to HP and ${fmt(A.y)} mm relative to VP`,`VT height = ${fmt(vt.value)} mm`,`A-to-VT projector separation = ${fmt(dx)} mm`],len);
+ }
+ return null;
+}
+function dimensionFromWord(s,word){
+ const m=s.match(new RegExp('\\b(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\s*(?:'+word+')\\b','i'));
+ return m?mm(Number(m[1]),m[2]||'mm'):null;
+}
+function readThreeDimensions(s){
+ const m=s.match(/(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i);
+ if(!m)return null;
+ // If the unit is written only once (usually after the last value), apply it to all three dimensions.
+ const commonUnit=m[2]||m[4]||m[6]||'mm',conv=(n,u)=>mm(Number(n),u||commonUnit);
+ return[conv(m[1],m[2]),conv(m[3],m[4]),conv(m[5],m[6])];
+}
+function readLabeledDimension(s,labels){
+ const label='(?:'+labels.join('|')+')',number='(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?';
+ // Label before value: “Length = 60 mm”, “height: 30mm”.
+ let m=s.match(new RegExp('\\b'+label+'\\b\\s*(?:(?:dimension|size)\\s*)?(?:=|:|is|of)?\\s*'+number+'\\b','i'));
+ if(m)return mm(Number(m[1]),m[2]||'mm');
+ // Value before label: “60 mm long”, “40 mm breadth”.
+ m=s.match(new RegExp(number+'\\s*(?:long|wide|high|tall)?\\s*\\b'+label+'\\b','i'));
+ if(m)return mm(Number(m[1]),m[2]||'mm');
+ // Natural-language form: “60 mm long, 40 mm wide and 30 mm high”.
+ const fallbackLabels=labels.filter(x=>['length','long','breadth','width','wide','height','high','tall','depth'].includes(x));
+ for(const word of fallbackLabels){
+  const re=new RegExp('\\b(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\s*'+word+'\\b','i');
+  m=s.match(re);if(m)return mm(Number(m[1]),m[2]||'mm');
+ }
+ return null;
+}
+function readCuboidDimensions(s){
+ const tuple=readThreeDimensions(s);if(tuple)return tuple;
+ const l=readLabeledDimension(s,['length','long']);
+ const b=readLabeledDimension(s,['breadth','width','wide']);
+ const h=readLabeledDimension(s,['height','high','tall']);
+ if(l!==null&&b!==null&&h!==null)return[l,b,h];
+ // Common engineering shorthand: L = 60 mm, B = 40 mm, H = 30 mm.
+ const short=(letter)=>{const m=s.match(new RegExp('\\b'+letter+'\\s*(?:=|:|is)\\s*(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\b','i'));return m?mm(Number(m[1]),m[2]||'mm'):null;};
+ const L=short('l'),B=short('b'),H=short('h');
+ return L!==null&&B!==null&&H!==null?[L,B,H]:null;
+}
+function parseApplicationProblem(s){
+ // A longest/maximum rod inside a rectangular or hollow cuboid is its internal space diagonal.
+ const dims=readCuboidDimensions(s);
+ const isRectangularContainer=/\b(?:cuboid|rectangular\s+(?:hollow\s+)?(?:box|prism)|hollow\s+(?:rectangular\s+)?box)\b/i.test(s);
+ const rodRequest=/\b(?:largest|longest|maximum|maximal|greatest)\b[\s\S]{0,110}\b(?:rod|bar|straight\s+line|diagonal)\b/i.test(s)
+  ||/\b(?:rod|bar)\b[\s\S]{0,100}\b(?:inside|within|inside\s+the|within\s+the)\b/i.test(s)
+  ||/\bspace\s+diagonal\b/i.test(s)
+  ||/\bdiagonal\s+of\s+(?:the\s+)?(?:cuboid|box)\b/i.test(s);
+ if(dims&&isRectangularContainer&&rodRequest){
+  const [l,b,h]=dims,L=Math.hypot(l,b,h),fvLen=Math.hypot(l,h),tvLen=Math.hypot(l,b);
+  return{kind:'application',applicationType:'cuboid-diagonal',title:'Largest rod inside a hollow cuboid · space diagonal',dimensions:dims,length:L,frontProjectionLength:fvLen,topProjectionLength:tvLen,details:[`Cuboid internal dimensions: ${fmt(l)} × ${fmt(b)} × ${fmt(h)} mm`,`Front-view diagonal = √(${fmt(l)}² + ${fmt(h)}²) = ${fmt(fvLen)} mm`,`Top-view diagonal = √(${fmt(l)}² + ${fmt(b)}²) = ${fmt(tvLen)} mm`,`Maximum rod = space diagonal = √(${fmt(l)}² + ${fmt(b)}² + ${fmt(h)}²) = ${fmt(L)} mm`],formula:'D = √(l² + b² + h²); FV = √(l² + h²); TV = √(l² + b²)'};
+ }
+ // Ladder problem wording varies in the notes and in exam questions. Accept both
+ // “wall of height 3.2 m” and “3.2 m high wall”, plus “away from the vertical wall”.
+ if(/\bladder\b/.test(s)){
+  const n='(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?';
+  const upPatterns=[
+   new RegExp('(?:vertical\\s+)?wall\\s+(?:of\\s+)?height\\s*(?:of\\s*)?'+n,'i'),
+   new RegExp('height\\s+of\\s+(?:the\\s+)?(?:vertical\\s+)?wall\\s*(?:is\\s*)?'+n,'i'),
+   new RegExp(n+'\\s+(?:high|tall)\\s+(?:vertical\\s+)?wall','i'),
+   new RegExp('(?:vertical\\s+)?wall\\s+(?:is\\s*)?'+n+'\\s+(?:high|tall)','i'),
+   new RegExp('(?:vertical\\s+)?wall\\s+(?:that|which)\\s+(?:is\\s*)?'+n+'\\s+(?:high|tall)','i'),
+   new RegExp(n+'\\s*(?:up|high|above)\\s+(?:(?:the|a)\\s+)?(?:vertical\\s+)?wall','i')
+  ];
+  let up=null;for(const re of upPatterns){const m=s.match(re);if(m){up=m;break;}}
+  const footPatterns=[
+   new RegExp(n+'\\s*(?:away\\s+from|from)\\s+(?:(?:the|a)\\s+)?(?:vertical\\s+)?wall','i'),
+   new RegExp('distance\\s+(?:of\\s*)?'+n+'\\s*(?:away\\s+from|from)\\s+(?:(?:the|a)\\s+)?(?:vertical\\s+)?wall','i'),
+   new RegExp('foot\\s+(?:of\\s+the\\s+ladder\\s+)?'+n+'\\s*(?:away\\s+from|from)\\s+(?:(?:the|a)\\s+)?(?:vertical\\s+)?wall','i')
+  ];
+  let foot=null;for(const re of footPatterns){const m=s.match(re);if(m){foot=m;break;}}
+  if(up&&foot){
+   const h=mm(Number(up[1]),up[2]||'mm'),d=mm(Number(foot[1]),foot[2]||'mm'),L=Math.hypot(h,d),angle=Math.atan2(h,d)*180/Math.PI;
+   return{kind:'application',applicationType:'ladder',title:'Ladder against a vertical wall',dimensions:[d,h],length:L,angle,details:[`Vertical wall height = ${fmt(h)} mm (${fmt(h/1000)} m)`,`Foot of ladder is ${fmt(d)} mm (${fmt(d/1000)} m) from the wall`,`Ladder length = √(${fmt(d)}² + ${fmt(h)}²) = ${fmt(L)} mm (${fmt(L/1000)} m)`,`Inclination of ladder with floor = tan⁻¹(${fmt(h)} / ${fmt(d)}) = ${fmt(angle)}°`],formula:'L = √(horizontal distance² + vertical height²)'};
+  }
+ }
+ // Three vertical poles at the vertices of an equilateral triangle.
+ if(/\bthree\s+(?:vertical\s+)?poles?\b/.test(s)&&/equilateral\s+triangle/.test(s)){
+  const sideMatch=s.match(/(?:side|sides?)\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i);
+  const hs=[...s.matchAll(/(?:height(?:s)?|poles?)\b[\s\S]{0,120}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?/gi)].map(m=>mm(Number(m[1]),m[2]||'mm'));
+  const all=[...s.matchAll(/(\d+(?:\.\d+)?)\s*(mm|cm|m)?/g)].map(m=>mm(Number(m[1]),m[2]||'mm'));
+  const side=sideMatch?mm(Number(sideMatch[1]),sideMatch[2]||'mm'):null;const heights=hs.length>=3?hs.slice(0,3):all.filter(v=>v!==side).slice(-3);
+  if(side&&heights.length>=3){const pairs=[[0,1],[1,2],[2,0]].map(([i,j])=>({a:i+1,b:j+1,dh:heights[j]-heights[i],L:Math.hypot(side,heights[j]-heights[i])}));return{kind:'application',applicationType:'three-poles',title:'Three vertical poles on an equilateral-triangle plan',dimensions:[side,...heights],baseSide:side,heights,pairs,details:pairs.map(p=>`Distance between pole ${p.a} and pole ${p.b} = √(${fmt(side)}² + ${fmt(Math.abs(p.dh))}²) = ${fmt(p.L)} mm`),formula:'Distance = √(ground separation² + difference in pole heights²)'};}
+ }
+ // Lamp / room-corner diagonal problems.
+ const roomDimensions=(()=>{const read=(word)=>{const m=s.match(new RegExp('\\b(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?\\s*(?:'+word+')\\b','i'));return m?mm(Number(m[1]),m[2]||'mm'):null;};const a=read('long'),b=read('wide|breadth'),c=read('high|height');return a!==null&&b!==null&&c!==null?[a,b,c]:null;})();
+ const lampDimensions=readThreeDimensions(s)||roomDimensions;
+ // A top corner and its diagonally opposite floor corner are separated by the
+ // room's full length, breadth and height components (KTU Q194 pattern).
+ if(lampDimensions&&/\broom\b/.test(s)&&/(?:diagonally\s+opposite|opposite\s+(?:top\s+and\s+)?bottom\s+corner|top\s+corner[\s\S]{0,100}bottom\s+corner)/i.test(s)&&!/\b(?:lamp|bulb|light)\b/.test(s)){
+  const [l,w,h]=lampDimensions,L=Math.hypot(l,w,h),fvLen=Math.hypot(l,h),tvLen=Math.hypot(l,w);
+  return{kind:'application',applicationType:'room-diagonal',title:'Diagonally opposite room-corner distance',dimensions:[l,w,h],length:L,frontProjectionLength:fvLen,topProjectionLength:tvLen,details:[`Room dimensions = ${fmt(l/1000)} × ${fmt(w/1000)} × ${fmt(h/1000)} m`,`Front-view diagonal = ${fmt(fvLen/1000)} m`,`Top-view diagonal = ${fmt(tvLen/1000)} m`,`Opposite-corner distance = √(${fmt(l/1000)}² + ${fmt(w/1000)}² + ${fmt(h/1000)}²) = ${fmt(L/1000)} m`],formula:'D = √(length² + breadth² + height²); the required line is the room space diagonal.'};
+ }
+ if(lampDimensions&&/\broom\b/.test(s)&&/\b(?:lamp|bulb|light)\b/.test(s)){
+  const [l,w,h]=lampDimensions;let drop=dimensionFromWord(s,'below\\s+(?:the\\s+)?ceiling'),target=dimensionFromWord(s,'above\\s+(?:the\\s+)?floor');
+  if(drop===null){const m=s.match(/\b(?:bulb|lamp|light)\b[\s\S]{0,90}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?\s+below\s+(?:it|the\s+ceiling|the\s+roof)\b/i);if(m)drop=mm(Number(m[1]),m[2]||'mm');}
+  if(drop===null)drop=0;if(target===null)target=0;const dz=h-drop-target,dx=l/2,dy=w/2,L=Math.hypot(dx,dy,dz);
+  return{kind:'application',applicationType:'lamp-room',title:'Lamp / bulb point to illuminated room-corner image',dimensions:lampDimensions,length:L,bulbDrop:drop,targetHeight:target,sourcePoint:{x:l/2,y:w/2,z:h-drop},imagePoint:{x:0,y:0,z:target},componentDifferences:{x:dx,y:dy,z:dz},details:[`Room = ${fmt(l)} × ${fmt(w)} × ${fmt(h)} mm`,`Lamp is at the room centre, ${fmt(drop)} mm below ceiling; target point is ${fmt(target)} mm above floor`,`Coordinate differences = ${fmt(dx)}, ${fmt(dy)}, ${fmt(dz)} mm`,`Distance = √(Δx² + Δy² + Δz²) = ${fmt(L)} mm`],formula:'d = √((l/2)² + (w/2)² + (vertical separation)²)'};
+ }
+ return null;
+}
+function drawApplicationProjection(id,kind,m){
+ const s=$(id);clearSvg(s);
+ if(kind==='ladder'){
+  const d=m.dimensions[0],h=m.dimensions[1];
+  if(id==='front'){
+   txt(s,16,16,'FRONT VIEW / SIDE ELEVATION','small');const scale=Math.min(270/d,118/h),foot=[88,158],wallFoot=[foot[0]+d*scale,foot[1]],wallTop=[wallFoot[0],foot[1]-h*scale];
+   ln(s,[35,158],[385,158],'xy');lineSvg(s,wallFoot,wallTop,'#334155',4);lineSvg(s,foot,wallTop,'#d97706',3.5);dotOffset(s,foot,'A',-14,18);dotOffset(s,wallTop,'B',8,-8);txt(s,foot[0]+(wallFoot[0]-foot[0])/2-22,177,`${fmt(d/1000)} m`,'small');txt(s,wallTop[0]+8,(wallTop[1]+wallFoot[1])/2,`${fmt(h/1000)} m`,'small');txt(s,145,Math.max(32,wallTop[1]-12),`L = ${fmt(m.length/1000)} m`,'result-heading');
+  }else{
+   txt(s,16,16,'TOP VIEW / PLAN','small');ln(s,[45,96],[375,96],'xy');lineSvg(s,[88,96],[320,96],'#2563eb',3);dotOffset(s,[88,96],'A',-8,23);dotOffset(s,[320,96],'b₁',5,23);txt(s,170,78,`TV = ${fmt(d/1000)} m`,'result-heading');txt(s,90,135,'Horizontal foot-to-wall distance on HP.','small');
+  }
+  return;
+ }
+ if(kind==='cuboid-diagonal'||kind==='room-diagonal'){
+  const room=kind==='room-diagonal',[l,b,h]=m.dimensions,a=l,c=id==='front'?h:b,proj=id==='front'?m.frontProjectionLength:m.topProjectionLength,unit=room?'m':'mm',conv=v=>room?v/1000:v;
+  txt(s,16,16,id==='front'?'FRONT VIEW / ELEVATION':'TOP VIEW / PLAN','small');const scale=Math.min(260/a,112/c),x=72,y=35,w=a*scale,hh=c*scale;
+  svg(s,'rect',{x,y,width:w,height:hh,fill:'#eff6ff',stroke:'#334155','stroke-width':2});lineSvg(s,[x,y+hh],[x+w,y],'#d97706',3.5);dotOffset(s,[x,y+hh],'A',-12,17);dotOffset(s,[x+w,y],'B',8,-7);txt(s,x+w/2-40,y+hh+23,`${fmt(conv(a))} ${unit}`,'small');txt(s,x+w+8,y+hh/2,`${fmt(conv(c))} ${unit}`,'small');txt(s,145,177,`${id==='front'?'FV':'TV'} diagonal = ${fmt(conv(proj))} ${unit}`,'result-heading');return;
+ }
+
+ if(kind==='three-poles'){
+  const side=m.baseSide,hs=m.heights,conv=v=>v/1000;
+  if(id==='top'){
+   txt(s,16,16,'TOP VIEW / PLAN · EQUILATERAL TRIANGLE','small');
+   const a=[90,145],b=[320,145],c=[205,45];
+   lineSvg(s,a,b,'#2563eb',2.5);lineSvg(s,b,c,'#2563eb',2.5);lineSvg(s,c,a,'#2563eb',2.5);
+   dotOffset(s,a,'B',-5,18);dotOffset(s,b,'D',8,18);dotOffset(s,c,'F',0,-10);
+   txt(s,185,176,`Each side = ${fmt(conv(side))} m`,'result-heading');
+  }else{
+   txt(s,16,16,'FRONT VIEW / ELEVATION · THREE VERTICAL POLES','small');
+   const baseY=158,scale=Math.min(110/Math.max(...hs),260/side),xs=[75,75+side*scale,75+side*scale/2],tops=hs.map((v,i)=>[xs[i],baseY-v*scale]);
+   lineSvg(s,[40,baseY],[380,baseY],'#64748b',1.6);txt(s,40,177,'GROUND / HP','small');
+   hs.forEach((v,i)=>{lineSvg(s,[xs[i],baseY],tops[i],'#2563eb',3);dotOffset(s,tops[i],['A','C','E'][i],6,-7);txt(s,xs[i]-4,baseY+15,['B','D','F'][i],'small');txt(s,xs[i]+8,(baseY+tops[i][1])/2,`${fmt(conv(v))} m`,'small')});
+  }
+  return;
+ }
+ if(kind==='lamp-room'){
+  const [l,w,h]=m.dimensions,src=m.sourcePoint,dst=m.imagePoint;
+  if(id==='top'){
+   txt(s,16,16,'TOP VIEW / PLAN · ROOM AND BULB PROJECTION','small');
+   const x=70,y=35,ww=270,hh=112;
+   svg(s,'rect',{x,y,width:ww,height:hh,fill:'#eff6ff',stroke:'#334155','stroke-width':2});
+   const a=[x+ww/2,y+hh/2],b=[x,y+hh];lineSvg(s,a,b,'#d97706',3);dotOffset(s,a,'Bulb',7,-8);dotOffset(s,b,'Image point',8,18);
+   txt(s,152,174,`Room plan = ${fmt(l/1000)} × ${fmt(w/1000)} m`,'result-heading');
+  }else{
+   txt(s,16,16,'FRONT VIEW / ELEVATION · ROOM AND BULB POINT','small');
+   const x=70,y=32,ww=270,hh=132;
+   svg(s,'rect',{x,y,width:ww,height:hh,fill:'#eff6ff',stroke:'#334155','stroke-width':2});
+   const a=[x+ww/2,y+hh*(1-src.z/h)],b=[x,y+hh*(1-dst.z/h)];lineSvg(s,a,b,'#d97706',3);dotOffset(s,a,'Bulb / source',6,-8);dotOffset(s,b,'Image point',8,16);
+   txt(s,145,184,`Room elevation = ${fmt(l/1000)} × ${fmt(h/1000)} m`,'result-heading');
+  }
+  return;
+ }
+
+}
+function drawApplication(m,stage){
+ const s=$('mainDrawing');clearSvg(s);txt(s,45,30,m.title.toUpperCase(),'label');
+ if(m.applicationType==='ladder'){
+  const d=m.dimensions[0],h=m.dimensions[1],scale=Math.min(.075,290/Math.max(d,h)),foot=[145,390],wallFoot=[foot[0]+d*scale,foot[1]],wallTop=[wallFoot[0],foot[1]-h*scale];
+  if(stage>=1){lineSvg(s,[75,390],[560,390],'#64748b',2);txt(s,78,378,'FLOOR / HP','small');lineSvg(s,wallFoot,[wallFoot[0],100],'#94a3b8',1.5,'6 5');}
+  if(stage>=2){lineSvg(s,wallFoot,wallTop,'#334155',4);txt(s,wallFoot[0]+10,(wallFoot[1]+wallTop[1])/2,`${fmt(h/1000)} m wall`,'result-value');txt(s,foot[0]+(wallFoot[0]-foot[0])/2-15,414,`${fmt(d/1000)} m`,'result-value');}
+  if(stage>=3){lineSvg(s,foot,wallTop,'#d97706',4);dotOffset(s,foot,'A',-15,20);dotOffset(s,wallTop,'B',9,-8);txt(s,foot[0]+(wallTop[0]-foot[0])/2-10,(foot[1]+wallTop[1])/2-15,`L = ${fmt(m.length/1000)} m`,'result-heading');}
+  if(stage>=4){txt(s,640,130,`Ladder length = ${fmt(m.length/1000)} m`,'result-heading');txt(s,640,160,`Inclination = ${fmt(m.angle)}°`,'result-value');txt(s,640,190,m.formula,'result-value');}return;
+ }
+ if((m.applicationType==='cuboid-diagonal'||m.applicationType==='room-diagonal')&&m.dimensions&&m.dimensions.length===3){
+  const room=m.applicationType==='room-diagonal',[l,b,h]=m.dimensions,max=Math.max(l,b,h),O=[240,375],vx=[l/max*175,l/max*85],vy=[-b/max*125,b/max*62],vz=[0,-h/max*185],add=(p,q)=>[p[0]+q[0],p[1]+q[1]],pts=[O,add(O,vx),add(add(O,vx),vy),add(O,vy),add(O,vz),add(add(O,vz),vx),add(add(add(O,vz),vx),vy),add(add(O,vz),vy)],edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  if(stage>=1){edges.forEach(([i,j])=>lineSvg(s,pts[i],pts[j],'#2563eb',2));txt(s,40,58,room?'ROOM / ISOMETRIC FRAME':'INTERNAL CUBOID / ISOMETRIC FRAME','small');}if(stage>=2){lineSvg(s,pts[0],pts[6],'#d97706',4);dotOffset(s,pts[0],'A · lower corner',-18,19);dotOffset(s,pts[6],'B · opposite upper corner',8,-10);}if(stage>=3){const unit=room?'m':'mm',conv=v=>room?v/1000:v;txt(s,640,105,`${room?'Length':'L'} = ${fmt(conv(l))} ${unit}`,'result-value');txt(s,640,130,`${room?'Breadth':'B'} = ${fmt(conv(b))} ${unit}`,'result-value');txt(s,640,155,`${room?'Height':'H'} = ${fmt(conv(h))} ${unit}`,'result-value');txt(s,640,190,`${room?'Room space diagonal':'Maximum internal rod'} = ${fmt(conv(m.length))} ${unit}`,'result-heading');}if(stage>=4){const unit=room?'m':'mm',conv=v=>room?v/1000:v;txt(s,640,225,`FV diagonal = ${fmt(conv(m.frontProjectionLength))} ${unit}`,'result-value');txt(s,640,250,`TV diagonal = ${fmt(conv(m.topProjectionLength))} ${unit}`,'result-value');}return;
+ }
+
+ if(m.applicationType==='three-poles'){
+  const side=m.baseSide,hs=m.heights,k=Math.min(.045,300/side,330/Math.max(...hs)),root=Math.sqrt(3)/2;
+  const project=p=>[430+(p.x-p.y)*k*Math.cos(Math.PI/6),340+(p.x+p.y)*k*.5-p.z*k];
+  const base=[{x:0,y:0,z:0},{x:side,y:0,z:0},{x:side/2,y:side*root,z:0}],tops=base.map((p,i)=>({...p,z:hs[i]}));
+  const bp=base.map(project),tp=tops.map(project);
+  if(stage>=1){lineSvg(s,bp[0],bp[1],'#64748b',2);lineSvg(s,bp[1],bp[2],'#64748b',2);lineSvg(s,bp[2],bp[0],'#64748b',2);txt(s,45,60,'EQUILATERAL TRIANGLE · FLOOR / HP','small');}
+  if(stage>=2){for(let i=0;i<3;i++){lineSvg(s,bp[i],tp[i],'#2563eb',3);dotOffset(s,bp[i],['B','D','F'][i],-12,16);dotOffset(s,tp[i],['A','C','E'][i],8,-8);txt(s,tp[i][0]+10,(tp[i][1]+bp[i][1])/2,`${fmt(hs[i]/1000)} m`,'small');}}
+  if(stage>=3){lineSvg(s,tp[0],tp[1],'#d97706',3);lineSvg(s,tp[1],tp[2],'#d97706',3);lineSvg(s,tp[2],tp[0],'#d97706',3);}
+  if(stage>=4){txt(s,700,105,`Base triangle side = ${fmt(side/1000)} m`,'result-value');txt(s,700,140,`Pole heights = ${hs.map(v=>fmt(v/1000)).join(' m, ')} m`,'result-value');m.pairs.forEach((v,i)=>txt(s,700,190+i*32,`${['AC','CE','AE'][i]} = ${fmt(v.L/1000)} m`,'result-heading'));txt(s,700,310,'Top endpoints are joined after','small');txt(s,700,330,'erecting the three vertical poles.','small');}
+  return;
+ }
+ if(m.applicationType==='lamp-room'){
+  const [l,w,h]=m.dimensions,src=m.sourcePoint,dst=m.imagePoint,k=Math.min(.032,280/l,160/w,190/h),project=p=>[450+(p.x-p.y)*k*Math.cos(Math.PI/6),330+(p.x+p.y)*k*.5-p.z*k],add=(a,b)=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});
+  const base=[{x:0,y:0,z:0},{x:l,y:0,z:0},{x:l,y:w,z:0},{x:0,y:w,z:0}],top=base.map(p=>({...p,z:h})),pts=[...base,...top],pp=pts.map(project),edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  if(stage>=1){edges.forEach(([a,b])=>lineSvg(s,pp[a],pp[b],'#2563eb',2));txt(s,45,60,'ROOM FRAME · ISOMETRIC CONSTRUCTION','small');}
+  if(stage>=2){const sp=project(src),ip=project(dst);dotOffset(s,sp,'Bulb / source',9,-9);dotOffset(s,ip,'Image point',-18,18);}
+  if(stage>=3){lineSvg(s,project(src),project(dst),'#d97706',3.5);}
+  if(stage>=4){txt(s,690,105,`Room = ${fmt(l/1000)} × ${fmt(w/1000)} × ${fmt(h/1000)} m`,'result-value');txt(s,690,140,`Bulb drop = ${fmt(m.bulbDrop/1000)} m below ceiling`,'result-value');txt(s,690,175,`Image height = ${fmt(m.targetHeight/1000)} m above floor`,'result-value');txt(s,690,225,`Δx = ${fmt(m.componentDifferences.x/1000)} m`,'result-value');txt(s,690,250,`Δy = ${fmt(m.componentDifferences.y/1000)} m`,'result-value');txt(s,690,275,`Δz = ${fmt(m.componentDifferences.z/1000)} m`,'result-value');txt(s,690,325,`Distance = ${fmt(m.length/1000)} m`,'result-heading');}
+  return;
+ }
+
+ // Other previously supported application illustrations remain intact.
+ ln(s,[55,250],[610,250],'xy');txt(s,25,245,'GROUND / XY','label');
+ if(m.dimensions&&m.dimensions.length>=3){
+  const [a,b,c]=m.dimensions.map(v=>v/Math.max(...m.dimensions));const O=[240,370],X=[O[0]+a*180,O[1]+a*90],Y=[O[0]-b*130,O[1]+b*65],Z=[O[0],O[1]-c*180],add=(p,q)=>[p[0]+q[0],p[1]+q[1]],pts=[O,X,add(X,Y),Y,Z,add(Z,[X[0]-O[0],X[1]-O[1]]),add(add(Z,[X[0]-O[0],X[1]-O[1]]),Y),add(Z,Y)],edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  if(stage>=1)edges.forEach(([i,j])=>lineSvg(s,pts[i],pts[j],'#2563eb',2));if(stage>=2)txt(s,640,105,`Dimensions: ${fmt(m.dimensions[0])} × ${fmt(m.dimensions[1])} × ${fmt(m.dimensions[2])} mm`,'result-value');if(stage>=3)txt(s,640,140,`Space diagonal = ${fmt(m.length)} mm`,'result-heading');
+ }else{if(stage>=1)lineSvg(s,[120,380],[420,380],'#2563eb',2);if(stage>=2)lineSvg(s,[420,380],[420,140],'#2563eb',2);if(stage>=3)lineSvg(s,[120,380],[420,140],'#d97706',3);txt(s,640,130,`Calculated distance = ${fmt(m.length)} mm`,'result-heading');}
+ if(stage>=4){txt(s,640,180,m.formula,'result-value');m.details.forEach((t,i)=>txt(s,640,210+i*24,t,'result-value'));}
+}
+function renderApplicationProblem(m){
+ $('methodBar').hidden=true;current=m;walkIndex=0;
+ if(m.applicationType==='ladder'){
+  walkSteps=[{title:'Identify the perpendicular dimensions',desc:'The wall height is vertical and the distance from the wall to the ladder foot is horizontal.'},{title:'Construct the front elevation',desc:`Set off ${fmt(m.dimensions[1]/1000)} m vertically and ${fmt(m.dimensions[0]/1000)} m horizontally.`},{title:'Join the ladder endpoints',desc:'The line from the foot of the ladder to the top of the wall is the true length in this side elevation.'},{title:'Calculate the ladder length and angle',desc:`L = √(${fmt(m.dimensions[0]/1000)}² + ${fmt(m.dimensions[1]/1000)}²) = ${fmt(m.length/1000)} m; angle with floor = ${fmt(m.angle)}°.`},{title:'Review the top view and result',desc:'The top view records the horizontal foot-to-wall separation. All measurements are kept in metres.'}];
+  drawApplicationProjection('front','ladder',m);drawApplicationProjection('top','ladder',m);$('results').textContent=`Ladder length = ${fmt(m.length/1000)} m (${fmt(m.length)} mm) | Inclination with floor = ${fmt(m.angle)}°`;$('quadrant').textContent='Ladder in a vertical plane: horizontal floor distance and vertical wall height.';$('viewSub').textContent='Ladder application · front elevation and top view';
+ }else if(m.applicationType==='cuboid-diagonal'){
+  walkSteps=[{title:'Identify opposite internal corners',desc:'The longest straight rod inside a rectangular hollow cuboid is the internal space diagonal joining two opposite internal corners. Wall thickness is not provided, so use the stated internal dimensions directly.'},{title:'Construct the front view',desc:`Draw a ${fmt(m.dimensions[0])} × ${fmt(m.dimensions[2])} mm rectangle and its diagonal. FV diagonal = ${fmt(m.frontProjectionLength)} mm.`},{title:'Construct the top view',desc:`Draw a ${fmt(m.dimensions[0])} × ${fmt(m.dimensions[1])} mm rectangle and its diagonal. TV diagonal = ${fmt(m.topProjectionLength)} mm.`},{title:'Combine the perpendicular components',desc:`D = √(FV diagonal² + breadth²) = √(${fmt(m.frontProjectionLength)}² + ${fmt(m.dimensions[1])}²) = ${fmt(m.length)} mm.`},{title:'Verify the space diagonal',desc:`D = √(${fmt(m.dimensions[0])}² + ${fmt(m.dimensions[1])}² + ${fmt(m.dimensions[2])}²) = ${fmt(m.length)} mm.`}];
+  drawApplicationProjection('front','cuboid-diagonal',m);drawApplicationProjection('top','cuboid-diagonal',m);$('results').textContent=`Maximum internal rod / space diagonal = ${fmt(m.length)} mm | FV diagonal = ${fmt(m.frontProjectionLength)} mm | TV diagonal = ${fmt(m.topProjectionLength)} mm`;$('quadrant').textContent='The rod is the space diagonal joining opposite internal corners.';$('viewSub').textContent='Cuboid application · space diagonal with front and top projections';
+ }else if(m.applicationType==='room-diagonal'){
+  walkSteps=[{title:'Identify the opposite room corners',desc:'A top corner and its diagonally opposite bottom corner differ in all three perpendicular room directions: length, breadth and height.'},{title:'Construct the front view',desc:`Use the room length ${fmt(m.dimensions[0]/1000)} m and height ${fmt(m.dimensions[2]/1000)} m. Their elevation diagonal is ${fmt(m.frontProjectionLength/1000)} m.`},{title:'Construct the top view',desc:`Use the room length ${fmt(m.dimensions[0]/1000)} m and breadth ${fmt(m.dimensions[1]/1000)} m. Their plan diagonal is ${fmt(m.topProjectionLength/1000)} m.`},{title:'Combine the three perpendicular components',desc:`D = √(length² + breadth² + height²) = √(${fmt(m.dimensions[0]/1000)}² + ${fmt(m.dimensions[1]/1000)}² + ${fmt(m.dimensions[2]/1000)}²) = ${fmt(m.length/1000)} m.`},{title:'Verify the result',desc:'Check that the space diagonal is longer than each of the front-view and top-view diagonals.'}];
+  drawApplicationProjection('front','room-diagonal',m);drawApplicationProjection('top','room-diagonal',m);$('results').textContent=`Diagonally opposite room-corner distance = ${fmt(m.length/1000)} m | Front-view diagonal = ${fmt(m.frontProjectionLength/1000)} m | Top-view diagonal = ${fmt(m.topProjectionLength/1000)} m`;$('quadrant').textContent='The required line is the room space diagonal between opposite top and bottom corners.';$('viewSub').textContent='Room application · space diagonal with front and top projections';
+
+ }else if(m.applicationType==='lamp-room'){
+  walkSteps=[
+   {title:'Record the room and bulb position',desc:`Room dimensions are ${fmt(m.dimensions[0]/1000)} × ${fmt(m.dimensions[1]/1000)} × ${fmt(m.dimensions[2]/1000)} m. The bulb / spot source is at the room centre and ${fmt(m.bulbDrop/1000)} m below the ceiling.`},
+   {title:'Construct the room frame',desc:'Draw the rectangular room as a 3D frame. Its three perpendicular dimensions are length, breadth and height.'},
+   {title:'Locate the image point',desc:`Mark the selected room-corner image point ${fmt(m.targetHeight/1000)} m above the floor. The source point is at the room centre.`},
+   {title:'Join source and image point',desc:`Connect the bulb / spot source to the image point. The coordinate differences are Δx = ${fmt(m.componentDifferences.x/1000)} m, Δy = ${fmt(m.componentDifferences.y/1000)} m and Δz = ${fmt(m.componentDifferences.z/1000)} m.`},
+   {title:'Calculate the spatial distance',desc:`d = √(Δx² + Δy² + Δz²) = ${fmt(m.length/1000)} m. The front and top views show the corresponding projected line.`}
+  ];
+  drawApplicationProjection('front','lamp-room',m);drawApplicationProjection('top','lamp-room',m);
+  $('results').textContent=`Distance from bulb / source point to image point = ${fmt(m.length/1000)} m (${fmt(m.length)} mm)`;
+  $('quadrant').textContent='A 3D room-coordinate construction: central bulb point to a corner image point above floor level.';
+  $('viewSub').textContent='Room application · source and image point with front and top projections';
+ }else if(m.applicationType==='three-poles'){
+  walkSteps=[
+   {title:'Construct the equilateral-triangle plan',desc:`Mark the three pole bases B, D and F at the vertices of an equilateral triangle of side ${fmt(m.baseSide/1000)} m.`},
+   {title:'Erect the first vertical pole',desc:`At B erect AB vertically to a height of ${fmt(m.heights[0]/1000)} m.`},
+   {title:'Erect the second and third poles',desc:`At D erect CD = ${fmt(m.heights[1]/1000)} m. At F erect EF = ${fmt(m.heights[2]/1000)} m. All three poles are perpendicular to the floor.`},
+   {title:'Join the upper endpoints',desc:'Join A to C, C to E and E to A. These are the three required spatial distances between the pole tops.'},
+   {title:'Calculate and verify each distance',desc:m.details.join(' · ')}
+  ];
+  drawApplicationProjection('front','three-poles',m);drawApplicationProjection('top','three-poles',m);
+  $('results').textContent=m.pairs.map((v,i)=>`${['AC','CE','AE'][i]} = ${fmt(v.L/1000)} m`).join(' | ');
+  $('quadrant').textContent='Three vertical poles are at the vertices of an equilateral triangle; the required lines join their upper endpoints.';
+  $('viewSub').textContent='Three-pole application · equilateral-triangle plan and vertical elevations';
+
+ }else{
+  clearSvg($('front'));clearSvg($('top'));walkSteps=[{title:'Identify the real-world geometry',desc:m.title+'. Identify the perpendicular components before calculating.'},{title:'Set up the dimensions',desc:m.details[0]||'Record the given data and convert to a common unit.'},{title:'Resolve the perpendicular components',desc:m.formula},{title:'Calculate the required distance',desc:m.details.join(' ')},{title:'Check units and final result',desc:'Keep all measurements in the same unit and verify the result.'}];$('results').textContent=m.pairs?m.details.join(' | '):`Calculated length = ${fmt(m.length)} mm`;$('quadrant').textContent='Application geometry: a spatial distance between specified points.';$('viewSub').textContent='Application of 3D line geometry · perpendicular components';
+ }
+ m.drawStage=stage=>drawApplication(m,stage);m.drawStage(0);$('viewTitle').textContent=m.title;$('checkpoint').textContent=m.formula;setSteps(walkSteps.map((v,i)=>`${i+1}. ${v.title} — ${v.desc}`));showInterpretation(m.title,m.applicationType==='ladder'?'Right-triangle / application geometry':(m.applicationType==='cuboid-diagonal'||m.applicationType==='room-diagonal')?'Orthographic projections / space diagonal':'3D coordinate / Pythagorean method',m.details,['Required spatial distance and relevant projections'],m.formula,m.details);$('status').textContent='Recognized the application geometry and constructed its relevant views.';setSolutionControls(true);updateWalkthrough();
+}
+
 function parseExpandedLineModel(s){
+ const general=parseGeneralLineModel(s);if(general)return general;
+ const traceDerived=parseTraceDerivedCases(s);if(traceDerived)return traceDerived;
+ const traceModel=parseTraceProblem(s);if(traceModel)return traceModel;
  const len=readLineLength(s),theta=readInclination(s,'hp'),phi=readInclination(s,'vp');
  const offsets=collectEndpointOffsets(s),gap=readProjectorGap(s),names=readEndpointLabels(s);
  const hasBothViewAngles=(readViewAngle(s,'fv')!==null&&readViewAngle(s,'tv')!==null);
@@ -1258,7 +2140,8 @@ function analyze(){
   setDrawingZoom(100);
   $('interpretation').hidden=true;
   const s=cleanText($('question').value.trim());if(!s)throw Error('Enter a point or straight-line drawing question.');
-  const isLine=/\bline\b|\btl\b|\bfv length\b|\btv length\b|\bparallel to (?:hp|vp)\b|\bperpendicular to (?:hp|vp)\b|\binclined\b|\btheta\b|\bphi\b/.test(s);
+  const application=parseApplicationProblem(s);if(application){renderApplicationProblem(application);return;}
+  const isLine=/\bline\b|\btl\b|\bfv length\b|\btv length\b|\bparallel to (?:hp|vp)\b|\bperpendicular to (?:hp|vp)\b|\binclined\b|\btheta\b|\bphi\b|\b(?:ht|vt|horizontal trace|vertical trace|end projectors?|mid(?:dle)?-?point|front view|top view|elevation|plan|ladder|largest rod|cuboid|vertical poles?|same projector|projector gap)\b|\bend\s+[a-z]\s+and\s+[a-z]\b|\bend\s+[a-z]\b[\s\S]{0,130}\bend\s+[a-z]\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)\s+quadrant\b/.test(s);
   if(isLine){
    const viewAngleCase=parseAlphaBetaHeightLine(s);
    if(viewAngleCase){renderAlphaBeta(viewAngleCase);
