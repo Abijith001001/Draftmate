@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10203d">
-  <title>GeoDraft | Isometric Views &amp; Projections</title>
+  <title>GeoDraft | Isometric Views &amp; Projections v3.1</title>
   <style>
     :root{--ink:#17243a;--muted:#64748b;--line:#dbe3ef;--panel:#fff;--accent:#2563eb;--navy:#10203d;--shadow:0 12px 30px rgba(15,23,42,.08)}
     *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f7f9fd,#eef4ff);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
@@ -17,6 +17,7 @@
     textarea,button{font:inherit}textarea{width:100%;min-height:66px;resize:vertical;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;color:var(--ink)}
     .question-actions{display:grid;grid-template-columns:190px 1fr;gap:10px;margin-top:8px;align-items:stretch}button{cursor:pointer}.primary{border:0;border-radius:9px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;padding:11px 14px}
     .secondary{border:1px solid #cfe0ff;border-radius:9px;background:#f8fbff;color:#1d4ed8;font-weight:700;padding:9px 11px}.status{padding:10px 12px;border:1px solid #dbeafe;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:12px}
+    .readback{margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fbff}.readback h3{margin:0 0 5px;font-size:12px;color:#334155}.readback p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
     .layout{display:block}.stage{padding:14px;min-width:0}
     .stage-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.stage-head h2{margin:0;font-size:16px}.stage-head p{margin:2px 0 0}
     .stage>svg{width:100%;height:auto;display:block;background:linear-gradient(180deg,#fcfdff,#f5f8ff);border:1px solid var(--line);border-radius:10px;margin-top:10px}
@@ -27,26 +28,44 @@
     .lesson-box h3{margin:0 0 5px;font-size:12px}.lesson-box p,.lesson-box li{margin:0;color:#59677e;font-size:11px;line-height:1.6}
     .lesson-box ol,.lesson-box ul{margin:0;padding-left:18px}.steps{padding-left:20px;margin:8px 0 0;color:#475569;font-size:12px;line-height:1.7}.note{font-size:11px;color:#64748b;margin:10px 0 0}
     .hidden{display:none!important}.solid-edge{fill:none;stroke:#2563eb;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-    .hidden-edge{fill:none;stroke:#94a3b8;stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.face{stroke:none;fill:#60a5fa;fill-opacity:.16}
+    .hidden-edge{fill:none;stroke:#94a3b8;stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.face{stroke:none;fill:#60a5fa;fill-opacity:.16}.contact-mask{fill:#fff;stroke:none}.projection-scale-note{display:inline-block;margin:7px 0 0;padding:7px 10px;border:1px solid #93c5fd;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;letter-spacing:.01em}
     .axis{stroke:#94a3b8;stroke-width:1;stroke-dasharray:4 4}svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;fill:#475569;font-size:11px}.small-label{font-size:9px;fill:#64748b}
     @media(max-width:600px){.masthead,main{padding-left:12px;padding-right:12px}.question-actions,.draw-grid,.lesson-grid{grid-template-columns:1fr}.stage{padding:10px}.stage-head{align-items:flex-start}}
   </style>
 </head>
 <body>
   <header><div class="masthead">
-    <div><div class="eyebrow">GeoDraft · KTU B.Tech Engineering Graphics</div><h1>Isometric Views &amp; Projections</h1><p class="subtitle">Build the 3D view, compare orthographic projections, and learn the drawing method.</p></div>
+    <div><div class="eyebrow">GeoDraft · KTU B.Tech Engineering Graphics</div><h1>Isometric Views &amp; Projections</h1><p class="subtitle" style="font-size:11px;margin-top:5px">GeoDraft workplace · geometry-first solver v3.1</p><p class="subtitle">Build the 3D view, compare orthographic projections, and learn the drawing method.</p></div>
     <div class="chips" aria-label="Learning topics"><span class="chip">Isometric view</span><span class="chip">Isometric projection</span><span class="chip">First-angle views</span></div>
   </div></header>
   <main>
     <section class="panel question" aria-labelledby="question-title">
       <h2 id="question-title">Describe the drawing question</h2>
-      <p class="hint">Enter the complete KTU question, including the solids, dimensions, and stated position. Standard solids and a sphere centered on a prism are supported; unsupported combinations are reported rather than drawn as a single solid.</p>
+        <p class="hint">Enter the solid(s), dimensions and placement. The offline solver supports regular prisms and pyramids, blocks, cones, cylinders, spheres, hemispheres, frustums, selected cut features and centred stacks. It checks the understood dimensions and states its assumptions; unsupported geometry is reported instead of being passed off as a correct drawing.</p>
       <textarea id="question" placeholder="Example: Draw the isometric view of a hexagonal prism of base side 30 mm and axis 60 mm."></textarea>
-      <div class="question-actions"><button class="primary" id="analyze">Understand question</button><div class="status" id="status" role="status" aria-live="polite">Enter a solid and its dimensions to generate the isometric and front/top views.</div></div>
+      <div class="toolbar" style="margin-top:8px" aria-label="Example questions">
+        <button type="button" class="secondary example" data-question="Draw the isometric view of a rectangular block 60 mm × 40 mm × 30 mm.">Rectangular block</button>
+        <button type="button" class="secondary example" data-question="Draw the isometric projection of a hexagonal prism of base side 25 mm and axis 55 mm.">Hexagonal prism</button>
+        <button type="button" class="secondary example" data-question="Draw the isometric view of a cone of base diameter 40 mm and height 60 mm.">Cone</button>
+        <button type="button" class="secondary example" data-question="Draw the isometric projection of a frustum of a hexagonal pyramid with bottom base side 30 mm, top side 20 mm and height 40 mm.">Hexagonal pyramid frustum</button>
+        <button type="button" class="secondary example" data-question="A cylindrical through hole of diameter 30 mm is drilled concentrically in a hexagonal prism of base edge 30 mm and height 20 mm. Draw the isometric projection.">Through-hole prism</button>
+        <button type="button" class="secondary example" data-question="A pentagonal prism of base side 30 mm and axis length 70 mm is resting on a rectangular face on HP, with its end faces parallel to VP. Draw the isometric projection.">Prism resting on face</button>
+      </div>
+      <div class="mode-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <label for="modeChoice" style="font-size:12px;font-weight:700;color:#334155">Drawing convention</label>
+        <select id="modeChoice" class="secondary" style="min-width:230px">
+          <option value="auto">Auto-detect from question</option>
+          <option value="view">Isometric view · true dimensions</option>
+          <option value="projection">Isometric projection · 0.81 × dimensions</option>
+        </select>
+        <span class="hint" style="margin:0">View uses true lengths; projection scales every length by 0.81.</span>
+      </div>
+          <div class="question-actions"><button class="primary" id="analyze">Understand question</button><div class="status" id="status" role="status" aria-live="polite">Enter a solid and its dimensions to generate the isometric drawing, front view and top view.</div></div>
+      <div class="readback" aria-live="polite"><h3>What this solver understood</h3><p id="readbackText">This page works offline with built-in patterns. After you submit a question, check the recognized solid, dimensions, drawing mode, and assumptions here.</p></div>
     </section>
     <div class="layout">
       <section class="panel stage" aria-label="Generated views and learning steps">
-        <div class="stage-head"><div><h2 id="viewTitle">Waiting for a question</h2><p class="hint" id="viewSub">Enter a drawing question above to generate its views and construction steps.</p></div><div class="toolbar"><button type="button" class="secondary" id="export">Export SVG</button></div></div>
+        <div class="stage-head"><div><h2 id="viewTitle">Waiting for a question</h2><p class="hint" id="viewSub">Enter a drawing question above to generate its views and construction steps.</p><p id="projectionScaleNotice" class="projection-scale-note hidden" role="status">ISOMETRIC PROJECTION SCALE: every true length is represented as 0.81 × its actual length along the X, Y and Z isometric axes.</p></div><div class="toolbar"><button type="button" class="secondary" id="export">Export SVG</button></div></div>
         <svg id="iso" viewBox="0 0 720 410" role="img" aria-label="Isometric view drawing"></svg>
         <div class="draw-grid">
           <article class="draw-card"><h3>Front view / elevation</h3><p>First-angle projection</p><svg id="front" viewBox="0 0 340 220" role="img" aria-label="Front orthographic projection"></svg></article>
@@ -55,12 +74,12 @@
         </div>
         <section class="lesson" aria-labelledby="lesson-title"><h2 id="lesson-title">Learn the construction</h2>
           <div class="lesson-grid">
-            <div class="lesson-box"><h3>Isometric view vs projection</h3><p id="conventionText">An isometric view uses true lengths along the isometric axes. An isometric projection uses an isometric scale factor of approximately 0.816 on all three axes.</p></div>
+            <div class="lesson-box"><h3>Isometric view vs projection</h3><p id="conventionText">An isometric view uses true lengths along the isometric axes. An isometric projection uses an isometric scale factor of 0.81 on all three axes.</p></div>
             <div class="lesson-box"><h3>Drawing sequence</h3><ol id="constructionSteps" class="steps"></ol></div>
             <div class="lesson-box"><h3>Projection method</h3><p>Use first-angle projection: place the top view below the front view and align corresponding corners with thin construction projectors. Darken visible outlines after checking both views.</p></div>
             <div class="lesson-box"><h3>Exam reminders</h3><ul><li>Use thin construction lines, then darken final visible outlines.</li><li>Show hidden edges dashed when required.</li><li>Write dimensions in millimetres and identify each view.</li><li>Represent circular ends as isometric ellipses, not true circles.</li></ul></div>
           </div>
-          <p class="note">This interactive page demonstrates standard solids in simple positions. It does not claim to interpret every compound object, inclined-axis case, or cut feature automatically. Follow the specific syllabus question's position and orientation conditions.</p>
+          <p class="note">This workplace recognises standard solids and centred vertical stacks of multiple components, including prisms, pyramids, cylinders, cones, frustums, spheres and hemispheres. It validates dimensions and reports unsupported cuts, inclined axes, offsets and ambiguous placements instead of guessing.</p>
         </section>
       </section>
     </div>
@@ -68,12 +87,13 @@
   <script>
     'use strict';
     const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
-    const state={mode:'view',type:'box',x:0,y:0,h:0,n:6,composition:null};
+    const state={mode:'view',type:'box',x:0,y:0,h:0,n:6,holeSide:0,holeDiameter:0,orientation:null,composition:null,hemisphereInverted:false};
     const SOLIDS={
       box:{sides:4,kind:'prism'},cube:{sides:4,kind:'prism'},'tri-prism':{sides:3,kind:'prism'},'regular-prism':{sides:6,kind:'prism'},
       'pent-prism':{sides:5,kind:'prism'},'hex-prism':{sides:6,kind:'prism'},
       'square-pyramid':{sides:4,kind:'pyramid'},'hex-pyramid':{sides:6,kind:'pyramid'},'regular-pyramid':{sides:6,kind:'pyramid'},
-      cylinder:{sides:48,kind:'prism',circular:true},cone:{sides:48,kind:'pyramid',circular:true},frustum:{sides:48,kind:'prism',circular:true,frustum:true},
+      cylinder:{sides:48,kind:'prism',circular:true},'hollow-rod':{sides:48,kind:'prism',circular:true,hollow:true},cone:{sides:48,kind:'pyramid',circular:true},frustum:{sides:48,kind:'prism',circular:true,frustum:true},
+      'square-pyramid-frustum':{sides:4,kind:'prism',frustumPolygon:true},'polygon-pyramid-frustum':{sides:6,kind:'prism',frustumPolygon:true,pyramidFrustum:true},
       sphere:{sides:0,kind:'sphere',sphere:true},hemisphere:{sides:0,kind:'sphere',hemisphere:true}
     };
     function svgEl(parent,tag,attrs){const node=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>node.setAttribute(k,v));parent.appendChild(node);return node}
@@ -85,15 +105,52 @@
     function makeGeometry(type=state.type,dims=state){
       if(dims.composition)return makeStackGeometry(dims.composition);
       const spec=SOLIDS[type],x0=dims.x,y0=dims.y,h=dims.h;
-      let x=x0,y=type==='cube'?x0:spec.frustum?y0:spec.circular?x0:y0,n=spec.sides;
+      let x=x0,y=type==='cube'?x0:spec.frustum||spec.frustumPolygon?y0:spec.circular?x0:y0,n=spec.sides;
       if(!(x>0&&y>0&&h>0&&Number.isFinite(x+y+h)))throw new Error('Enter positive, finite dimensions for length/diameter, width, and height.');
+      if(spec.frustum && !(y<x))throw new Error('For a conical frustum, the top diameter must be positive and smaller than the base diameter.');
+      if(spec.frustumPolygon && !(y<x))throw new Error('For a polygonal pyramid frustum, the top side must be positive and smaller than the base side.');
+      if(dims.orientation==='resting-rectangular-face' && spec.kind==='prism' && !spec.circular){
+        if(!Number.isInteger(n)||n<3||n>12)throw new Error('A regular prism resting on a face needs a polygon side count from 3 to 12.');
+        const r=x/(2*Math.sin(Math.PI/n));
+        const section=regularPoints(n,r,r,0,0,-Math.PI/2-Math.PI/n+(dims.edgeAngleDeg||0)*Math.PI/180);
+        const minZ=Math.min(...section.map(q=>q[1]));
+        const vertices=[];
+        for(const yy of [-y/2,y/2])section.forEach(([xx,zz])=>vertices.push([xx,yy,zz-minZ]));
+        const faces=[],edges=new Set(),add=(a,b)=>edges.add(a<b?`${a},${b}`:`${b},${a}`);
+        faces.push(Array.from({length:n},(_,i)=>i));faces.push(Array.from({length:n},(_,i)=>n+i));
+        for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,n+j,n+i]);add(i,j);add(n+i,n+j);add(i,n+i)}
+        return{type,spec,x,y,h:x,axisLength:y,n,vertices,faces,edges:[...edges].map(k=>k.split(',').map(Number)),boundsVertices:vertices,orientation:'resting-rectangular-face',orientationNote:'Prism axis is horizontal; one rectangular lateral face rests on HP; end faces are parallel to VP.'};
+      }
+      if(type==='hollow-rod'){
+        const radius=x/2,hole=dims.holeSide;
+        if(!(hole>0&&hole<x))throw new Error('The square hole must have a positive side smaller than the rod diameter.');
+        n=48;
+        const vertices=[];
+        for(let i=0;i<n;i++){const a=-Math.PI/4+i*2*Math.PI/n;vertices.push([radius*Math.cos(a),radius*Math.sin(a),0])}
+        for(let i=0;i<n;i++){const a=-Math.PI/4+i*2*Math.PI/n;vertices.push([radius*Math.cos(a),radius*Math.sin(a),h])}
+        for(let i=0;i<4;i++){const a=-Math.PI/4+i*Math.PI/2;vertices.push([hole/Math.sqrt(2)*Math.cos(a),hole/Math.sqrt(2)*Math.sin(a),0])}
+        for(let i=0;i<4;i++){const a=-Math.PI/4+i*Math.PI/2;vertices.push([hole/Math.sqrt(2)*Math.cos(a),hole/Math.sqrt(2)*Math.sin(a),h])}
+        const faces=[],edges=[],add=(a,b)=>edges.push([a,b]);
+        for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,n+j,n+i]);add(i,j);add(n+i,n+j);add(i,n+i)}
+        for(let i=0;i<4;i++){const j=(i+1)%4,lo=2*n+i,loNext=2*n+j,hi=2*n+4+i,hiNext=2*n+4+j;faces.push([loNext,lo,hi,hiNext]);add(lo,loNext);add(hi,hiNext);add(lo,hi)}
+        for(let q=0;q<4;q++){
+          const arc=Array.from({length:13},(_,j)=>n+(q*12+j)%n);
+          faces.push([...arc,2*n+4+(q+1)%4,2*n+4+q]);
+          const baseArc=Array.from({length:13},(_,j)=>(q*12+j)%n);
+          faces.push([...baseArc.reverse(),2*n+(q+1)%4,2*n+q]);
+        }
+        const horizontalVertices=vertices.map(([vx,vy,vz])=>[vz,vy,radius-vx]);
+        return{type,spec,x,y:hole,h,n,vertices:horizontalVertices,faces,edges,boundsVertices:horizontalVertices};
+      }
       if(type==='sphere'||type==='hemisphere'){
         y=x;const radius=x/2;
-        const vertices=type==='sphere'?[[radius,0,0],[-radius,0,0],[0,radius,0],[0,-radius,0],[0,0,radius],[0,0,-radius]]:[[radius,0,0],[-radius,0,0],[0,radius,0],[0,-radius,0],[0,0,radius],[0,0,0]];
-        return{type,spec,x,y,h:type==='sphere'?x:radius,n:0,vertices,faces:[],edges:[],sphere:type==='sphere'?{center:[0,0,0],radius}:null,hemisphere:type==='hemisphere'?{base:[0,0,0],radius}:null,boundsVertices:vertices};
+        const inverted=type==='hemisphere'&&!!dims.hemisphereInverted;
+        const vertices=type==='sphere'?[[radius,0,0],[-radius,0,0],[0,radius,0],[0,-radius,0],[0,0,radius],[0,0,-radius]]:[[radius,0,0],[-radius,0,0],[0,radius,0],[0,-radius,0],[0,0,inverted?-radius:radius],[0,0,0]];
+        const boundsVertices=type==='sphere'?vertices:Array.from({length:17*64},(_,index)=>{const row=Math.floor(index/64),col=index%64,alpha=row*Math.PI/(2*16),theta=col*Math.PI*2/64;return[radius*Math.sin(alpha)*Math.cos(theta),radius*Math.sin(alpha)*Math.sin(theta),inverted?-radius*Math.cos(alpha):radius*Math.cos(alpha)]});
+        return{type,spec,x,y,h:type==='sphere'?x:radius,n:0,vertices,faces:[],edges:[],sphere:type==='sphere'?{center:[0,0,0],radius}:null,hemisphere:type==='hemisphere'?{base:[0,0,0],radius,inverted}:null,boundsVertices};
       }
-      if(type==='regular-prism'||type==='regular-pyramid'){
-        n=dims.n;
+      if(type==='regular-prism'||type==='regular-pyramid'||type==='polygon-pyramid-frustum'){
+        n=dims.n||n;
         if(!Number.isInteger(n)||n<3||n>12)throw new Error('A regular polygon must have an integer side count from 3 to 12.');
       }
       if(spec.circular)n=48;
@@ -104,149 +161,382 @@
       if(spec.circular)base=regularPoints(n,x/2,x/2,0,0,-Math.PI/2);
       else if(type==='box')base=[[-x/2,-y/2],[x/2,-y/2],[x/2,y/2],[-x/2,y/2]];
       else if(type==='cube')base=[[-x/2,-x/2],[x/2,-x/2],[x/2,x/2],[-x/2,x/2]];
-      else{const r=x/(2*Math.sin(Math.PI/n));base=regularPoints(n,r,r,0,0,-Math.PI/2-Math.PI/n)}
+      else{const r=x/(2*Math.sin(Math.PI/n)),edgeAngle=(dims.edgeAngleDeg||0)*Math.PI/180;base=regularPoints(n,r,r,0,0,-Math.PI/2-Math.PI/n+edgeAngle)}
       base.forEach(([px,py])=>vertices.push([px,py,0]));
       if(spec.kind==='prism'){
-        const upper=spec.frustum?regularPoints(n,y/2,y/2,0,0,-Math.PI/2):base;
+        const upper=spec.frustum
+          ?regularPoints(n,y/2,y/2,0,0,-Math.PI/2)
+          :spec.frustumPolygon?regularPoints(n,y/(2*Math.sin(Math.PI/n)),y/(2*Math.sin(Math.PI/n)),0,0,-Math.PI/2-Math.PI/n+(dims.edgeAngleDeg||0)*Math.PI/180):base;
         upper.forEach(([px,py])=>vertices.push([px,py,h]));
       }else vertices.push([0,0,h]);
       faces.push(Array.from({length:n},(_,i)=>i));
       if(spec.kind==='prism')faces.push(Array.from({length:n},(_,i)=>n+i));
       for(let i=0;i<n;i++){const j=(i+1)%n;if(spec.kind==='prism')faces.push([i,j,n+j,n+i]);else faces.push([i,j,n]);addEdge(i,j);if(spec.kind==='prism'){addEdge(n+i,n+j);addEdge(i,n+i)}else addEdge(i,n)}
-      return{type,spec,x,y,h,n,vertices,faces,edges:[...edges].map(k=>k.split(',').map(Number))};
+      return{type,spec,x,y,h,n,vertices,faces,edges:[...edges].map(k=>k.split(',').map(Number)),holeDiameter:dims.holeDiameter||null};
     }
     function makeStackGeometry(parts){
-      const vertices=[],faces=[],edges=[],boundsVertices=[],markers=[];
+      const vertices=[],faces=[],edges=[],boundsVertices=[],markers=[],faceCenters=[],faceComponentIndices=[],edgeComponentIndices=[];
       let offset=0;
-      parts.forEach(part=>{
+      parts.forEach((part,componentIndex)=>{
         if(part.type==='sphere'||part.type==='hemisphere'){
           const radius=part.x/2,isHemisphere=part.type==='hemisphere';
-          const center=isHemisphere?[0,0,offset]:[0,0,offset+radius];
-          markers.push({type:part.type,center,radius});
-          boundsVertices.push(...(isHemisphere
-            ?[[radius,0,offset],[-radius,0,offset],[0,radius,offset],[0,-radius,offset],[0,0,offset+radius]]
-            :[[radius,0,center[2]],[-radius,0,center[2]],[0,radius,center[2]],[0,-radius,center[2]],[0,0,center[2]+radius],[0,0,center[2]-radius]]));
+          const inverted=isHemisphere&&!!part.inverted;
+          const equatorZ=inverted?offset+radius:offset;
+          const center=isHemisphere?[0,0,equatorZ]:[0,0,offset+radius];
+          markers.push({type:part.type,center,radius,inverted,componentIndex,bottomZ:offset,topZ:offset+(isHemisphere?radius:radius*2)});
+          if(isHemisphere){
+            for(let row=0;row<=16;row++)for(let col=0;col<64;col++){
+              const alpha=row*Math.PI/(2*16),theta=col*Math.PI*2/64;
+              boundsVertices.push([radius*Math.sin(alpha)*Math.cos(theta),radius*Math.sin(alpha)*Math.sin(theta),equatorZ+(inverted?-1:1)*radius*Math.cos(alpha)]);
+            }
+          }else{
+            for(let i=0;i<16;i++)for(let j=0;j<32;j++){const u=(i+.5)/16*Math.PI,v=j/32*Math.PI*2;boundsVertices.push([radius*Math.sin(u)*Math.cos(v),radius*Math.sin(u)*Math.sin(v),center[2]+radius*Math.cos(u)]);}
+          }
           offset+=isHemisphere?radius:radius*2;
           return;
         }
         const geometry=makeGeometry(part.type,part),baseIndex=vertices.length;
+        const componentCenter=[0,0,offset+geometry.h/2];
         geometry.vertices.forEach(([x,y,z])=>{const vertex=[x,y,z+offset];vertices.push(vertex);boundsVertices.push(vertex)});
-        geometry.faces.forEach(face=>faces.push(face.map(index=>index+baseIndex)));
-        geometry.edges.forEach(([a,b])=>edges.push([a+baseIndex,b+baseIndex]));
+        geometry.faces.forEach(face=>{faces.push(face.map(index=>index+baseIndex));faceCenters.push(componentCenter);faceComponentIndices.push(componentIndex)});
+        geometry.edges.forEach(([a,b])=>{edges.push([a+baseIndex,b+baseIndex]);edgeComponentIndices.push(componentIndex)});
+        if(geometry.holeDiameter)markers.push({type:'through-hole',diameter:geometry.holeDiameter,componentIndex,baseIndex,baseZ:offset,topZ:offset+geometry.h});
         offset+=geometry.h;
       });
       const first=parts[0];
-      return{type:'compound',spec:{compound:true},x:first.x,y:first.y,h:offset,n:first.n||0,vertices,faces,edges,boundsVertices,markers,componentNames:parts.map(part=>part.type.replace(/-/g,' '))};
+      return{type:'compound',spec:{compound:true},baseType:first.type,x:first.x,y:first.y,h:offset,n:first.n||0,vertices,faces,edges,boundsVertices,markers,componentNames:parts.map(part=>part.label||part.type.replace(/-/g,' ')),componentDimensions:parts,faceCenters,faceComponentIndices,edgeComponentIndices};
     }
     function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
     function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
     function faceVisibility(g,view){
-      const center=g.vertices.reduce((s,v)=>s.map((q,i)=>q+v[i]/g.vertices.length),[0,0,0]);
-      return g.faces.map(face=>{const p0=g.vertices[face[0]],p1=g.vertices[face[1]],p2=g.vertices[face[2]];let normal=cross(p1.map((v,i)=>v-p0[i]),p2.map((v,i)=>v-p0[i]));const fc=face.reduce((s,k)=>s.map((q,i)=>q+g.vertices[k][i]/face.length),[0,0,0]);if(dot(normal,fc.map((v,i)=>v-center[i]))<0)normal=normal.map(v=>-v);return{face,visible:dot(normal,view)>1e-8,depth:dot(fc,view)}})
+      const overallCenter=g.vertices.length?g.vertices.reduce((s,v)=>s.map((q,i)=>q+v[i]/g.vertices.length),[0,0,0]):[0,0,0];
+      return g.faces.map((face,faceIndex)=>{
+        const p0=g.vertices[face[0]],p1=g.vertices[face[1]],p2=g.vertices[face[2]];
+        let normal=cross(p1.map((v,i)=>v-p0[i]),p2.map((v,i)=>v-p0[i]));
+        const fc=face.reduce((s,k)=>s.map((q,i)=>q+g.vertices[k][i]/face.length),[0,0,0]);
+        const solidCenter=g.faceCenters?.[faceIndex]||overallCenter;
+        if(dot(normal,fc.map((v,i)=>v-solidCenter[i]))<0)normal=normal.map(v=>-v);
+        const length=Math.hypot(...normal)||1;normal=normal.map(v=>v/length);
+        return{face,visible:dot(normal,view)>1e-8,depth:dot(fc,view),normal,componentIndex:g.faceComponentIndices?.[faceIndex]??0};
+      });
+    }
+    function faceFill(normal){
+      const light=[-.25,-.55,.80],length=Math.hypot(...light),l=light.map(v=>v/length);
+      const intensity=.62+.34*Math.max(0,dot(normal,l));
+      const base=[197,218,244];
+      return `rgb(${base.map(v=>Math.round(v*intensity)).join(',')})`;
+    }
+    function shadedFace(svg,points,normal,smooth=false){
+      const fill=faceFill(normal);
+      svgEl(svg,'polygon',{points:points.map(p=>`${p[0]},${p[1]}`).join(' '),fill,'fill-opacity':'1',stroke:smooth?fill:'#7891ad','stroke-opacity':smooth?'1':'.35','stroke-width':'.55','stroke-linejoin':'round'});
+    }
+    function shadedFaceWithHole(svg,points,normal,center,rx,ry){
+      const outer=points.map((p,i)=>`${i?'L':'M'} ${p[0]} ${p[1]}`).join(' ')+' Z';
+      const inner=`M ${center[0]-rx} ${center[1]} A ${rx} ${ry} 0 1 0 ${center[0]+rx} ${center[1]} A ${rx} ${ry} 0 1 0 ${center[0]-rx} ${center[1]} Z`;
+      svgEl(svg,'path',{d:`${outer} ${inner}`,'fill-rule':'evenodd',fill:faceFill(normal),'fill-opacity':'1',stroke:'#7891ad','stroke-opacity':'.35','stroke-width':'.55','stroke-linejoin':'round'});
+      svgEl(svg,'ellipse',{cx:center[0],cy:center[1],rx,ry,fill:'none',stroke:'#526b88','stroke-width':'1.1'});
+    }
+    function drawThroughHoleIso(svg,screen,scale,f,g,topZ=g.h,bottomZ=0){
+      const radius=g.holeDiameter/2,rx=radius*Math.sqrt(1.5)*scale*f,ry=radius*Math.sqrt(.5)*scale*f;
+      const top=screen([0,-topZ*f]),bottom=screen([0,-bottomZ*f]);
+      const wall=`M ${top[0]-rx} ${top[1]} A ${rx} ${ry} 0 0 1 ${top[0]+rx} ${top[1]} L ${bottom[0]+rx} ${bottom[1]} A ${rx} ${ry} 0 0 0 ${bottom[0]-rx} ${bottom[1]} Z`;
+      svgEl(svg,'path',{d:wall,fill:'#8499b0','fill-opacity':'.94',stroke:'#526b88','stroke-width':'1'});
+      svgEl(svg,'ellipse',{cx:top[0],cy:top[1],rx,ry,fill:'none',stroke:'#315b86','stroke-width':'1.6'});
+      svgEl(svg,'ellipse',{cx:bottom[0],cy:bottom[1],rx,ry,fill:'none',stroke:'#64748b','stroke-width':'1.25','stroke-dasharray':'5 4'});
+    }
+    function drawSphereGlyph(svg,cx,cy,r,id){
+      const defs=svgEl(svg,'defs',{}),gradient=svgEl(defs,'radialGradient',{id,cx:'32%',cy:'28%',r:'75%'});
+      [['0%','#ffffff'],['35%','#d9e9fb'],['100%','#7197c0']].forEach(([offset,color])=>svgEl(gradient,'stop',{offset,'stop-color':color}));
+      svgEl(svg,'circle',{cx,cy,r,fill:`url(#${id})`,stroke:'#315b86','stroke-width':'1.6'});
+      svgEl(svg,'path',{d:`M ${cx-r*.52} ${cy-r*.2} Q ${cx-r*.42} ${cy-r*.6} ${cx-r*.03} ${cy-r*.64}`,fill:'none',stroke:'#fff','stroke-width':Math.max(1,r*.05),'stroke-linecap':'round','stroke-opacity':'.72'});
     }
     function visibleEdgeSet(g,view){const set=new Set();faceVisibility(g,view).filter(f=>f.visible).forEach(({face})=>face.forEach((v,i)=>{const w=face[(i+1)%face.length];set.add(v<w?`${v},${w}`:`${w},${v}`)}));return set}
+    function drawHemisphereIso(svg,screen,scale,f,equatorZ,radius,inverted,showFlatFace){
+      const camera=[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)],light=[-.25,-.55,.80],lightLen=Math.hypot(...light),lightDir=light.map(v=>v/lightLen);
+      const sign=inverted?-1:1,latitudeSteps=24,longitudeSteps=96,patches=[];
+      const worldPoint=(alpha,theta)=>[radius*Math.sin(alpha)*Math.cos(theta),radius*Math.sin(alpha)*Math.sin(theta),equatorZ+sign*radius*Math.cos(alpha)];
+      const addPatch=(points,normal,kind='surface')=>{
+        const facing=dot(normal,camera);if(facing<=1e-5)return;
+        const centroid=points.reduce((sum,p)=>sum.map((v,i)=>v+p[i]/points.length),[0,0,0]);
+        patches.push({points,normal,depth:dot(centroid,camera),kind});
+      };
+      for(let row=0;row<latitudeSteps;row++){
+        const a0=row*Math.PI/(2*latitudeSteps),a1=(row+1)*Math.PI/(2*latitudeSteps);
+        for(let col=0;col<longitudeSteps;col++){
+          const t0=col*Math.PI*2/longitudeSteps,t1=(col+1)*Math.PI*2/longitudeSteps;
+          const p00=worldPoint(a0,t0),p01=worldPoint(a0,t1),p10=worldPoint(a1,t0),p11=worldPoint(a1,t1);
+          const am=(a0+a1)/2,tm=(t0+t1)/2;
+          const normal=[Math.sin(am)*Math.cos(tm),Math.sin(am)*Math.sin(tm),sign*Math.cos(am)];
+          if(row===0)addPatch([[0,0,equatorZ+sign*radius],p10,p11],normal);
+          else addPatch([p00,p10,p11,p01],normal);
+        }
+      }
+      patches.sort((a,b)=>a.depth-b.depth);
+      patches.forEach(p=>{
+        const pts=p.points.map(([x,y,z])=>screen([(x-y)*Math.cos(Math.PI/6)*f,(x+y)*Math.sin(Math.PI/6)*f-z*f]));
+        if(p.kind==='flat'){
+          svgEl(svg,'polygon',{points:pts.map(q=>q.join(',')).join(' '),fill:'#dbeafe','fill-opacity':'1',stroke:'none'});
+        }else{
+          const brightness=.74+.18*Math.max(0,dot(p.normal,lightDir));
+          const base=[181,207,236],fill=`rgb(${base.map(v=>Math.round(v*brightness)).join(',')})`;
+          svgEl(svg,'polygon',{points:pts.map(q=>q.join(',')).join(' '),fill,'fill-opacity':'1',stroke:fill,'stroke-width':'.55','stroke-linejoin':'round'});
+        }
+      });
+      const rim=Array.from({length:longitudeSteps+1},(_,i)=>{const t=i*Math.PI*2/longitudeSteps;return worldPoint(Math.PI/2,t)});
+      const rimScreen=rim.map(([x,y,z])=>screen([(x-y)*Math.cos(Math.PI/6)*f,(x+y)*Math.sin(Math.PI/6)*f-z*f]));
+      // Draw only the true silhouette meridians; the rear hemisphere is never outlined through the visible surface.
+      const alphaMin=Math.atan(1/Math.sqrt(2));
+      for(const branch of [-1,1]){
+        const silhouette=[];
+        for(let i=0;i<=latitudeSteps;i++){
+          const a=alphaMin+(Math.PI/2-alphaMin)*i/latitudeSteps;
+          const ratio=Math.max(-1,Math.min(1,-sign*Math.cos(a)/(Math.sin(a)*Math.SQRT2)));
+          const theta=Math.PI/4+branch*Math.acos(ratio),p=worldPoint(a,theta);
+          silhouette.push(screen([(p[0]-p[1])*Math.cos(Math.PI/6)*f,(p[0]+p[1])*Math.sin(Math.PI/6)*f-p[2]*f]));
+        }
+        svgEl(svg,'polyline',{points:silhouette.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#315b86','stroke-width':'1.45','stroke-opacity':'.92'});
+      }
+      // The upward-facing circular face is one smooth isometric ellipse, not a fan of visible construction triangles.
+      if(showFlatFace&&inverted){
+        svgEl(svg,'polygon',{points:rimScreen.map(p=>p.join(',')).join(' '),fill:'#dbeafe','fill-opacity':'1',stroke:'none'});
+      }
+      if(inverted||showFlatFace){
+        svgEl(svg,'polyline',{points:rimScreen.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#315b86','stroke-width':'2','stroke-linejoin':'round'});
+      }else{
+        const visibleRim=[],hiddenRim=[];
+        for(let i=0;i<longitudeSteps;i++){
+          const t=(i+.5)*Math.PI*2/longitudeSteps;
+          if(Math.cos(t)*camera[0]+Math.sin(t)*camera[1]>0)visibleRim.push(rimScreen[i],rimScreen[i+1]);
+          else hiddenRim.push(rimScreen[i],rimScreen[i+1]);
+        }
+        // The far half of the circular base rim is hidden by the curved surface; show it dashed.
+        for(let i=0;i<hiddenRim.length;i+=2)line(svg,hiddenRim[i],hiddenRim[i+1],'hidden-edge');
+        for(let i=0;i<visibleRim.length;i+=2)line(svg,visibleRim[i],visibleRim[i+1],'solid-edge');
+      }
+
+    }
     function drawIso(g){
-      const svg=$('iso');clear(svg);const f=state.mode==='projection'?.81649658:1;
+      const svg=$('iso');clear(svg);const f=state.mode==='projection'?.81:1;
       const projected=g.vertices.map(([x,y,z])=>[(x-y)*Math.cos(Math.PI/6)*f,(x+y)*Math.sin(Math.PI/6)*f-z*f]);
       const boundsProjected=(g.boundsVertices||g.vertices).map(([x,y,z])=>[(x-y)*Math.cos(Math.PI/6)*f,(x+y)*Math.sin(Math.PI/6)*f-z*f]);
       const xs=boundsProjected.map(p=>p[0]),ys=boundsProjected.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
       const scale=Math.min(500/Math.max((maxX-minX)/f,1),275/Math.max((maxY-minY)/f,1)),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
-      const screen=([x,y])=>[360+(x-cx)*scale,205+(y-cy)*scale],vis=faceVisibility(g,[1,-1,1]);
+      const screen=([x,y])=>[360+(x-cx)*scale,205+(y-cy)*scale],view=[1,1,1],vis=faceVisibility(g,view);
       if(g.spec.sphere){
         const c=screen([0,0]),r=g.x*scale*f/2;
-        svgEl(svg,'circle',{cx:c[0],cy:c[1],r,class:'solid-edge',fill:'#60a5fa','fill-opacity':'.12'});
+        drawSphereGlyph(svg,c[0],c[1],r,'standalone-sphere');
         label(svg,18,24,`${state.mode==='projection'?'Isometric projection':'Isometric view'} · sphere`);
         label(svg,18,385,`Diameter ${g.x.toFixed(1)} mm`,'small-label');
-        label(svg,18,402,state.mode==='projection'?'Projected diameter uses the 0.816 isometric scale':'True diameter shown in the pictorial view','small-label');
+        label(svg,18,402,state.mode==='projection'?'Projected scale: 0.81 × true length':'True diameter shown in the pictorial view','small-label');
         return;
       }
       if(g.spec.hemisphere){
-        const r=g.x*scale*f/2,base=screen([0,0]),dome=screen([0,-r/scale]);
-        svgEl(svg,'circle',{cx:dome[0],cy:dome[1],r,class:'solid-edge',fill:'#fff'});
-        svgEl(svg,'ellipse',{cx:base[0],cy:base[1],rx:r*Math.sqrt(1.5),ry:r*Math.sqrt(.5),class:'solid-edge',fill:'none'});
+        const hemi=g.hemisphere||{base:[0,0,0],radius:g.x/2,inverted:state.hemisphereInverted};
+        drawHemisphereIso(svg,screen,scale,f,hemi.base[2]||0,hemi.radius,!!hemi.inverted,!!hemi.inverted);
         label(svg,18,24,`${state.mode==='projection'?'Isometric projection':'Isometric view'} · hemisphere`);
         label(svg,18,385,`Diameter ${g.x.toFixed(1)} mm · Height ${(g.x/2).toFixed(1)} mm`,'small-label');
-        label(svg,18,402,state.mode==='projection'?'Isometric scale: 0.816 × true length on each axis':'True lengths along the isometric axes','small-label');
         return;
       }
-      if(g.spec.circular&&!g.spec.compound){
+      if(g.spec.circular&&!g.spec.compound&&!g.spec.hollow){
         const base=g.vertices.slice(0,g.n).map(v=>screen([(v[0]-v[1])*Math.cos(Math.PI/6)*f,(v[0]+v[1])*Math.sin(Math.PI/6)*f]));
         const ring=(points,cls)=>svgEl(svg,'polyline',{points:points.map(p=>`${p[0]},${p[1]}`).join(' '),class:cls,fill:'none'});
+        const drawBaseRim=()=>{
+          for(let i=0;i<g.n;i++){
+            const j=(i+1)%g.n,a=g.vertices[i],b=g.vertices[j],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+            const visible=mid[0]+mid[1]>0;
+            line(svg,base[i],base[j],visible?'solid-edge':'hidden-edge');
+          }
+        };
         if(g.type==='cylinder'){
           const upper=g.vertices.slice(g.n,2*g.n).map(v=>screen([(v[0]-v[1])*Math.cos(Math.PI/6)*f,(v[0]+v[1])*Math.sin(Math.PI/6)*f-v[2]*f]));
-          const indexes=base.map((p,i)=>({i,x:p[0]})).sort((a,b)=>a.x-b.x);
-          const left=indexes[0].i,right=indexes[indexes.length-1].i;
+          const indexes=base.map((p,i)=>({i,x:p[0]})).sort((a,b)=>a.x-b.x),left=indexes[0].i,right=indexes[indexes.length-1].i;
           polygon(svg,[base[left],base[right],upper[right],upper[left]],'face');
-          ring(upper.concat([upper[0]]),'solid-edge');
-          ring(base.concat([base[0]]),'hidden-edge');
+          svgEl(svg,'ellipse',{cx:(upper.reduce((a,p)=>a+p[0],0)/upper.length),cy:(upper.reduce((a,p)=>a+p[1],0)/upper.length),rx:(Math.max(...upper.map(p=>p[0]))-Math.min(...upper.map(p=>p[0])))/2,ry:(Math.max(...upper.map(p=>p[1]))-Math.min(...upper.map(p=>p[1])))/2,fill:'#dbeafe','fill-opacity':'.94',stroke:'#315b86','stroke-width':'1.8'});
           [left,right].forEach(i=>line(svg,base[i],upper[i],'solid-edge'));
+          drawBaseRim();
         }else if(g.spec.frustum){
           const upper=g.vertices.slice(g.n,2*g.n).map(v=>screen([(v[0]-v[1])*Math.cos(Math.PI/6)*f,(v[0]+v[1])*Math.sin(Math.PI/6)*f-v[2]*f]));
-          const indexes=base.map((p,i)=>({i,x:p[0]})).sort((a,b)=>a.x-b.x);
-          const left=indexes[0].i,right=indexes[indexes.length-1].i;
+          const indexes=base.map((p,i)=>({i,x:p[0]})).sort((a,b)=>a.x-b.x),left=indexes[0].i,right=indexes[indexes.length-1].i;
           polygon(svg,[base[left],base[right],upper[right],upper[left]],'face');
           ring(upper.concat([upper[0]]),'solid-edge');
-          ring(base.concat([base[0]]),'hidden-edge');
           [left,right].forEach(i=>line(svg,base[i],upper[i],'solid-edge'));
+          drawBaseRim();
         }else{
-          const apex=screen([0,-g.h*f]);
-          const indexes=base.map((p,i)=>({i,x:p[0]})).sort((a,b)=>a.x-b.x);
-          const left=indexes[0].i,right=indexes[indexes.length-1].i;
+          const apex=screen([0,-g.h*f]),indexes=base.map((p,i)=>({i,x:p[0]})).sort((a,b)=>a.x-b.x),left=indexes[0].i,right=indexes[indexes.length-1].i;
           polygon(svg,[apex,base[left],base[right]],'face');
-          ring(base.concat([base[0]]),'solid-edge');
+          drawBaseRim();
           [left,right].forEach(i=>line(svg,apex,base[i],'solid-edge'));
         }
         label(svg,18,24,`${state.mode==='projection'?'Isometric projection':'Isometric view'} · ${g.type==='frustum'?'frustum of cone':g.type}`);
         label(svg,18,385,g.spec.frustum?`Base Ø ${g.x.toFixed(1)} mm · Top Ø ${g.y.toFixed(1)} mm · Height ${g.h.toFixed(1)} mm`:`Diameter ${g.x.toFixed(1)} mm  ·  Height ${g.h.toFixed(1)} mm`,'small-label');
-        label(svg,18,402,state.mode==='projection'?'Isometric scale: 0.816 × true length on each axis':'True lengths along the isometric axes','small-label');
         return;
       }
-      vis.filter(q=>q.visible).sort((a,b)=>a.depth-b.depth).forEach(q=>polygon(svg,q.face.map(i=>screen(projected[i])),'face'));
-      const visible=new Set();vis.filter(q=>q.visible).forEach(({face})=>face.forEach((v,i)=>{const w=face[(i+1)%face.length];visible.add(v<w?`${v},${w}`:`${w},${v}`)}));
-      g.edges.forEach(([a,b])=>line(svg,screen(projected[a]),screen(projected[b]),visible.has(a<b?`${a},${b}`:`${b},${a}`)?'solid-edge':'hidden-edge'));
-      (g.markers||[]).forEach(marker=>{
-        const [x,y,z]=marker.center||marker.base,r=marker.radius;
-        const center=screen([(x-y)*Math.cos(Math.PI/6)*f,(x+y)*Math.sin(Math.PI/6)*f-(z+(marker.type==='hemisphere'?r:0))*f]);
-        svgEl(svg,'circle',{cx:center[0],cy:center[1],r:r*scale*f,class:'solid-edge',fill:'#fff'});
-        if(marker.type==='hemisphere'){
-          const base=screen([(x-y)*Math.cos(Math.PI/6)*f,(x+y)*Math.sin(Math.PI/6)*f-z*f]);
-          svgEl(svg,'ellipse',{cx:base[0],cy:base[1],rx:r*scale*f*Math.sqrt(1.5),ry:r*scale*f*Math.sqrt(.5),class:'solid-edge',fill:'none'});
+      const drawMeshComponent=(componentIndex)=>{
+        if(g.spec.compound&&componentIndex>0){
+          // The bottom contact face is not visible in the final view, but it must occlude the support below it.
+          vis.filter(q=>q.componentIndex===componentIndex&&!q.visible&&q.normal[2]<-.92).forEach(q=>{
+            polygon(svg,q.face.map(i=>screen(projected[i])),'contact-mask');
+          });
         }
-      });
-      label(svg,18,24,`${state.mode==='projection'?'Isometric projection':'Isometric view'} · ${g.spec.compound?g.componentNames.join(' on '):g.type.replace(/-/g,' ')}`);
+        const part=g.spec.compound?g.componentDimensions[componentIndex]:null;
+        const roundPart=!!(part&&SOLIDS[part.type]?.circular&&['cylinder','cone','frustum'].includes(part.type));
+        const componentFaces=vis.filter(q=>q.visible&&(!g.spec.compound||q.componentIndex===componentIndex)).sort((a,b)=>a.depth-b.depth);
+        if(roundPart){
+          const offset=g.componentDimensions.slice(0,componentIndex).reduce((sum,item)=>sum+item.h,0);
+          const centerAt=z=>screen([0,-z*f]),top=centerAt(offset+part.h),bottom=centerAt(offset);
+          const rxTop=(part.type==='cone'?0:((part.type==='frustum'?part.y:part.x)/2)*Math.sqrt(1.5)*scale*f);
+          const ryTop=(part.type==='cone'?0:((part.type==='frustum'?part.y:part.x)/2)*Math.sqrt(.5)*scale*f);
+          const rxBottom=part.x/2*Math.sqrt(1.5)*scale*f,ryBottom=part.x/2*Math.sqrt(.5)*scale*f;
+          const gradientId=`round-side-${componentIndex}`,defs=svgEl(svg,'defs',{});
+          const gradient=svgEl(defs,'linearGradient',{id:gradientId,x1:'0%',y1:'0%',x2:'100%',y2:'0%'});
+          [['0%','#b9cce3'],['48%','#8198b5'],['100%','#b4c8e0']].forEach(([offset,color])=>svgEl(gradient,'stop',{offset,'stop-color':color}));
+          let sidePath;
+          if(part.type==='cone'){
+            const apex=top;
+            sidePath=`M ${bottom[0]-rxBottom} ${bottom[1]} A ${rxBottom} ${ryBottom} 0 0 0 ${bottom[0]+rxBottom} ${bottom[1]} L ${apex[0]} ${apex[1]} Z`;
+          }else{
+            sidePath=`M ${top[0]-rxTop} ${top[1]} A ${rxTop} ${ryTop} 0 0 0 ${top[0]+rxTop} ${top[1]} L ${bottom[0]+rxBottom} ${bottom[1]} A ${rxBottom} ${ryBottom} 0 0 1 ${bottom[0]-rxBottom} ${bottom[1]} Z`;
+          }
+          svgEl(svg,'path',{d:sidePath,fill:`url(#${gradientId})`,stroke:'none'});
+          const topFace=componentFaces.find(q=>q.normal[2]>.9);
+          if(topFace)shadedFace(svg,topFace.face.map(i=>screen(projected[i])),topFace.normal,true);
+        }else{
+          componentFaces.forEach(q=>{
+            const facePoints=q.face.map(i=>screen(projected[i]));
+            if(g.holeDiameter&&!g.spec.compound&&q.normal[2]>.9){
+              const holeCenter=screen([0,-g.h*f]),radius=g.holeDiameter/2*scale*f;
+              shadedFaceWithHole(svg,facePoints,q.normal,holeCenter,radius*Math.sqrt(1.5),radius*Math.sqrt(.5));
+            }else shadedFace(svg,facePoints,q.normal);
+          });
+        }
+        const visible=new Set();componentFaces.forEach(({face})=>face.forEach((v,i)=>{const w=face[(i+1)%face.length];visible.add(v<w?`${v},${w}`:`${w},${v}`)}));
+        if(roundPart){
+          const ownEdges=g.edges.map((edge,index)=>({edge,index})).filter(item=>g.spec.compound&&g.edgeComponentIndices?.[item.index]===componentIndex);
+          const componentStart=Math.min(...ownEdges.flatMap(item=>item.edge));
+          const n=SOLIDS[part.type].sides||48,step=Math.PI*2/n;
+          ownEdges.forEach(({edge:[a,b]})=>{
+            const la=a-componentStart,lb=b-componentStart;
+            const baseRing=la<n&&lb<n;
+            const topRing=la>=n&&lb<2*n&&la<2*n;
+            if(baseRing){
+              const i=(lb===(la+1)%n)?la:lb;
+              const theta=-Math.PI/2+(i+.5)*step;
+              line(svg,screen(projected[a]),screen(projected[b]),Math.cos(theta)+Math.sin(theta)>0?'solid-edge':'hidden-edge');
+              return;
+            }
+            if(topRing){line(svg,screen(projected[a]),screen(projected[b]),'solid-edge');return;}
+            const baseIndex=la<n?la:lb<n?lb:-1;
+            if(baseIndex>=0){
+              const theta=-Math.PI/2+baseIndex*step;
+              const da=Math.abs(Math.atan2(Math.sin(theta+Math.PI/4),Math.cos(theta+Math.PI/4)));
+              const db=Math.abs(Math.atan2(Math.sin(theta-3*Math.PI/4),Math.cos(theta-3*Math.PI/4)));
+              if(Math.min(da,db)<=step*.55)line(svg,screen(projected[a]),screen(projected[b]),'solid-edge');
+            }
+          });
+        }else{
+          g.edges.forEach(([a,b],edgeIndex)=>{
+            if(g.spec.compound&&g.edgeComponentIndices?.[edgeIndex]!==componentIndex)return;
+            const key=a<b?`${a},${b}`:`${b},${a}`;
+            if(visible.has(key))line(svg,screen(projected[a]),screen(projected[b]),'solid-edge');
+            else line(svg,screen(projected[a]),screen(projected[b]),'hidden-edge');
+          });
+        }
+      };
+      if(g.spec.compound){
+        for(let componentIndex=0;componentIndex<g.componentDimensions.length;componentIndex++){
+          const marker=(g.markers||[]).find(m=>m.componentIndex===componentIndex);
+          if(marker&&marker.type==='hemisphere'){
+            const [x,y,z]=marker.center;
+            drawHemisphereIso(svg,screen,scale,f,z,marker.radius,marker.inverted,marker.inverted);
+          }else if(marker&&marker.type==='sphere'){
+            const [x,y,z]=marker.center,c=screen([(x-y)*Math.cos(Math.PI/6)*f,(x+y)*Math.sin(Math.PI/6)*f-z*f]);
+            drawSphereGlyph(svg,c[0],c[1],marker.radius*scale*f,`sphere-part-${componentIndex}`);
+          }else drawMeshComponent(componentIndex);
+        }
+      }else drawMeshComponent(0);
+      if(g.holeDiameter)drawThroughHoleIso(svg,screen,scale,f,g,g.h,0);
+      label(svg,18,24,`${state.mode==='projection'?'Isometric projection':'Isometric view'} · ${g.spec.compound?g.componentNames.slice().reverse().join(' on '):g.type.replace(/-/g,' ')}`);
       label(svg,18,385,g.spec.compound?`Stack height ${g.h.toFixed(1)} mm · ${g.componentNames.join(' + ')}`:`X ${g.x.toFixed(1)} mm  ·  Y ${g.y.toFixed(1)} mm  ·  Height ${g.h.toFixed(1)} mm`,'small-label');
-      label(svg,18,402,state.mode==='projection'?'Isometric scale: 0.816 × true length on each axis':'True lengths along the isometric axes','small-label');
-      const o=screen([(-0)*Math.cos(Math.PI/6),0]);
-      [[[35,0,0],'X'],[[0,35,0],'Y'],[[0,0,35],'Z']].forEach(([v,t])=>{const p=screen([(v[0]-v[1])*Math.cos(Math.PI/6)*f,(v[0]+v[1])*Math.sin(Math.PI/6)*f-v[2]*f]);line(svg,o,p,'axis');label(svg,p[0]+4,p[1]-4,t,'small-label')});
+      label(svg,18,402,state.mode==='projection'?'Isometric scale: 0.81 × true length on each axis':'True lengths along the isometric axes','small-label');
     }
     function drawOrtho(g,id,kind){
-      const svg=$(id);clear(svg);const project=kind==='front'?([x,y,z])=>[x,z]:([x,y,z])=>[x,y];
+      const svg=$(id);clear(svg);const project=kind==='front'?([x,y,z])=>[x,z]:kind==='side'?([x,y,z])=>[y,z]:([x,y,z])=>[x,y];
       const pts=g.vertices.map(project),boundsPts=(g.boundsVertices||g.vertices).map(project),xs=boundsPts.map(p=>p[0]),ys=boundsPts.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
       const scale=Math.min(225/Math.max(maxX-minX,1),125/Math.max(maxY-minY,1)),cx=170-(minX+maxX)*scale/2,midY=(minY+maxY)/2,baseY=kind==='top'?108:177;
-      const screen=([x,y])=>[cx+x*scale,baseY-(kind==='front'?y-minY:y-midY)*scale],view=kind==='front'?[0,-1,0]:[0,0,1],visible=visibleEdgeSet(g,view);
+      const screen=([x,y])=>[cx+x*scale,baseY-(kind==='top'?y-midY:y-minY)*scale],view=kind==='front'?[0,-1,0]:kind==='side'?[1,0,0]:[0,0,1],visible=visibleEdgeSet(g,view);
       if(g.spec.sphere){
         const c=screen([0,0]),r=g.x*scale/2;
         svgEl(svg,'circle',{cx:c[0],cy:c[1],r,class:'solid-edge',fill:'none'});
-        label(svg,8,15,kind==='front'?'Front elevation':'Top plan','small-label');
-        label(svg,8,207,kind==='top'?'First-angle: below front view':'XY reference aligned','small-label');
+        label(svg,8,15,kind==='front'?'Front elevation':kind==='side'?'Right-side elevation':'Top plan','small-label');
+        label(svg,8,207,kind==='top'?'First-angle: below front view':kind==='side'?'Side elevation aligned to front':'XY reference aligned','small-label');
         return;
       }
       if(g.spec.hemisphere){
-        const r=g.x*scale/2,base=screen([0,0]);
+        const r=g.x*scale/2,base=screen([0,0]),sweep=state.hemisphereInverted?0:1;
         if(kind==='front'){
-          const d=`M ${base[0]-r} ${base[1]} A ${r} ${r} 0 0 1 ${base[0]+r} ${base[1]} L ${base[0]-r} ${base[1]} Z`;
-          svgEl(svg,'path',{d,class:'solid-edge',fill:'#fff'});
-        }else svgEl(svg,'circle',{cx:base[0],cy:base[1],r,class:'solid-edge',fill:'#fff'});
-        label(svg,8,15,kind==='front'?'Front elevation':'Top plan','small-label');
-        label(svg,8,207,kind==='top'?'First-angle: below front view':'XY reference aligned','small-label');
+          const d=`M ${base[0]-r} ${base[1]} A ${r} ${r} 0 0 ${sweep} ${base[0]+r} ${base[1]} L ${base[0]-r} ${base[1]} Z`;
+          svgEl(svg,'path',{d,class:'solid-edge',fill:'#dbeafe'});
+        }else if(kind==='top')svgEl(svg,'circle',{cx:base[0],cy:base[1],r,class:'solid-edge',fill:state.hemisphereInverted?'#dbeafe':'none'});
+        else{const d=`M ${base[0]-r} ${base[1]} A ${r} ${r} 0 0 ${sweep} ${base[0]+r} ${base[1]} L ${base[0]-r} ${base[1]} Z`;svgEl(svg,'path',{d,class:'solid-edge',fill:'#dbeafe'});}
+        label(svg,8,15,kind==='front'?'Front elevation':kind==='side'?'Right-side elevation':'Top plan','small-label');
+        label(svg,8,207,kind==='top'?'First-angle: below front view':kind==='side'?'Side elevation aligned to front':'XY reference aligned','small-label');
         return;
       }
-      if(g.spec.circular&&!g.spec.compound){
+      if(g.spec.compound&&g.componentDimensions?.some(part=>SOLIDS[part.type]?.circular&&['cylinder','cone','frustum'].includes(part.type))){
+        const offsets=[];let cumulativeZ=0;
+        g.componentDimensions.forEach(part=>{offsets.push(cumulativeZ);cumulativeZ+=part.h;});
+        const roundComponents=new Set(g.componentDimensions.map((part,index)=>SOLIDS[part.type]?.circular&&['cylinder','cone','frustum'].includes(part.type)?index:-1).filter(index=>index>=0));
+        g.edges.forEach(([a,b],edgeIndex)=>{
+          const componentIndex=g.edgeComponentIndices?.[edgeIndex]??0;
+          if(roundComponents.has(componentIndex))return;
+          line(svg,screen(pts[a]),screen(pts[b]),visible.has(a<b?`${a},${b}`:`${b},${a}`)?'solid-edge':'hidden-edge');
+        });
+        g.componentDimensions.forEach((part,index)=>{
+          if(!roundComponents.has(index))return;
+          const offset=offsets[index],r=part.x/2;
+          if(kind==='top'){
+            const center=screen([0,0]),outer=r*scale;
+            svgEl(svg,'circle',{cx:center[0],cy:center[1],r:outer,class:'solid-edge',fill:'none'});
+            if(part.type==='frustum')svgEl(svg,'circle',{cx:center[0],cy:center[1],r:part.y*scale/2,class:'hidden-edge',fill:'none'});
+            line(svg,[center[0]-outer-5,center[1]],[center[0]+outer+5,center[1]],'axis');
+            line(svg,[center[0],center[1]-outer-5],[center[0],center[1]+outer+5],'axis');
+          }else{
+            const centerX=cx,bottomY=baseY-(offset-minY)*scale,topY=baseY-(offset+part.h-minY)*scale;
+            const width=part.x*scale,topWidth=(part.type==='frustum'?part.y:part.x)*scale;
+            if(part.type==='cylinder')svgEl(svg,'rect',{x:centerX-width/2,y:topY,width,height:bottomY-topY,class:'solid-edge',fill:'none'});
+            else if(part.type==='frustum'){
+              line(svg,[centerX-topWidth/2,topY],[centerX+topWidth/2,topY],'solid-edge');
+              line(svg,[centerX-width/2,bottomY],[centerX+width/2,bottomY],'solid-edge');
+              line(svg,[centerX-topWidth/2,topY],[centerX-width/2,bottomY],'solid-edge');
+              line(svg,[centerX+topWidth/2,topY],[centerX+width/2,bottomY],'solid-edge');
+            }else{
+              const apex=[centerX,topY],left=[centerX-width/2,bottomY],right=[centerX+width/2,bottomY];
+              line(svg,apex,left,'solid-edge');line(svg,apex,right,'solid-edge');line(svg,left,right,'solid-edge');
+            }
+            line(svg,[centerX,topY-5],[centerX,bottomY+5],'axis');
+          }
+        });
+        (g.markers||[]).forEach(marker=>{
+          const base=marker.base||marker.center,r=marker.radius;
+          if(marker.type==='hemisphere'&&kind==='front'){
+            const point=screen(project(base)),sweep=marker.inverted?0:1,d=`M ${point[0]-r*scale} ${point[1]} A ${r*scale} ${r*scale} 0 0 ${sweep} ${point[0]+r*scale} ${point[1]} L ${point[0]-r*scale} ${point[1]} Z`;
+            svgEl(svg,'path',{d,class:'solid-edge',fill:'#fff'});
+          }else{
+            const point=screen(project(marker.type==='hemisphere'?base:marker.center));
+            svgEl(svg,'circle',{cx:point[0],cy:point[1],r:r*scale,class:'solid-edge',fill:'#fff'});
+          }
+        });
+        label(svg,8,15,kind==='front'?'Front elevation':kind==='side'?'Right-side elevation':'Top plan','small-label');
+        label(svg,8,207,kind==='top'?'First-angle: below front view':kind==='side'?'Side elevation aligned to front':'XY reference aligned','small-label');
+        return;
+      }
+      if(g.spec.circular&&!g.spec.compound&&!g.spec.hollow){
         if(kind==='top'){
-          const center=screen([0,0]),r=(g.spec.frustum?g.y:g.x)*scale/2;
-          svgEl(svg,'circle',{cx:center[0],cy:center[1],r,class:'solid-edge',fill:'none'});
-          line(svg,[center[0]-r-5,center[1]],[center[0]+r+5,center[1]],'axis');
-          line(svg,[center[0],center[1]-r-5],[center[0],center[1]+r+5],'axis');
+          const center=screen([0,0]),outer=g.x*scale/2,inner=(g.spec.frustum?g.y:g.x)*scale/2;
+          svgEl(svg,'circle',{cx:center[0],cy:center[1],r:outer,class:'solid-edge',fill:'none'});
+          if(g.spec.frustum)svgEl(svg,'circle',{cx:center[0],cy:center[1],r:inner,class:'solid-edge',fill:'none'});
+          line(svg,[center[0]-outer-5,center[1]],[center[0]+outer+5,center[1]],'axis');
+          line(svg,[center[0],center[1]-outer-5],[center[0],center[1]+outer+5],'axis');
         }else{
           const width=g.x*scale,topWidth=(g.spec.frustum?g.y:g.x)*scale,height=g.h*scale,centerX=cx;
           const topY=baseY-height;
@@ -259,52 +549,76 @@
           else{const apex=[centerX,topY],left=[centerX-width/2,baseY],right=[centerX+width/2,baseY];line(svg,apex,left,'solid-edge');line(svg,apex,right,'solid-edge');line(svg,left,right,'solid-edge')}
           line(svg,[centerX,topY-5],[centerX,baseY+5],'axis');
         }
-        label(svg,8,15,kind==='front'?'Front elevation':'Top plan','small-label');
-        label(svg,8,207,kind==='top'?'First-angle: below front view':'XY reference aligned','small-label');
+        label(svg,8,15,kind==='front'?'Front elevation':kind==='side'?'Right-side elevation':'Top plan','small-label');
+        label(svg,8,207,kind==='top'?'First-angle: below front view':kind==='side'?'Side elevation aligned to front':'XY reference aligned','small-label');
         return;
       }
       g.edges.forEach(([a,b])=>line(svg,screen(pts[a]),screen(pts[b]),visible.has(a<b?`${a},${b}`:`${b},${a}`)?'solid-edge':'hidden-edge'));
+      if(g.holeDiameter){
+        const center=screen([0,0]),r=g.holeDiameter/2*scale;
+        if(kind==='top')svgEl(svg,'circle',{cx:center[0],cy:center[1],r,class:'solid-edge',fill:'#fff'});
+        if(kind==='front'){line(svg,[center[0]-r,baseY],[center[0]-r,baseY-g.h*scale],'hidden-edge');line(svg,[center[0]+r,baseY],[center[0]+r,baseY-g.h*scale],'hidden-edge');}
+      }
       (g.markers||[]).forEach(marker=>{
         const base=marker.base||marker.center,r=marker.radius;
         if(marker.type==='hemisphere'&&kind==='front'){
-          const point=screen(project(base)),d=`M ${point[0]-r*scale} ${point[1]} A ${r*scale} ${r*scale} 0 0 1 ${point[0]+r*scale} ${point[1]} L ${point[0]-r*scale} ${point[1]} Z`;
+          const point=screen(project(base)),sweep=marker.inverted?0:1,d=`M ${point[0]-r*scale} ${point[1]} A ${r*scale} ${r*scale} 0 0 ${sweep} ${point[0]+r*scale} ${point[1]} L ${point[0]-r*scale} ${point[1]} Z`;
           svgEl(svg,'path',{d,class:'solid-edge',fill:'#fff'});
         }else{
           const point=screen(project(marker.type==='hemisphere'?base:marker.center));
           svgEl(svg,'circle',{cx:point[0],cy:point[1],r:r*scale,class:'solid-edge',fill:'#fff'});
         }
       });
-      label(svg,8,15,kind==='front'?'Front elevation':'Top plan','small-label');
-      label(svg,8,207,kind==='top'?'First-angle: below front view':'XY reference aligned','small-label');
+      label(svg,8,15,kind==='front'?'Front elevation':kind==='side'?'Right-side elevation':'Top plan','small-label');
+      label(svg,8,207,kind==='top'?'First-angle: below front view':kind==='side'?'Side elevation aligned to front':'XY reference aligned','small-label');
     }
     function updateLessons(g){
-      const f=state.mode==='projection'?'0.816':'1.000';$('viewTitle').textContent=state.mode==='projection'?'Isometric projection':'Isometric view';
-      $('viewSub').textContent=state.mode==='projection'?'Reduced lengths · isometric scale factor 0.816':'Pictorial view · true lengths along the three isometric axes';
-      $('conventionText').textContent=state.mode==='projection'?'Isometric projection uses scale factor 0.816 (approximately 0.8165) on X, Y, and Z. Multiply each true dimension by 0.816 to obtain its projected length.':'An isometric view uses true lengths along the isometric axes. An isometric projection uses the isometric scale factor 0.816. Both use the same 120° axis directions.';
+      const f=state.mode==='projection'?'0.81':'1.00';$('viewTitle').textContent=state.mode==='projection'?'Isometric projection':'Isometric view';
+      $('viewSub').textContent=state.mode==='projection'?'Reduced lengths · isometric scale factor 0.81':'Pictorial view · true lengths along the three isometric axes';
+      $('projectionScaleNotice').classList.toggle('hidden',state.mode!=='projection');
+      $('conventionText').textContent=state.mode==='projection'?'Isometric projection uses scale factor 0.81 on X, Y, and Z. Multiply each true dimension by 0.81 to obtain its projected length.':'An isometric view uses true lengths along the isometric axes. An isometric projection uses the isometric scale factor 0.81. Both use the same 120° axis directions.';
       $('projectionSteps').innerHTML='';[`X and Y axes are 30° to horizontal; Z is vertical.`,`Scale applied: ${f} × true dimensions.`,`First-angle arrangement: top view below front view; align corresponding projectors.`].forEach(t=>{const li=document.createElement('li');li.textContent=t;$('projectionSteps').appendChild(li)});
-      const baseStep=g.baseType==='box'
+      const baseType=g.baseType||g.type;
+      const baseStep=baseType==='box'
         ?`Construct the rectangular prism ${g.x.toFixed(1)} × ${g.y.toFixed(1)} × ${g.h.toFixed(1)} mm in isometric axes.`
-        :`Construct the ${g.n}-sided ${g.baseType.replace(/-/g,' ')} with base side ${g.x.toFixed(1)} mm and height ${g.h.toFixed(1)} mm.`;
-      const steps=g.spec.compound
-        ?[baseStep,`Mark the centre of its top face and place the sphere centre ${g.sphere.radius.toFixed(1)} mm above it.`,`Draw the sphere with diameter ${(g.sphere.radius*2).toFixed(1)} mm; its lowest point touches the prism's top face.`]
+        :`Construct the ${g.n}-sided ${baseType.replace(/-/g,' ')} with base side ${g.x.toFixed(1)} mm and height ${g.h.toFixed(1)} mm.`;
+      const steps=g.orientation==='resting-rectangular-face'
+        ?[`Set out the ${g.n}-sided end face with side ${g.x.toFixed(1)} mm in the vertical front plane.`,`Orient the prism so one rectangular lateral face rests on HP and the end faces are parallel to VP.`,`Project the prism along its ${g.axisLength.toFixed(1)} mm horizontal axis; darken visible edges and dash hidden edges.`]
+        :g.spec.compound
+        ?g.componentDimensions.map((p,i)=>p.type==='frustum'
+          ?'Construct '+g.componentNames[i]+' with base diameter '+p.x.toFixed(1)+' mm, top diameter '+p.y.toFixed(1)+' mm and height '+p.h.toFixed(1)+' mm at the centre of the supporting solid.'
+          :p.type==='square-pyramid-frustum'||p.type==='polygon-pyramid-frustum'
+          ?'Construct '+g.componentNames[i]+' with '+(p.n||4)+'-sided base, bottom side '+p.x.toFixed(1)+' mm, top side '+p.y.toFixed(1)+' mm and height '+p.h.toFixed(1)+' mm.'
+          :p.type==='box'
+          ?'Construct '+g.componentNames[i]+' with rectangular base '+p.x.toFixed(1)+' × '+p.y.toFixed(1)+' mm and thickness '+p.h.toFixed(1)+' mm.'
+          :p.type==='cube'
+          ?'Construct '+g.componentNames[i]+' with equal edges of '+p.x.toFixed(1)+' mm.'
+          :p.type==='sphere'||p.type==='hemisphere'
+          ?'Place '+g.componentNames[i]+' of diameter '+p.x.toFixed(1)+' mm centrally at its specified level.'
+          :'Construct '+g.componentNames[i]+' with base side/diameter '+p.x.toFixed(1)+' mm and height '+p.h.toFixed(1)+' mm at its stated level.')
         :g.spec.sphere
-        ?[`Mark the centre and construct a circle of diameter ${g.x.toFixed(1)} mm.`,`For isometric projection use the isometric scale: projected diameter = ${(g.x*.81649658).toFixed(2)} mm.`,`The front and top orthographic views of a sphere are equal circles.`]
+        ?[`Mark the centre and construct a circle of diameter ${g.x.toFixed(1)} mm.`,`For isometric projection use the isometric scale: projected diameter = ${(g.x*.81).toFixed(2)} mm.`,`The front and top orthographic views of a sphere are equal circles.`]
         :g.spec.circular
         ?[`Set out the isometric axes; mark diameter ${g.x.toFixed(1)} mm and height ${g.h.toFixed(1)} mm.`,'Construct circular ends as isometric ellipses; use a four-centre construction or ellipse template.',g.type==='cone'?'Locate the apex on the vertical axis and draw the tangent generators.':'Draw the second ellipse and join the visible tangent generators.']
         :g.spec.kind==='pyramid'
         ?[`Draw the ${g.n}-sided base in isometric axes using side ${g.x.toFixed(1)} mm.`,`Locate the apex ${g.h.toFixed(1)} mm above the base centre on the vertical axis.`,'Join the apex to base corners; darken visible edges and dash hidden edges if required.']
         :[`Draw the base polygon with side/length ${g.x.toFixed(1)} mm on the isometric plane.`,`Project each base corner vertically by ${g.h.toFixed(1)} mm and join corresponding corners.`,'Complete the top face, darken visible outlines, and use dashed hidden edges where needed.'];
+      if(g.spec.hemisphere)steps.splice(0,steps.length,'Draw the circular face with diameter '+g.x.toFixed(1)+' mm.','Construct the semicircular front elevation with radius '+(g.x/2).toFixed(1)+' mm, opening '+(state.hemisphereInverted?'downward':'upward')+' according to the stated orientation.','Shade only the visible curved surface; keep the opposite surface hidden.');
+      if(g.type==='frustum')steps.splice(0,steps.length,'Draw the base isometric circle as an ellipse using base diameter '+g.x.toFixed(1)+' mm.','On a parallel plane '+g.h.toFixed(1)+' mm above the base, draw the smaller top ellipse using diameter '+g.y.toFixed(1)+' mm.','Keep both ellipses concentric and join corresponding tangent points with straight generators.','For isometric projection, apply 0.81 to the axial height and ellipse construction dimensions; the sphere outline remains a true circle.');
+      if(g.type==='square-pyramid-frustum'||g.type==='polygon-pyramid-frustum')steps.splice(0,steps.length,'Construct the '+g.n+'-sided base of side '+g.x.toFixed(1)+' mm on the isometric axes.','At height '+g.h.toFixed(1)+' mm, construct a parallel '+g.n+'-sided top face of side '+g.y.toFixed(1)+' mm, centred above the base.','Join corresponding base and top corners to form the sloping faces.','Darken visible edges and show hidden edges dashed where required.');
+      if(g.type==='hollow-rod')steps.splice(0,steps.length,'Draw the outer circular end with diameter '+g.x.toFixed(1)+' mm.','Draw the centered square axial opening with side '+g.y.toFixed(1)+' mm.','Project both openings along the '+g.h.toFixed(1)+' mm horizontal axis and show the bore walls.');
       $('constructionSteps').innerHTML='';steps.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('constructionSteps').appendChild(li)});
       $('checkpoint').textContent=g.spec.compound
-        ?'The sphere is centered on the prism top face; check that the front and top projections share the same centreline.'
+        ?'Stack order from bottom to top: '+g.componentNames.join(' then ')+'. Check that all component axes and centres align.'
         :g.spec.sphere
-        ?'A sphere has the same circular outline in all three orthographic views.'
+        ?'A sphere has the same circular outline in both displayed orthographic views.'
         :`Model: ${g.type.replace(/-/g,' ')} · ${g.n} base sides where applicable. Check corresponding corners in the front and top views.`;
     }
     function render(){
       try{const g=makeGeometry();drawIso(g);drawOrtho(g,'front','front');drawOrtho(g,'top','top');updateLessons(g);
+        if(g.spec.hemisphere)$('checkpoint').textContent=state.hemisphereInverted?'The circular face is upward; the curved surface extends below it. The front elevation shows the semicircle below the circular face.':'The circular face is downward; the curved surface extends above it. The front elevation shows the semicircle above the circular face.';
         $('status').textContent=g.spec.compound
-          ?`Generated a sphere of diameter ${(g.sphere.radius*2).toFixed(1)} mm centered on a ${g.baseType.replace(/-/g,' ')}.`
+          ?'Generated stacked solids: '+g.componentNames.join(' on ')+'.'
           :g.spec.sphere
           ?`Generated a sphere of diameter ${g.x.toFixed(1)} mm. Confirm the isometric convention and projection scale below.`
           :g.type==='box'
@@ -312,6 +626,9 @@
           :g.type==='cube'
           ?`Generated cube with side ${g.x.toFixed(1)} mm. Confirm the position and orientation stated in your question.`
           :`${g.type==='cylinder'||g.type==='cone'?'Generated '+g.type+' of diameter '+g.x.toFixed(1)+' mm':'Generated '+g.type.replace(/-/g,' ')+ ' with '+g.n+' base sides of '+g.x.toFixed(1)+' mm'} and height ${g.h.toFixed(1)} mm. Confirm the position and orientation stated in your question.`;
+        if(g.spec.hemisphere)$('status').textContent='Generated a hemisphere with diameter '+g.x.toFixed(1)+' mm and height '+g.h.toFixed(1)+' mm.';
+        if(g.type==='frustum')$('status').textContent='Generated a frustum with base diameter '+g.x.toFixed(1)+' mm, top diameter '+g.y.toFixed(1)+' mm, and height '+g.h.toFixed(1)+' mm.';
+        if(g.type==='hollow-rod')$('status').textContent='Generated a horizontal hollow rod with a square axial hole.';
         return true;
       }catch(error){clearDrawings();$('status').textContent=error.message;return false}
     }
@@ -319,12 +636,18 @@
       ['iso','front','top'].forEach(id=>clear($(id)));
       $('viewTitle').textContent='No drawing generated';
       $('viewSub').textContent='Resolve the question details before generating a result.';
+      $('projectionScaleNotice').classList.add('hidden');
       $('projectionSteps').innerHTML='';
       $('constructionSteps').innerHTML='';
       $('checkpoint').textContent='No result is available for the current question.';
     }
     function normalizedQuestion(value){
       return value.toLowerCase().replace(/[−–—]/g,'-')
+        .replace(/\u00d7/g,'x')
+        .replace(/\bhemispherical\b/g,'hemisphere')
+        .replace(/\bsquire\s+pyramid\b/g,'square pyramid')
+        .replace(/\bsquare\s+pyram[id]\b/g,'square pyramid')
+        .replace(/\brectangular\s+parallelepiped\b/g,'rectangular block')
         .replace(/([a-z])-([a-z])/g,'$1 $2')
         .replace(/\bhorizontal plane\b/g,'hp').replace(/\bvertical plane\b/g,'vp')
         .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*[- ]?\s*sided\b/g,(_,word)=>`${{one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12}[word]}-sided`);
@@ -334,7 +657,13 @@
       const shapes='triangular|square|quadrangular|quadrilateral|pentagonal|hexagonal|heptagonal|octagonal|nonagonal|decagonal|hendecagonal|undecagonal|dodecagonal';
       const sideMatch=text.match(/\b(\d+)\s*[- ]\s*sided\b/),polygonMatch=text.match(new RegExp(`\\b(${shapes})\\s+(?:based\\s+)?(?:right\\s+)?(prism|pyramid)\\b|\\b(prism|pyramid)\\s+(?:with|having|of)\\s+(?:a\\s+)?(${shapes})\\s+base\\b|\\b(prism|pyramid)\\b.{0,24}\\bbase\\s+(?:is\\s+)?(${shapes})\\b`));
       if(/\bcube\b/.test(text))return{type:'cube'};
+      if(/\bhollow\s+(?:cylindrical\s+)?rod\b|\bhollow\s+cylinder\b|\bcylindrical\s+rod\b(?=[^.;]{0,180}\bsquare\s+hole\b)/.test(text))return{type:'hollow-rod'};
+      if(/\bcylindrical\s+rod\b/.test(text))return{type:'cylinder'};
+      if(/\bhemisphere\b/.test(text))return{type:'hemisphere'};
       if(/\bsphere\b/.test(text))return{type:'sphere'};
+      const pyramidFrustum=text.match(new RegExp('\\bfrustum\\s+of\\s+(?:a\\s+)?('+shapes+')\\s+pyramid\\b|\\b('+shapes+')\\s+pyramid\\s+frustum\\b'));
+      if(pyramidFrustum){const shape=pyramidFrustum[1]||pyramidFrustum[2],n=sideWords[shape];return n===4?{type:'square-pyramid-frustum',n:4}:{type:'polygon-pyramid-frustum',n};}
+      if(/\bfrustum\b|\bfrustrum\b|\bconical\s+frustum\b/.test(text))return{type:'frustum'};
       if(/\bcylinder\b/.test(text))return{type:'cylinder'};
       if(/\bcone\b/.test(text))return{type:'cone'};
       if(/\b(?:cuboid|rectangular\s+prism|rectangular\s+block|rectangular\s+parallelepiped)\b|\bprism\s+with\s+(?:a\s+)?rectangular\s+base\b/.test(text))return{type:'box'};
@@ -374,6 +703,214 @@
       if(base.type!=='box'&&!base.type.endsWith('-prism'))return{error:'The current combination solver supports a sphere centered on a rectangular or polygonal prism.'};
       return{baseType:base.type,n:base.n};
     }
+    function identifyStack(text){
+      const patterns=[
+        {type:'polygon-pyramid-frustum',re:/\bfrustum\s+of\s+(?:a\s+)?(?:triangular|square|quadrangular|pentagonal|hexagonal|heptagonal|octagonal|regular)\s+pyramid\b|\b(?:triangular|square|quadrangular|pentagonal|hexagonal|heptagonal|octagonal|regular)\s+pyramid\s+frustum\b/g},
+        {type:'hemisphere',re:/\bhemisphere\b/g},
+        {type:'sphere',re:/\bsphere\b/g},
+        {type:'frustum',re:/\bconical\s+frustum\b|\bfrustum\s+of\s+(?:a\s+)?cone\b/g},
+        {type:'cylinder',re:/\bcylinder(?:\s+(?:slab|block))?\b|\bcylindrical\s+(?:block|rod|slab|shank)\b/g},
+        {type:'cone',re:/\bcone\b/g},
+        {type:'cube',re:/\bcube\b/g},
+        {type:'pyramid',re:/\b(?:square|pentagonal|hexagonal|triangular|regular)\s+pyramid\b/g},
+        {type:'prism',re:/\b(?:square|rectangular|triangular|pentagonal|hexagonal|heptagonal|octagonal|regular)\s+prism\b|\b(?:triangular|pentagonal|hexagonal|heptagonal|octagonal)\s+(?:slab|block)\b/g},
+        {type:'box',re:/\b(?:cuboid|square|rectangular)\s+(?:block|plate|slab)\b|\bcuboid\b/g}
+      ];
+      const matches=[];
+      patterns.forEach(pattern=>{
+        let match;
+        while((match=pattern.re.exec(text))!==null){
+          const candidate={type:pattern.type,label:match[0],start:match.index,end:match.index+match[0].length};
+          if(pattern.type==='polygon-pyramid-frustum'||pattern.type==='pyramid')candidate.n=/\bsquare\b/.test(match[0])?4:/\bpentagonal\b/.test(match[0])?5:/\bhexagonal\b/.test(match[0])?6:/\bheptagonal\b/.test(match[0])?7:/\boctagonal\b/.test(match[0])?8:/\btriangular\b/.test(match[0])?3:6;
+          else if(pattern.type==='prism')candidate.n=/\bsquare\b/.test(match[0])?4:/\btriangular\b/.test(match[0])?3:/\bpentagonal\b/.test(match[0])?5:/\bhexagonal\b/.test(match[0])?6:/\bheptagonal\b/.test(match[0])?7:/\boctagonal\b/.test(match[0])?8:6;
+          matches.push(candidate);
+        }
+      });
+      matches.sort((a,b)=>a.start-b.start||b.end-a.end);
+      const entities=[];
+      matches.forEach(candidate=>{
+        if(entities.some(item=>candidate.start>=item.start&&candidate.start<item.end))return;
+        const referencePrefix=text.slice(Math.max(0,candidate.start-34),candidate.start);
+        // "the cube", "the pyramid", and "the square block" usually refer back
+        // to an already introduced component rather than adding a new one.
+        if(entities.some(item=>item.type===candidate.type&&/(?:of|the|its|on|top of|same)\s+(?:the\s+)?$/i.test(referencePrefix)))return;
+        if(candidate.type==='box'&&entities.some(item=>item.type==='cylinder'&&candidate.start>=item.start&&candidate.start<item.end))return;
+        entities.push(candidate);
+      });
+      if(entities.length<2)return null;
+      if(!/\b(?:rests?|resting|surmounted|surmounting|over|placed|on|on\s+top|atop|stacked|topped|mounted|positioned|sits?|sitting|above)\b/.test(text)&&! /\s+\+\s+/.test(text))return null;
+      if(/\b(?:eccentric(?:ally)?|off[- ]?cent(?:re|er)|offset|displaced|not\s+centrally|not\s+concentric|axis\s+inclined|inclined\s+axis|tilted|oblique|edge\s+resting|corner\s+resting|lying\s+on\s+(?:its\s+)?(?:side|edge|face))\b/.test(text))return{error:'This combination is not coaxial or is in an inclined/offset position. The current combination engine only draws centred, vertical-axis arrangements; no substitute drawing was generated.'};
+
+      const unit='(mm|millimet(?:er|re)s?|cm|centimet(?:er|re)s?|m|met(?:er|re)s?)?';
+      const number='(\\d+(?:\\.\\d+)?)\\s*'+unit;
+      const convert=(value,u)=>Number(value)*(String(u||'mm').toLowerCase().startsWith('cm')||String(u||'').toLowerCase().startsWith('centi')?10:String(u||'').toLowerCase()==='m'||String(u||'').toLowerCase().startsWith('met')?1000:1);
+      const pairValues=chunk=>{
+        const match=chunk.match(new RegExp(number+'\\s*(?:x|×|by)\\s*'+number,'i'));
+        return match?[convert(match[1],match[2]),convert(match[3],match[4])]:null;
+      };
+      const tripleValues=chunk=>{
+        const match=chunk.match(new RegExp(number+'\\s*(?:x|×|by)\\s*'+number+'\\s*(?:x|×|by)\\s*'+number,'i'));
+        return match?[convert(match[1],match[2]),convert(match[3],match[4]),convert(match[5],match[6])]:null;
+      };
+      // Find dimension-bearing mentions, including later references such as
+      // "the pyramid has ..." after the arrangement has already been described.
+      const aliasPatterns=[
+        {type:'polygon-pyramid-frustum',re:/\bfrustum\s+of\s+(?:a\s+)?(?:triangular|square|quadrangular|pentagonal|hexagonal|heptagonal|octagonal|regular)\s+pyramid\b|\b(?:triangular|square|quadrangular|pentagonal|hexagonal|heptagonal|octagonal|regular)\s+pyramid\s+frustum\b/g},
+        {type:'hemisphere',re:/\bhemisphere\b/g},
+        {type:'sphere',re:/\bsphere\b/g},
+        {type:'frustum',re:/\b(?:conical\s+frustum|frustum\s+of\s+(?:a\s+)?cone)\b/g},
+        {type:'cylinder',re:/\b(?:cylinder|cylindrical)(?:\s+(?:slab|block|rod|shank))?\b/g},
+        {type:'cone',re:/\bcone\b/g},
+        {type:'cube',re:/\bcube\b/g},
+        {type:'pyramid',re:/\b(?:square|pentagonal|hexagonal|triangular|regular)\s+pyramid\b|\bpyramid\b/g},
+        {type:'prism',re:/\b(?:square|rectangular|triangular|pentagonal|hexagonal|heptagonal|octagonal|regular)\s+prism\b|\b(?:triangular|pentagonal|hexagonal|heptagonal|octagonal)\s+(?:slab|block)\b/g},
+        {type:'box',re:/\b(?:cuboid|square|rectangular)\s+(?:block|plate|slab)\b|\bcuboid\b/g}
+      ];
+      const mentions=[];
+      aliasPatterns.forEach(pattern=>{
+        let match;
+        while((match=pattern.re.exec(text))!==null){
+          if((pattern.type==='pyramid'||pattern.type==='cone')&&/\bfrustum\s+of\s+(?:a\s+)?$/.test(text.slice(Math.max(0,match.index-28),match.index)))continue;
+          const mention={type:pattern.type,start:match.index,end:match.index+match[0].length};
+          if(pattern.type==='polygon-pyramid-frustum')mention.n=/\bsquare\b/.test(match[0])?4:/\bpentagonal\b/.test(match[0])?5:/\bhexagonal\b/.test(match[0])?6:/\bheptagonal\b/.test(match[0])?7:/\boctagonal\b/.test(match[0])?8:/\btriangular\b/.test(match[0])?3:6;
+          mentions.push(mention);
+        }
+      });
+      mentions.sort((a,b)=>a.start-b.start||b.end-a.end);
+      const uniqueMentions=mentions.filter((m,i)=>!mentions.slice(0,i).some(p=>m.type===p.type&&m.start>=p.start&&m.start<p.end));
+
+      const parts=[];
+      for(let i=0;i<entities.length;i++){
+        const entity=entities[i];
+        const segmentEnd=entities[i+1]?.start??text.length;
+        const chunk=text.slice(entity.start,segmentEnd);
+        const sameTypeEntities=entities.filter(item=>item.type===entity.type);
+        const sameTypeOrdinal=sameTypeEntities.indexOf(entity);
+        const sameTypeMentions=uniqueMentions.filter(m=>m.type===entity.type);
+        // KTU questions often name all components first, then state each size in
+        // a second sentence (for example: "the pyramid has ...; the cylinder
+        // has ...; the square block has ..."). Use every later repeat of this
+        // component name as a dimension window instead of stopping at the next
+        // component in the arrangement sentence. For repeated identical solids,
+        // distribute repeated mentions in their original component order.
+        const assignedMentions=sameTypeEntities.length>1
+          ?sameTypeMentions.filter((m,index)=>index%sameTypeEntities.length===sameTypeOrdinal)
+          :sameTypeMentions;
+        const mentionChunks=assignedMentions.map(mention=>{
+          const next=uniqueMentions.filter(other=>other.start>mention.start).sort((a,b)=>a.start-b.start)[0];
+          return text.slice(mention.start,Math.min(next?.start??text.length,mention.start+260));
+        });
+        // Prefer local dimension-bearing mentions, while retaining the original
+        // entity chunk as a fallback for concise questions.
+        const sources=[...mentionChunks,chunk].filter(Boolean);
+        const firstValue=reader=>{
+          for(const source of sources){const value=reader(source);if(value!==null&&value!==undefined)return value;}
+          return null;
+        };
+        const triple=firstValue(tripleValues);
+        const pair=firstValue(pairValues);
+        const diameter=firstValue(source=>findMeasure(source,'(?:bottom|base)(?:\\s+base)?\\s+(?:diameter|dia\\.?|ø)','(?:bottom|base)(?:\\s+base)?\\s+(?:diameter|dia\\.?|ø)')||findMeasure(source,'(?:base\\s+)?(?:diameter|dia\\.?|ø)','(?:base\\s+)?(?:diameter|dia\\.?|ø)'));
+        const radius=firstValue(findRadiusMeasure);
+        const side=firstValue(source=>findMeasure(source,'(?:side\\s+of\\s+(?:the\\s+)?base|base\\s+(?:side|edge)|(?:base\\s+)?(?:side|edge))','(?:side\\s+of\\s+(?:the\\s+)?base|base\\s+(?:side|edge)|(?:base\\s+)?(?:side|edge))'))
+          ??firstValue(source=>findMeasure(source,'(?:side|edge)','(?:side|edge)'));
+        const bottomSideAtBase=firstValue(source=>findMeasure(source,null,'(?:side|edge)s?\\s+(?:at|on)\\s+(?:the\\s+)?(?:bottom|base)')||findMeasure(source,'(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)','(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)'));
+        const topSideAtTop=firstValue(source=>findMeasure(source,null,'(?:side|edge)s?\\s+(?:at|on)\\s+(?:the\\s+)?(?:top|upper)')||findMeasure(source,'(?:top|upper)(?:\\s+base)?(?:\\s+face)?\\s+(?:side|edge)','(?:top|upper)(?:\\s+base)?(?:\\s+face)?\\s+(?:side|edge)')||findMeasure(source,'(?:top\\s+base|top|upper)','(?:top\\s+base|top|upper)'));
+        const topSide=topSideAtTop||firstValue(source=>findMeasure(source,'(?:top|upper)(?:\\s+base)?(?:\\s+face)?\\s+(?:side|edge)','(?:top|upper)(?:\\s+base)?(?:\\s+face)?\\s+(?:side|edge)')||findMeasure(source,'(?:top\\s+base|top|upper)','(?:top\\s+base|top|upper)'));
+        const height=firstValue(source=>findMeasure(source,'(?:axis(?:\\s+length)?|height|altitude|thickness|thick|high)','(?:axis(?:\\s+length)?|height|altitude|thickness|thick|high)'))
+          ??firstValue(source=>findMeasure(source,null,'(?:long\\s+)?axis'));
+        let part;
+        if(entity.type==='hemisphere'){
+          const d=diameter||(radius?2*radius:null);
+          part=d?{type:'hemisphere',x:d,y:d,h:d/2}:null;
+          if(part)part.inverted=/\bcircular\s+face\b[^.;]{0,70}\b(?:up|upward|upwards)\b|\bcurved\s+surface\b[^.;]{0,70}\btouch(?:es|ing)\b|\bcircular\s+face\s+of\s+(?:(?:a|the)\s+)?hemisphere\b|\bbase\s+of\s+(?:the\s+)?pyramid\b[^.;]{0,70}\bhemisphere\b/i.test(text);
+        }else if(entity.type==='sphere'){
+          const d=diameter||(radius?2*radius:null);
+          part=d?{type:'sphere',x:d,y:d,h:d}:null;
+        }else if(entity.type==='frustum'){
+          const baseD=firstValue(source=>findMeasure(source,'(?:bottom|base)(?:\\s+base)?\\s+(?:diameter|dia\\.?|ø)','(?:bottom|base)(?:\\s+base)?\\s+(?:diameter|dia\\.?|ø)'))||diameter||(radius?2*radius:null);
+          const topD=firstValue(source=>findMeasure(source,'(?:top|upper)\\s+(?:base\\s+)?(?:diameter|dia\\.?|ø)','(?:top|upper)\\s+(?:base\\s+)?(?:diameter|dia\\.?|ø)'));
+          part=baseD&&topD&&height?{type:'frustum',x:baseD,y:topD,h:height}:null;
+          if(part&&!(topD<baseD))return{error:'For a conical frustum, state a top diameter smaller than its base diameter.'};
+        }else if(entity.type==='cylinder'||entity.type==='cone'){
+          // A compact form such as "40m" is a common typing omission for
+          // "40mm" in otherwise millimetre-based EG questions. Only repair the
+          // no-space form when the same question clearly uses mm elsewhere;
+          // a spaced "40 m" remains a genuine metre measurement.
+          const compactMeter=sources.map(source=>source.match(/(?:diameter|dia\.?|ø)\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)m\b/i)).find(Boolean);
+          const compactMmTypo=!!(compactMeter&&/\bmm\b/i.test(text));
+          const d=compactMmTypo?Number(compactMeter[1]):diameter||(radius?2*radius:null);
+          part=d&&height?{type:entity.type,x:d,y:d,h:height}:null;
+          if(part&&compactMmTypo)part.assumptionNote=`The compact diameter entry “${compactMeter[1]}m” was interpreted as ${compactMeter[1]} mm because the other dimensions are given in mm`;
+        }else if(entity.type==='cube'){
+          const s=side||pair?.[0]||firstValue(source=>findMeasure(source,'(?:dimension|side|edge)','(?:dimension|side|edge)'));
+          part=s?{type:'cube',x:s,y:s,h:s,n:4}:null;
+        }else if(entity.type==='pyramid'){
+          const n=entity.n,s=side||pair?.[0]||firstValue(source=>findMeasure(source,'(?:dimension|base)','(?:dimension|base)'));
+          part=s&&height?{type:'regular-pyramid',x:s,y:s,h:height,n}:null;
+          if(part)part.edgeAngleDeg=/\b(?:edges?|sides?)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?vp\b/.test(text)?90:/\b(?:edges?|sides?)\b[^.;]{0,100}\bparallel\s+to\s+(?:the\s+)?vp\b/.test(text)?0:0;
+        }else if(entity.type==='prism'){
+          const s=side||pair?.[0]||firstValue(source=>findMeasure(source,'(?:dimension|base)','(?:dimension|base)'));
+          const n=entity.n;
+          part=s&&height?{type:'regular-prism',x:s,y:s,h:height,n,edgeAngleDeg:/\b(?:edges?|sides?)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?vp\b/.test(text)?90:/\b(?:edges?|sides?)\b[^.;]{0,100}\bparallel\s+to\s+(?:the\s+)?vp\b/.test(text)?0:0}:null;
+        }else if(entity.type==='polygon-pyramid-frustum'){
+          const bottom=bottomSideAtBase||firstValue(source=>findMeasure(source,'(?:bottom|base)(?:\\s+base)?','(?:bottom|base)(?:\\s+base)?')||findMeasure(source,null,'(?:bottom|base)(?:\\s+base)?')||findMeasure(source,'(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)','(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)'))||side;
+          const top=topSideAtTop||firstValue(source=>findMeasure(source,'(?:top|upper)(?:\\s+base)?','(?:top|upper)(?:\\s+base)?')||findMeasure(source,null,'(?:top|upper)(?:\\s+base)?'))||topSide;
+          const n=entity.n||6;
+          part=bottom&&top&&height?{type:n===4?'square-pyramid-frustum':'polygon-pyramid-frustum',x:bottom,y:top,h:height,n}:null;
+        }else if(entity.type==='square-pyramid-frustum'){
+          const bottom=bottomSideAtBase||firstValue(source=>findMeasure(source,'(?:bottom|base)(?:\\s+base)?','(?:bottom|base)(?:\\s+base)?')||findMeasure(source,null,'(?:bottom|base)(?:\\s+base)?'))||side;
+          const top=topSideAtTop||firstValue(source=>findMeasure(source,'(?:top|upper)(?:\\s+base)?','(?:top|upper)(?:\\s+base)?')||findMeasure(source,null,'(?:top|upper)(?:\\s+base)?'))||topSide;
+          part=bottom&&top&&height?{type:'square-pyramid-frustum',x:bottom,y:top,h:height,n:4}:null;
+        }else{
+          const x=triple?.[0]||pair?.[0]||side||firstValue(source=>findMeasure(source,'(?:base\\s+dimension|dimension|length|base)','(?:base\\s+dimension|dimension|length|base)'));
+          let y=triple?.[1]||pair?.[1]||firstValue(source=>findMeasure(source,'(?:width|breadth)','(?:width|breadth)'))||x;
+          let baseX=x,baseY=y,orientationNote='';
+          if(x&&y&&/\bshorter\s+edge\s+parallel\s+to\s+(?:the\s+)?vp\b/.test(text)&&x>y){baseX=y;baseY=x;orientationNote='The shorter base edge is aligned parallel to VP.';}
+          const boxHeight=triple?.[2]||height;
+          part=baseX&&baseY&&boxHeight?{type:'box',x:baseX,y:baseY,h:boxHeight,n:4,orientationNote}:null;
+        }
+        if(!part)return{error:`I recognised ${entity.label}, but could not reliably match all of its dimensions. Check that its own base size and height or thickness are stated.`};
+        part.label=entity.label;
+        parts.push(part);
+      }
+      const baseFirst=/\bsurmounted\s+by\b/i.test(text)
+        ||/\bfrom\s+bottom\s+to\s+top\b/i.test(text)
+        ||/\s+\+\s+/.test(text)
+        ||/\b(?:are|is)\s+stacked\b/i.test(text)
+        ||/\bwith\b.{0,180}\b(?:placed|mounted|positioned|resting)?\s*(?:above|over|on\s+top\s+of)\s+(?:it|the\s+(?:base|first|supporting\s+solid))\b/i.test(text)
+        ||/\b(?:below|beneath|under)\b.{0,80}\b(?:it|the\s+(?:base|first|supporting\s+solid))\b/i.test(text)
+        ||(entities[0].type==='box'&&entities[entities.length-1].type==='cone'&&/\bover\s+(?:the\s+)?(?:rectangular\s+)?slab\b/i.test(text));
+      if(!baseFirst)parts.reverse();
+      // Resolve a three-component chain stated in separate clauses.
+      if(parts.length===3&&parts.some(p=>p.type==='frustum')&&parts.some(p=>p.type==='sphere')&&parts.some(p=>p.type==='cylinder')&&
+        /\bfrustum\b[^.;]{0,110}\bsurmounted\s+by\s+(?:a\s+)?sphere\b/i.test(text)&&
+        /\bfrustum\b[^.;]{0,180}\bplaced\s+over\s+(?:a\s+)?cylindrical\s+(?:slab|block)\b/i.test(text)){
+        const rank={cylinder:0,frustum:1,sphere:2};parts.sort((a,b)=>rank[a.type]-rank[b.type]);
+      }
+      return{parts};
+    }
+    function renderStackQuestion(stack,text){
+      if(stack.error){clearDrawings();$('status').textContent=stack.error;$('readbackText').textContent=stack.error;return}
+      state.composition=stack.parts;state.orientation=null;state.holeDiameter=0;
+      state.type=stack.parts[0].type;
+      state.x=stack.parts[0].x;state.y=stack.parts[0].y;state.h=stack.parts.reduce((sum,part)=>sum+part.h,0);
+      state.n=stack.parts[0].n||SOLIDS[state.type].sides;
+      state.mode=drawingMode(text);
+      if(!render())return;
+      const names=stack.parts.map(part=>part.label||part.type.replace(/-/g,' '));
+      $('status').textContent='Recognized and drew the stacked solids from bottom to top: '+names.join(' → ')+'. Check each component size and its order.';
+      const dimensions=stack.parts.map((part,index)=>{
+        const size=part.type==='box'?part.x.toFixed(1)+' by '+part.y.toFixed(1)+' mm base'
+          :part.type==='cube'? 'side '+part.x.toFixed(1)+' mm'
+          :part.type==='frustum'?'base diameter '+part.x.toFixed(1)+' mm, top diameter '+part.y.toFixed(1)+' mm'
+          :part.type==='square-pyramid-frustum'||part.type==='polygon-pyramid-frustum'?'bottom side '+part.x.toFixed(1)+' mm, top side '+part.y.toFixed(1)+' mm'
+          :part.type.includes('pyramid')||part.type.includes('prism')?part.x.toFixed(1)+' mm base side'
+          :part.type==='sphere'||part.type==='hemisphere'?part.x.toFixed(1)+' mm diameter'
+          :'diameter '+part.x.toFixed(1)+' mm';
+        return names[index]+': '+size+', height '+part.h.toFixed(1)+' mm'+(part.edgeAngleDeg===90?'; one base edge perpendicular to VP':'')+(part.inverted?' (flat circular face up)':'')+(part.assumptionNote?'; '+part.assumptionNote:'')+(part.orientationNote?'; '+part.orientationNote:'');
+      }).join('; ');
+      $('readbackText').textContent='Stack order from bottom to top: '+names.join(' → ')+'. '+dimensions+'. Drawing: '+(state.mode==='projection'?'isometric projection with 0.81 scale':'isometric view with true lengths')+', plus front and top first-angle views. This result assumes the components share a common vertical centreline and are placed in the stated bottom-to-top order.';
+    }
     function dimensionValue(match){
       if(!match)return null;
       const value=Number(match[1]),unit=(match[2]||'mm').toLowerCase();
@@ -384,37 +921,120 @@
       const unit=match=>{if(!match)return null;const u=(match[2]||'mm').toLowerCase();return Number(match[1])*(u.startsWith('cm')||u.startsWith('centi')?10:u==='m'||u.startsWith('met')?1000:1)};
       let match=before&&text.match(new RegExp(before+'\\s*(?:length\\s*)?(?:of(?:\\s+(?:the\\s+)?(?:base\\s*)?)?|is|=|equal\\s+to)?\\s*'+number,'i'));
       if(match)return unit(match);
+      // Also recognise dimensions written before their descriptor: "75 mm in diameter".
+      if(before){
+        match=text.match(new RegExp(number+'\\s*(?:in\\s+)?(?:the\\s+)?(?:'+before+')\\b','i'));
+        if(match)return unit(match);
+      }
       match=after&&text.match(new RegExp(number+'\\s*(?:'+after+')\\b','i'));
       return unit(match);
     }
+    function findRadiusMeasure(text){
+      const named=findMeasure(text,'(?:base\\s+)?radius','(?:base\\s+)?radius');
+      if(named!==null&&named!==undefined)return named;
+      const shorthand=text.match(/\bR\s*=?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i);
+      return shorthand?dimensionValue(shorthand):null;
+    }
+    function drawingMode(text){
+      const selected=$('modeChoice')?.value||'auto';
+      if(selected==='view'||selected==='projection')return selected;
+      return /\bisometric\s+projections?\b/.test(text)?'projection':'view';
+    }
+    function identifyHoleQuestion(text){
+      if(/\bhollow\s+(?:cylindrical\s+)?rod\b|\bhollow\s+cylinder\b/.test(text))return null;
+      if(!/\b(?:through[- ]?hole|hole)\b/.test(text)||!/\b(?:drilled|bore|hole|opening)\b/.test(text))return null;
+      if(!/\b(?:concentrically|concentric|centrally)\b/.test(text))return{error:'The through-hole is not stated as concentric. An offset hole needs its centre position, so no guessed drawing was made.'};
+      const solid=identifySolid(text);
+      if(!solid||!['tri-prism','pent-prism','hex-prism','regular-prism','box'].includes(solid.type))return{error:'A concentric through-hole is currently supported for a rectangular or regular polygonal prism. Please state the prism base shape.'};
+      const height=findMeasure(text,'(?:height|thickness|axis(?:\s+length)?|length)','(?:height|thickness|axis(?:\s+length)?|length)');
+      const diameter=findMeasure(text,'(?:hole\s+)?(?:diameter|dia\.?|ø)','(?:hole\s+)?(?:diameter|dia\.?|ø)');
+      if(solid.type==='box'){
+        const length=findMeasure(text,'(?:length|long)','(?:length|long)')||findMeasure(text,'base','base');
+        const width=findMeasure(text,'(?:width|breadth|wide)','(?:width|breadth|wide)');
+        if(!(length>0&&width>0&&height>0&&diameter>0))return{error:'For a through-hole in a rectangular block, state its length, width, height and hole diameter.'};
+        if(diameter>=Math.min(length,width)*.95)return{error:'The stated hole is too large for the rectangular block footprint. Check the dimensions.'};
+        return{type:'box',n:4,side:length,width,height,diameter};
+      }
+      const side=findMeasure(text,'(?:base\s+)?(?:side|edge)','(?:base\s+)?(?:side|edge)');
+      if(!(side>0&&height>0&&diameter>0))return{error:'I found a through-hole question, but could not safely identify the prism side, prism height and hole diameter separately.'};
+      if(diameter>=side*1.8)return{error:'The stated hole diameter is too large for the prism footprint or may have been parsed incorrectly. Check the dimensions.'};
+      return{type:solid.type,n:solid.n||SOLIDS[solid.type].sides,side,height,diameter};
+    }
+    function renderHoleQuestion(spec,text){
+      if(spec.error){clearDrawings();$('status').textContent=spec.error;$('readbackText').textContent=spec.error;return;}
+      state.type=spec.type;state.n=spec.n;state.x=spec.side;state.y=spec.width||spec.side;state.h=spec.height;
+      state.holeDiameter=spec.diameter;state.holeSide=0;state.orientation=null;state.composition=null;
+      state.mode=drawingMode(text);
+      if(!render())return;
+      $('status').textContent='Generated a concentric cylindrical through-hole in the '+spec.n+'-sided prism. The top opening, visible bore wall and hidden exit are represented schematically.';
+      $('readbackText').textContent=`Model: ${spec.type==='box'?'rectangular prism':spec.n+'-sided prism'}; ${spec.type==='box'?`base ${spec.side.toFixed(1)} × ${spec.width.toFixed(1)} mm`:`base side ${spec.side.toFixed(1)} mm`}; height ${spec.height.toFixed(1)} mm; concentric through-hole diameter ${spec.diameter.toFixed(1)} mm. Drawing mode: ${state.mode==='projection'?'isometric projection (0.81 × dimensions)':'isometric view (true dimensions)'}. Assumption: hole axis is perpendicular to the top and bottom faces and passes through the prism centre.`;
+    }
+    function identifyRestingPrismQuestion(text){
+      if(!/\b(?:resting|rests|lying)\b[^.;]{0,90}\b(?:rectangular\s+face|side\s+face|lateral\s+face)\b|\b(?:rectangular\s+face|side\s+face|lateral\s+face)\b[^.;]{0,90}\b(?:resting|rests|lying)\b/i.test(text))return null;
+      const solid=identifySolid(text);
+      if(!solid||!['tri-prism','pent-prism','hex-prism','regular-prism'].includes(solid.type))return{error:'The face-resting orientation is currently supported for regular polygonal prisms. State triangular, pentagonal or hexagonal prism.'};
+      if(!/\bend\s+faces?\s+(?:are\s+)?parallel\s+to\s+(?:the\s+)?vp\b/i.test(text))return{error:'For a prism resting on a rectangular face, specify how its end faces are oriented relative to VP. The solver will not guess the prism direction.'};
+      const side=findMeasure(text,'(?:base\\s+)?(?:side|edge)','(?:base\\s+)?(?:side|edge)')
+        ||findMeasure(text,'base','base')
+        ||findMeasure(text,'dimension','dimension');
+      const axis=findMeasure(text,'(?:axis(?:\\s+length)?|length|height)','(?:axis(?:\\s+length)?|length|height)');
+      if(!(side>0&&axis>0))return{error:'I recognised a face-resting prism, but need its polygon side and prism axis length.'};
+      return{type:solid.type,n:solid.n||SOLIDS[solid.type].sides,side,axis};
+    }
+    function renderRestingPrismQuestion(spec,text){
+      if(spec.error){clearDrawings();$('status').textContent=spec.error;$('readbackText').textContent=spec.error;return;}
+      state.type=spec.type;state.n=spec.n;state.x=spec.side;state.y=spec.axis;state.h=spec.side;
+      state.orientation='resting-rectangular-face';state.holeDiameter=0;state.composition=null;
+      state.mode=drawingMode(text);
+      if(!render())return;
+      $('status').textContent='Generated the prism with its axis horizontal and one rectangular lateral face resting on HP.';
+      $('readbackText').textContent=`Model: ${spec.n}-sided prism; polygon side ${spec.side.toFixed(1)} mm; axis length ${spec.axis.toFixed(1)} mm. Orientation: one rectangular lateral face rests on HP and the end faces are parallel to VP. Drawing mode: ${state.mode==='projection'?'isometric projection (0.81 × dimensions)':'isometric view (true dimensions)'}.`;
+    }
     function parseQuestion(){
-      const text=normalizedQuestion($('question').value.trim());if(!text){clearDrawings();$('status').textContent='Type a question first.';return}
-      const combination=identifyCombination(text),parsed=combination||identifySolid(text);if(!parsed){clearDrawings();$('status').textContent='Could not identify the solid. Include its name and base shape where relevant (for example, “hexagonal prism”).';return}
-      if(parsed.error){clearDrawings();$('status').textContent=parsed.error;return}
+      $('readbackText').textContent='Reading the question with this page’s built-in offline patterns.';
+      const text=normalizedQuestion($('question').value.trim());if(!text){clearDrawings();$('status').textContent='Type a question first.';$('readbackText').textContent='No question was entered.';return}
+      const holeQuestion=identifyHoleQuestion(text);if(holeQuestion){renderHoleQuestion(holeQuestion,text);return}
+      const restingPrism=identifyRestingPrismQuestion(text);if(restingPrism){renderRestingPrismQuestion(restingPrism,text);return}
+      const stack=identifyStack(text);
+      if(stack){renderStackQuestion(stack,text);return}
+      const combination=identifyCombination(text),parsed=combination||identifySolid(text);if(!parsed){clearDrawings();$('status').textContent='Could not identify the solid. Include its name and base shape where relevant (for example, “hexagonal prism”).';$('readbackText').textContent='No supported solid pattern was found. Try a box, cube, regular prism or pyramid, cylinder, cone, frustum, sphere, or hemisphere.';return}
+      if(parsed.error){clearDrawings();$('status').textContent=parsed.error;$('readbackText').textContent=parsed.error;return}
       state.type=combination?combination.baseType:parsed.type;
-      state.composition=combination?{kind:'sphere-on-prism',diameter:0}:null;
-      state.x=0;state.y=0;state.h=0;state.n=parsed.n||SOLIDS[state.type].sides;
+      state.composition=null;
+      state.hemisphereInverted=state.type==='hemisphere'&&(/\bcircular\s+face\b[^.;]{0,70}\b(?:up|upward|upwards)\b|\bcurved\s+surface\b[^.;]{0,70}\btouch(?:es|ing)\b/i.test(text));
+      state.x=0;state.y=0;state.h=0;state.n=parsed.n||SOLIDS[state.type].sides;state.holeSide=0;state.holeDiameter=0;state.orientation=null;
       const unit='(mm|millimet(?:er|re)s?|cm|centimet(?:er|re)s?|m|met(?:er|re)s?)?';
       const number='(\\d+(?:\\.\\d+)?)\\s*'+unit;
       const triple=text.match(new RegExp(number+'\\s*(?:x|×|by)\\s*'+number+'\\s*(?:x|×|by)\\s*'+number,'i'));
       const pair=text.match(new RegExp(number+'\\s*(?:x|×|by)\\s*'+number,'i'));
       const chainValues=match=>match&&[1,3,5].map((_,i)=>{const unitText=match[i*2+2]||'mm';return Number(match[i*2+1])*(unitText.toLowerCase().startsWith('cm')||unitText.toLowerCase().startsWith('centi')?10:unitText.toLowerCase()==='m'||unitText.toLowerCase().startsWith('met')?1000:1)});
       const diameter=findMeasure(text,'(?:diameter|dia\\.?|ø)', '(?:diameter|dia\\.?|ø)')
-        ||(findMeasure(text,'radius','radius')||0)*2||null;
+        ||(findRadiusMeasure(text)||0)*2||null;
+      const holeMatch=text.match(/\bsquare\s+hole\b[^.;]{0,40}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i);
+      const holeSide=holeMatch?dimensionValue(holeMatch):null;
       const side=findMeasure(text,'(?:base\\s+)?(?:side|edge)', '(?:base\\s+)?(?:side|edge)');
       const length=findMeasure(text,'(?:length|long)', '(?:length|long)');
       const width=findMeasure(text,'(?:width|breadth|wide)', '(?:width|breadth|wide)');
       const height=findMeasure(text,'(?:height|axis|altitude|high)', '(?:height|axis|altitude|high)');
-      const base=state.type==='sphere'||SOLIDS[state.type].circular?diameter:side||length||(state.type!=='box'&&findMeasure(text,'base','base'));
-      const unsupported=/\b(cut|section|frustum|frustrum|hollow|shell|truncated|truncating|penetration|penetrating|intersecting|compound|combined|resting\s+on\s+(?:its\s+)?(?:one\s+)?(?:side|edge|corner|face)|lying\s+on\s+(?:its\s+)?(?:side|edge|corner|face)|on\s+(?:its\s+)?(?:side|edge|corner))\b/.test(text);
+      const topDiameter=findMeasure(text,'(?:top|upper)\\s+(?:diameter|dia\\.?|ø)','(?:top|upper)\\s+(?:diameter|dia\\.?|ø)');
+      const baseSideAtBase=findMeasure(text,null,'(?:side|edge)s?\\s+(?:at|on)\\s+(?:the\\s+)?(?:bottom|base)')||findMeasure(text,'(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)','(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)');
+      const topSide=findMeasure(text,null,'(?:side|edge)s?\\s+(?:at|on)\\s+(?:the\\s+)?(?:top|upper)')||findMeasure(text,'(?:top|upper)(?:\\s+base)?(?:\\s+face)?\\s+(?:side|edge)','(?:top|upper)(?:\\s+base)?(?:\\s+face)?\\s+(?:side|edge)')||findMeasure(text,'(?:top\\s+base|top|upper)','(?:top\\s+base|top|upper)');
+      const base=state.type==='frustum'
+        ?diameter||(triple?chainValues(triple)[0]:null)
+        :state.type==='sphere'||state.type==='hemisphere'||SOLIDS[state.type].circular
+          ?diameter
+          :(state.type==='square-pyramid-frustum'||state.type==='polygon-pyramid-frustum'?baseSideAtBase||side:side||length)||(state.type!=='box'&&findMeasure(text,'base','base'));
+      const unsupported=/\b(cut|section|shell|truncated|truncating|penetration|penetrating|intersecting|compound|combined|resting\s+on\s+(?:its\s+)?(?:one\s+)?(?:side|edge|corner|face)|lying\s+on\s+(?:its\s+)?(?:side|edge|corner|face)|on\s+(?:its\s+)?(?:side|edge|corner))\b/.test(text)||(/\bhollow\b/.test(text)&&state.type!=='hollow-rod');
       const explicitAngle=text.match(/\b(\d+(?:\.\d+)?)\s*(?:°|degrees?)\s*(?:to|with)\s+(?:the\s+)?(?:hp|vp)\b/);
       const angleCondition=/\b(inclined|inclination|tilted|oblique|equally\s+inclined|makes?\s+an?\s+angle)\b/.test(text);
       const nonStandardAngle=explicitAngle&&Number(explicitAngle[1])!==90;
       const nonStandardRelation=/\b(?:parallel\s+to\s+(?:the\s+)?hp|perpendicular\s+to\s+(?:the\s+)?vp)\b/.test(text);
-      const multipleSolids=!combination&&(text.match(/\b(?:cube|cuboid|prism|pyramid|cylinder|cone|sphere)\b/g)||[]).length>1;
+      const knownFrustumPhrase=/\b(?:frustum\s+of\s+(?:a\s+)?(?:triangular|square|quadrangular|pentagonal|hexagonal|heptagonal|octagonal)?\s*pyramid|frustum\s+of\s+(?:a\s+)?cone|(?:square|pentagonal|hexagonal)\s+pyramid\s+frustum)\b/.test(text);
+      const multipleSolids=!combination&&!knownFrustumPhrase&&(text.match(/\b(?:cube|cuboid|prism|pyramid|cylinder|cone|sphere|hemisphere|frustum|frustrum)\b/g)||[]).length>1;
+      if(unsupported||multipleSolids||nonStandardRelation||nonStandardAngle||angleCondition&&!explicitAngle)$('readbackText').textContent='Recognized '+(combination?'sphere on '+state.type.replace(/-/g,' '):state.type.replace(/-/g,' '))+', but the requested cut, compound form, or non-standard position is outside this page’s drawing patterns. No drawing was generated.';
       if(unsupported||multipleSolids||nonStandardRelation||nonStandardAngle||angleCondition&&!explicitAngle){clearDrawings();$('status').textContent='This question includes a cut, compound solid, or non-standard position that this model cannot construct yet. No standard-solid drawing was shown as a substitute.';return}
       let values=chainValues(triple);
-      if(state.type==='cube'||state.type==='sphere'){
+      if(state.type==='cube'||state.type==='sphere'||state.type==='hemisphere'){
         const size=base||dimensionValue(text.match(new RegExp(number,'i')));
         if(size){state.x=size;state.y=size;state.h=size}
       }else if(values){
@@ -422,23 +1042,51 @@
       }else{
         if(base)state.x=base;
         if(state.type==='box'){if(width)state.y=width;if(height)state.h=height}
+        else if(state.type==='frustum'){if(topDiameter)state.y=topDiameter;if(height)state.h=height}
+        else if(state.type==='square-pyramid-frustum'||state.type==='polygon-pyramid-frustum'){if(topSide)state.y=topSide;if(height)state.h=height}
         else if(height)state.h=height;
         if(pair&&!base&&!height){const pairValues=chainValues(pair);state.x=pairValues[0];state.h=pairValues[1]}
       }
       if(state.type==='box'&&triple&&!width&&!height){values=chainValues(triple);state.x=values[0];state.y=values[1];state.h=values[2]}
-      state.mode=/\bisometric\s+projection\b/.test(text)?'projection':'view';
-      const solidDimensionsComplete=state.type==='cube'||state.type==='sphere'?!!(base||triple):state.type==='box'?!!(triple||base&&width&&height):!!(base&&height||pair);
+      state.mode=drawingMode(text);
+      const solidDimensionsComplete=state.type==='cube'||state.type==='sphere'||state.type==='hemisphere'?!!(base||triple):state.type==='box'?!!(triple||base&&width&&height):state.type==='frustum'?!!(base&&(topDiameter||triple)&&(height||triple)):(state.type==='square-pyramid-frustum'||state.type==='polygon-pyramid-frustum')?!!(base&&topSide&&height):state.type==='hollow-rod'?!!(base&&height&&holeSide):!!(base&&height||pair);
       const complete=solidDimensionsComplete&&(!combination||diameter>0);
       if(!complete){clearDrawings();$('status').textContent=combination
         ?`Recognized a sphere over a ${state.type.replace(/-/g,' ')}, but need both the sphere diameter and the prism dimensions.`
-        :`Recognized ${state.type.replace(/-/g,' ')}, but could not identify all required dimensions. Include the base side/diameter and height/axis (and length, width, and height for a rectangular prism).`;return}
-      if(combination)state.composition.diameter=diameter;
-      if(state.type!=='box')state.y=state.x;
+        :`Recognized ${state.type.replace(/-/g,' ')}, but could not identify all required dimensions. Include the base side/diameter and height/axis (and length, width, and height for a rectangular prism).`;$('readbackText').textContent=$('status').textContent;return}
+      if(combination)state.composition=[
+        {type:state.type,x:state.x,y:state.type==='box'?state.y:state.x,h:state.h,n:state.n},
+        {type:'sphere',x:diameter,y:diameter,h:diameter}
+      ];
+      if(state.type==='hollow-rod')state.holeSide=holeSide;
+      if(state.type==='frustum')state.y=topDiameter||state.y;
+      else if(state.type==='square-pyramid-frustum'||state.type==='polygon-pyramid-frustum')state.y=topSide;
+      else if(state.type!=='box')state.y=state.x;
       if(!render())return;
       const recognized=combination?`sphere on ${state.type.replace(/-/g,' ')}`:state.type.replace(/-/g,' ');
       $('status').textContent=`Recognized ${recognized} and loaded its dimensions. Check that the generated simple-position result matches the question's stated orientation.`;
+      const dimensionSummary=combination
+        ?`Sphere diameter ${diameter.toFixed(1)} mm; lower ${state.type.replace(/-/g,' ')} ${state.x.toFixed(1)} × ${state.y.toFixed(1)} × ${state.h.toFixed(1)} mm.`
+        :state.type==='box'
+        ?`Length ${state.x.toFixed(1)} mm; width ${state.y.toFixed(1)} mm; height ${state.h.toFixed(1)} mm.`
+        :state.type==='frustum'
+        ?`Base diameter ${state.x.toFixed(1)} mm; top diameter ${state.y.toFixed(1)} mm; height ${state.h.toFixed(1)} mm.`
+        :state.type==='square-pyramid-frustum'||state.type==='polygon-pyramid-frustum'
+        ?`Bottom polygon side ${state.x.toFixed(1)} mm; top side ${state.y.toFixed(1)} mm; ${state.n}-sided frustum height ${state.h.toFixed(1)} mm.`
+        :state.type==='hollow-rod'
+        ?`Outer diameter ${state.x.toFixed(1)} mm; square axial hole side ${state.holeSide.toFixed(1)} mm; horizontal axis length ${state.h.toFixed(1)} mm.`
+        :state.type==='sphere'||state.type==='hemisphere'
+        ?`Diameter ${state.x.toFixed(1)} mm.`
+        :SOLIDS[state.type].circular
+        ?`Diameter ${state.x.toFixed(1)} mm; height ${state.h.toFixed(1)} mm.`
+        :`Base side ${state.x.toFixed(1)} mm; ${state.n}-sided base; height ${state.h.toFixed(1)} mm.`;
+      const placementAssumption=state.type==='hollow-rod'
+        ?'Assumption: the rod axis is horizontal and the cylindrical surface rests on HP; the square bore follows the axis.'
+        :'Assumptions: standard simple position with base on HP and axis vertical; first-angle layout places the top view below the front view.';
+      $('readbackText').textContent=`Model: ${recognized}. ${dimensionSummary} Drawing: ${state.mode==='projection'?'isometric projection (0.81 scale)':'isometric view (true lengths)'}, plus front and top orthographic views. ${placementAssumption} Compare these details with your question before using the drawing.`;
     }
     $('analyze').addEventListener('click',parseQuestion);
+    document.querySelectorAll('[data-question]').forEach(button=>button.addEventListener('click',()=>{$('question').value=button.dataset.question;parseQuestion()}));
     $('question').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')parseQuestion()});
     $('export').addEventListener('click',()=>{const clone=$('iso').cloneNode(true);clone.setAttribute('xmlns',NS);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`geodraft-${state.composition?`sphere-on-${state.type}`:state.type}-${state.mode}.svg`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)});
   </script>
