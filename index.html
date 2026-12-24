@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<title>GeoDraft | One Engineering Graphics Solver v3.2</title>
+<title>GeoDraft | One Engineering Graphics Solver v3.3 Photo-to-Solution</title>
 <style>
 :root{--bg:#080d19;--panel:#111a2d;--panel2:#17243b;--line:rgba(164,190,230,.16);--text:#f4f7ff;--muted:#a5b2c9;--blue:#5794ff;--cyan:#64e4ef;--good:#34d399;--warn:#fbbf24;--bad:#fb7185}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 70% -10%,rgba(53,112,214,.18),transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
@@ -12,7 +12,7 @@ button,textarea,input{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 header{border-bottom:1px solid var(--line);background:rgba(8,13,25,.92);backdrop-filter:blur(14px);position:sticky;top:0;z-index:20}.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850;letter-spacing:-.5px}.brand-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#397cff,#45d8e9);color:white;font-size:21px}.brand span:last-child span{color:var(--cyan)}.nav-note{font-size:12px;color:var(--muted)}
 main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:20px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:1.7px;font-weight:850;text-transform:uppercase}.hero h1{margin:8px 0 5px;font-size:clamp(30px,4.8vw,49px);line-height:1.1;letter-spacing:-1.5px}.hero p{margin:0;color:var(--muted);max-width:780px}
 .input-card{padding:20px;border:1px solid rgba(100,228,239,.22);border-radius:20px;background:linear-gradient(145deg,rgba(20,35,61,.96),rgba(12,20,36,.97));box-shadow:0 22px 60px rgba(0,0,0,.2)}.input-card h2{font-size:18px;margin:0 0 5px}.hint{color:var(--muted);font-size:12px;margin:0 0 13px}.question{width:100%;min-height:112px;resize:vertical;border:1px solid #334764;border-radius:13px;background:#091426;color:#f5f8ff;padding:14px;outline:none}.question:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(100,228,239,.1)}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.primary{border:0;border-radius:11px;padding:12px 20px;font-weight:850;color:#06101e;background:linear-gradient(120deg,#79aaff,#6ce4ec);box-shadow:0 8px 24px rgba(76,151,255,.18)}.secondary{border:1px solid var(--line);border-radius:11px;padding:11px 15px;color:#e7f0ff;background:rgba(255,255,255,.035);font-weight:700}.primary:disabled,.secondary:disabled{opacity:.5;cursor:not-allowed}.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.examples button{border:1px solid rgba(164,190,230,.18);border-radius:30px;background:#16243a;color:#c7d7ee;padding:7px 11px;font-size:11px}.examples button:hover{border-color:var(--cyan);color:#fff}
-.photo-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.photo-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(100,228,239,.3);border-radius:11px;padding:10px 14px;color:#d9faff;background:rgba(100,228,239,.07);font-size:12px;font-weight:800;cursor:pointer}.photo-name{font-size:11px;color:var(--muted)}.photo-preview-wrap{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(5,12,23,.38);display:flex;align-items:flex-start;gap:12px}.photo-preview-wrap[hidden]{display:none}.photo-preview-wrap img{max-width:190px;max-height:150px;object-fit:contain;border-radius:8px;background:#fff}.photo-preview-wrap p{margin:0;color:var(--muted);font-size:11px;max-width:480px}
+.photo-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.photo-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(100,228,239,.3);border-radius:11px;padding:10px 14px;color:#d9faff;background:rgba(100,228,239,.07);font-size:12px;font-weight:800;cursor:pointer}.photo-name{font-size:11px;color:var(--muted)}.photo-preview-wrap{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(5,12,23,.38);display:flex;align-items:flex-start;gap:12px}.photo-preview-wrap[hidden]{display:none}.photo-preview-wrap img{max-width:190px;max-height:150px;object-fit:contain;border-radius:8px;background:#fff}.photo-preview-wrap p{margin:0;color:var(--muted);font-size:11px;max-width:480px}.ocr-result{margin-top:12px;padding:14px;border:1px solid rgba(100,228,239,.25);border-radius:13px;background:rgba(5,12,23,.48)}.ocr-result[hidden]{display:none}.ocr-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ocr-result h3{margin:0;font-size:13px}.ocr-confidence{border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);color:#a7f3d0;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:800}.ocr-confidence.low{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.08);color:#fde68a}.ocr-route{margin:9px 0 0;color:#d5e8ff;font-size:12px}.ocr-warning{margin:7px 0 0;color:#afbed2;font-size:11px;line-height:1.55}.ocr-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.ocr-actions button{flex:0 0 auto}.photo-help{display:block;margin-top:8px;color:#91a5c0;font-size:10px;line-height:1.5}
 .status-card{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,12,23,.45);font-size:13px;color:#dce8fa;display:none}.status-card.show{display:block}.status-card.good{border-color:rgba(52,211,153,.35)}.status-card.warn{border-color:rgba(251,191,36,.35)}.status-card.bad{border-color:rgba(251,113,133,.4)}.route-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}.route-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:30px;background:#1b3150;border:1px solid rgba(100,228,239,.2);color:#d7f7fb;font-size:11px;font-weight:800}.route-pill small{font-weight:500;color:#a7bdd8}
 .result-shell{margin-top:26px;display:none;scroll-margin-top:84px}.result-shell.show{display:block}.result-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}.result-head h2{margin:5px 0 0;font-size:clamp(20px,3vw,27px);letter-spacing:-.5px}.result-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.result-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.engine-badge{border:1px solid rgba(100,228,239,.24);background:rgba(100,228,239,.07);color:#a8f3f5;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:850}.tool-btn{padding:8px 11px;font-size:11px}.solution-summary{display:grid;grid-template-columns:minmax(130px,.75fr) minmax(180px,1.1fr) minmax(260px,2fr);gap:9px;margin:0 0 12px}.solution-summary[hidden]{display:none}.summary-cell{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(17,26,45,.76)}.summary-cell span{display:block;color:#8fa6c5;font-size:9px;font-weight:850;letter-spacing:1.1px}.summary-cell strong{display:block;margin-top:5px;color:#eff7ff;font-size:13px}.summary-cell p{margin:5px 0 0;color:#c4d1e3;font-size:11px;line-height:1.55;white-space:pre-wrap}.engine-frame-wrap{border:1px solid rgba(164,190,230,.22);background:#f3f6fb;border-radius:17px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.22)}#engineFrame{display:block;width:100%;height:900px;border:0;background:#f4f7fb;overflow:hidden}.footer-note{margin-top:12px;color:#8b9ab1;font-size:11px;text-align:center}.hide{display:none!important}
 @media(max-width:760px){.solution-summary{grid-template-columns:1fr 1fr}.summary-wide{grid-column:1/-1}}
@@ -22,7 +22,7 @@ main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;m
 <body>
 <header><div class="shell nav">
   <a class="brand" href="./index.html" aria-label="GeoDraft home"><span class="brand-icon">⌘</span><span>Geo<span>Draft</span></span></a>
-  <div class="nav-note">One question · direct engine loading · same-screen results</div>
+  <div class="nav-note">Type or photograph a question · review · solve in one screen</div>
 </div></header>
 <main class="shell">
   <section class="hero">
@@ -33,14 +33,27 @@ main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;m
     <p class="hint">Write the full question, including dimensions, angles, resting conditions and what is required. GeoDraft will pass the question to the matching geometry engine. Missing or unsupported data is reported instead of invented.</p>
     <textarea id="question" class="question" spellcheck="false" placeholder="Example: A line AB is 80 mm long. End A is 20 mm above HP and 15 mm in front of VP. The line is inclined 30° to HP and 45° to VP. Draw its projections and locate the traces."></textarea>
     <div class="photo-row">
-      <label class="photo-button" for="questionPhoto">📷 Upload a question photo</label>
-      <input id="questionPhoto" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <button class="secondary" id="readPhotoBtn" type="button" disabled>Extract printed text</button>
-      <span id="photoName" class="photo-name">JPG, PNG or WEBP</span>
+      <label class="photo-button" for="questionPhoto">📷 Upload or take a question photo</label>
+      <input id="questionPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+      <button class="secondary" id="readPhotoBtn" type="button" disabled>Read photo question</button>
+      <span id="photoName" class="photo-name">JPG, PNG or WEBP · up to 12 MB</span>
     </div>
+    <span class="photo-help">Use a clear, straight, well-lit photo of the printed question. Camera capture is available on supported phones.</span>
     <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
       <img id="photoPreview" alt="Selected question photo preview">
-      <p>OCR reads printed text only. Check the extracted dimensions, angles and symbols before solving; it does not understand the technical drawing diagram itself.</p>
+      <p>GeoDraft extracts printed question text in your browser. It does not yet interpret the technical drawing diagram, handwritten annotations or dimension arrows. Those visual-understanding capabilities are a later stage.</p>
+    </div>
+    <div class="ocr-result" id="ocrResult" hidden>
+      <div class="ocr-result-head">
+        <h3>Recognised question — review before solving</h3>
+        <span class="ocr-confidence" id="ocrConfidence">OCR confidence: —</span>
+      </div>
+      <p class="ocr-route" id="ocrRoute">The question is ready for review.</p>
+      <p class="ocr-warning" id="ocrWarning">Check every dimension, angle, unit, point label and HP/VP condition in the question box above. OCR confidence is only a text-recognition estimate, not a guarantee that engineering values were read correctly.</p>
+      <div class="ocr-actions">
+        <button class="primary" id="solvePhotoBtn" type="button">Review text &amp; solve ↗</button>
+        <button class="secondary" id="readAgainBtn" type="button">Read photo again</button>
+      </div>
     </div>
     <div class="examples" aria-label="Example questions">
       <button type="button" data-example="A line AB 80 mm long has end A 20 mm above HP and 15 mm in front of VP. It is inclined 30 degrees to HP and 45 degrees to VP. Draw its projections and locate the traces.">Line question</button>
@@ -63,7 +76,7 @@ main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;m
       <div class="summary-cell summary-wide"><span>ENGINE INTERPRETATION</span><p id="summaryReadback">The engine's question interpretation will appear here.</p></div>
     </div>
     <div class="engine-frame-wrap"><iframe id="engineFrame" title="GeoDraft generated Engineering Graphics solution"></iframe></div>
-    <div class="footer-note">The drawing, calculated values and construction sequence are generated by the selected GeoDraft geometry engine and displayed in this same page. Always verify that the engine interpreted the given dimensions and conditions correctly.</div>
+    <div class="footer-note">The drawing, calculated values and construction sequence are generated by the selected GeoDraft geometry engine and displayed in this same page. Always verify that the engine interpreted the given dimensions and conditions correctly. Photo OCR extracts printed text only; visual understanding of technical diagrams is not yet included.</div>
   </section>
 </main>
 <script>
@@ -409,55 +422,193 @@ async function solve() {
 }
 
 let selectedPhoto = null;
+let photoPreviewURL = null;
+let photoOCRReady = false;
+let photoOCRRunId = 0;
+const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+
+function resetPhotoRecognition() {
+  photoOCRReady = false;
+  $('ocrResult').hidden = true;
+  $('solvePhotoBtn').disabled = true;
+  $('solveBtn').textContent = 'Solve my question ↗';
+  $('solveBtn').disabled = false;
+  $('readPhotoBtn').disabled = !selectedPhoto;
+}
+
+function releasePhotoPreview() {
+  if (photoPreviewURL) {
+    URL.revokeObjectURL(photoPreviewURL);
+    photoPreviewURL = null;
+  }
+}
+
 $('questionPhoto').addEventListener('change', event => {
   const file = event.target.files && event.target.files[0];
+  photoOCRRunId++;
+  releasePhotoPreview();
+  $('photoPreview').removeAttribute('src');
+  $('photoPreviewWrap').hidden = true;
   selectedPhoto = file || null;
-  $('readPhotoBtn').disabled = !selectedPhoto;
-  $('photoName').textContent = selectedPhoto ? selectedPhoto.name : 'JPG, PNG or WEBP';
-  if (selectedPhoto) {
-    const previewUrl = URL.createObjectURL(selectedPhoto);
-    $('photoPreview').src = previewUrl;
-    $('photoPreviewWrap').hidden = false;
-  } else {
+  resetPhotoRecognition();
+  if (!selectedPhoto) {
+    $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
     $('photoPreview').removeAttribute('src');
     $('photoPreviewWrap').hidden = true;
+    return;
   }
+  if (!selectedPhoto.type.startsWith('image/')) {
+    selectedPhoto = null;
+    $('questionPhoto').value = '';
+    $('readPhotoBtn').disabled = true;
+    $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
+    showStatus('Please choose a JPG, PNG or WEBP image. PDF upload will be added separately.', 'warn');
+    return;
+  }
+  if (selectedPhoto.size > MAX_PHOTO_BYTES) {
+    selectedPhoto = null;
+    $('questionPhoto').value = '';
+    $('readPhotoBtn').disabled = true;
+    $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
+    $('photoPreviewWrap').hidden = true;
+    showStatus('This photo is larger than 12 MB. Choose a smaller image or reduce its size before uploading.', 'warn');
+    return;
+  }
+  photoPreviewURL = URL.createObjectURL(selectedPhoto);
+  $('photoPreview').src = photoPreviewURL;
+  $('photoPreviewWrap').hidden = false;
+  $('photoName').textContent = selectedPhoto.name + ' · ' + (selectedPhoto.size / 1024 / 1024).toFixed(1) + ' MB';
+  $('readPhotoBtn').disabled = false;
+  showStatus('Photo added. Select “Read photo question” to extract its printed text.', 'good');
 });
+
+async function loadTesseractLibrary() {
+  if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') return;
+  const sources = [
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+    'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
+  ];
+  let lastError = null;
+  for (const source of sources) {
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          script.remove();
+          reject(new Error('OCR library loading timed out.'));
+        }, 18000);
+        script.src = source;
+        script.async = true;
+        script.onload = () => { clearTimeout(timer); resolve(); };
+        script.onerror = () => { clearTimeout(timer); script.remove(); reject(new Error('Could not load OCR library from ' + source)); };
+        document.head.appendChild(script);
+      });
+      if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') return;
+      throw new Error('The OCR script loaded but its API was unavailable.');
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error('Could not load the browser text-recognition library. Check the internet connection and try again, or type the question manually. ' + (lastError?.message || ''));
+}
+
+async function preparePhotoForOCR(file) {
+  // Downscale extremely large phone photos to keep browser memory use reasonable.
+  // Preserve aspect ratio and apply mild grayscale/contrast enhancement for printed text.
+  const bitmap = await createImageBitmap(file);
+  const maxSide = 2600;
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext('2d', {willReadFrequently:true});
+  if (!context) {
+    bitmap.close?.();
+    throw new Error('Could not prepare this photo in the browser. Try another image.');
+  }
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.filter = 'grayscale(100%) contrast(1.12)';
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  context.filter = 'none';
+  bitmap.close?.();
+  return canvas;
+}
 
 $('readPhotoBtn').addEventListener('click', async () => {
   if (!selectedPhoto) return;
+  const runId = ++photoOCRRunId;
+  const photoToRead = selectedPhoto;
   $('readPhotoBtn').disabled = true;
+  $('solvePhotoBtn').disabled = true;
+  $('solveBtn').disabled = true;
+  $('ocrResult').hidden = true;
   try {
+    showStatus('Preparing the photo for text recognition…');
+    const ocrImage = await preparePhotoForOCR(photoToRead);
+    if (runId !== photoOCRRunId) return;
     showStatus('Loading the browser text-recognition engine…');
-    if (!window.Tesseract) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        script.onload = resolve;
-        script.onerror = () => reject(new Error('Could not load the OCR library. Check your internet connection, or type the question manually.'));
-        document.head.appendChild(script);
-      });
-    }
-    const worker = await Tesseract.createWorker('eng', 1, {
-      logger: message => {
-        if (message.status) {
+    await loadTesseractLibrary();
+    if (runId !== photoOCRRunId) return;
+    let worker = null;
+    let recognized;
+    try {
+      worker = await Tesseract.createWorker('eng', 1, {
+        logger: message => {
+          if (!message || !message.status) return;
           const pct = Number.isFinite(message.progress) ? ' ' + Math.round(message.progress * 100) + '%' : '';
           showStatus('Reading printed question text: ' + message.status + pct + '…');
         }
-      }
-    });
-    let recognized;
-    try { recognized = await worker.recognize(selectedPhoto); }
-    finally { await worker.terminate(); }
-    const extracted = String(recognized?.data?.text || '').trim();
-    if (!extracted) throw new Error('No readable printed text was found. Try a clearer, well-lit image or type the question manually.');
+      });
+      recognized = await worker.recognize(ocrImage);
+    } finally {
+      if (worker) await worker.terminate();
+    }
+    if (runId !== photoOCRRunId) return;
+    const extracted = String(recognized?.data?.text || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+    if (extracted.length < 12) throw new Error('Very little readable text was found. Try a sharper, well-lit photo with the question filling more of the image.');
+    const confidence = Number.isFinite(Number(recognized?.data?.confidence)) ? Math.max(0, Math.min(100, Number(recognized.data.confidence))) : null;
     questionBox.value = extracted;
     questionBox.focus();
-    showStatus('Text extracted from the photo. Check and correct every dimension, angle, HP/VP condition and point label, then press Solve my question. Photo text recognition does not interpret the drawing diagram.', 'good');
+    photoOCRReady = true;
+    const route = classifyQuestion(extracted);
+    $('ocrConfidence').textContent = confidence === null ? 'OCR confidence unavailable' : 'OCR confidence: ' + Math.round(confidence) + '%';
+    $('ocrConfidence').classList.toggle('low', confidence !== null && confidence < 78);
+    $('ocrRoute').textContent = route.key
+      ? 'GeoDraft topic suggestion: ' + ENGINE_META[route.key].label + '. The automatic solver will verify the question when you continue.'
+      : 'Topic not clear yet. Check the extracted wording and make sure the task (projection, section, development or isometric) is included.';
+    $('ocrWarning').textContent = confidence !== null && confidence < 78
+      ? 'Recognition confidence is low. Carefully correct all dimensions, angles, units, labels and HP/VP conditions in the question box before solving. This score does not measure engineering correctness.'
+      : 'Please verify all dimensions, angles, units, point labels and HP/VP conditions in the question box above. OCR may confuse characters such as 0/O, 1/I, 5/S, minus signs and degree symbols. The uploaded diagram itself is not interpreted yet.';
+    $('ocrResult').hidden = false;
+    $('solvePhotoBtn').disabled = false;
+    $('solveBtn').textContent = 'Solve reviewed question ↗';
+    showStatus('Printed text extracted. Review and correct the question above, then choose “Review text & solve” to run the appropriate GeoDraft engine in this same interface.', confidence !== null && confidence < 78 ? 'warn' : 'good');
+    $('ocrResult').scrollIntoView({behavior:'smooth',block:'nearest'});
   } catch (error) {
-    showStatus(error.message || 'Could not read this photo. Please type the question manually.', 'bad');
+    if (runId === photoOCRRunId) showStatus(error.message || 'Could not read this photo. Please type the question manually.', 'bad');
   } finally {
-    $('readPhotoBtn').disabled = !selectedPhoto;
+    if (runId === photoOCRRunId) {
+      $('readPhotoBtn').disabled = !selectedPhoto;
+      $('solveBtn').disabled = false;
+    }
+  }
+});
+
+$('solvePhotoBtn').addEventListener('click', async () => {
+  if (!questionBox.value.trim()) {
+    showStatus('The recognised question is empty. Read the photo again or type the question.', 'warn');
+    return;
+  }
+  $('solvePhotoBtn').disabled = true;
+  try { await solve(); }
+  finally { if (photoOCRReady) $('solvePhotoBtn').disabled = false; }
+});
+$('readAgainBtn').addEventListener('click', () => $('readPhotoBtn').click());
+
+$('question').addEventListener('input', () => {
+  if (photoOCRReady) {
+    $('ocrRoute').textContent = 'Edited question ready. GeoDraft will analyse the current text when you solve it.';
   }
 });
 
@@ -471,11 +622,16 @@ $('clearBtn').addEventListener('click', () => {
   activeRun++;
   questionBox.value = '';
   selectedPhoto = null;
+  photoOCRReady = false;
+  releasePhotoPreview();
   $('questionPhoto').value = '';
-  $('photoName').textContent = 'JPG, PNG or WEBP';
+  $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
   $('readPhotoBtn').disabled = true;
   $('photoPreview').removeAttribute('src');
   $('photoPreviewWrap').hidden = true;
+  $('ocrResult').hidden = true;
+  $('solvePhotoBtn').disabled = true;
+  $('solveBtn').textContent = 'Solve my question ↗';
   frame.removeAttribute('src');
   resultShell.classList.remove('show');
   $('solutionSummary').hidden = true;
