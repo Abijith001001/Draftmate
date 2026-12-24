@@ -33,12 +33,14 @@ main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;m
     <p class="hint">Write the full question, including dimensions, angles, resting conditions and what is required. GeoDraft will pass the question to the matching geometry engine. Missing or unsupported data is reported instead of invented.</p>
     <textarea id="question" class="question" spellcheck="false" placeholder="Example: A line AB is 80 mm long. End A is 20 mm above HP and 15 mm in front of VP. The line is inclined 30° to HP and 45° to VP. Draw its projections and locate the traces."></textarea>
     <div class="photo-row">
-      <label class="photo-button" for="questionPhoto">📷 Upload or take a question photo</label>
-      <input id="questionPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+      <label class="photo-button" for="questionPhoto">🖼️ Upload image</label>
+      <input id="questionPhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <label class="photo-button" for="cameraPhoto">📷 Take picture</label>
+      <input id="cameraPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
       <button class="secondary" id="readPhotoBtn" type="button" disabled>Read photo question</button>
       <span id="photoName" class="photo-name">JPG, PNG or WEBP · up to 12 MB</span>
     </div>
-    <span class="photo-help">Use a clear, straight, well-lit photo of the printed question. Camera capture is available on supported phones.</span>
+    <span class="photo-help">Choose an existing image from your device, or take a new picture with your camera.</span>
     <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
       <img id="photoPreview" alt="Selected question photo preview">
       <p>GeoDraft extracts printed question text in your browser. It does not yet interpret the technical drawing diagram, handwritten annotations or dimension arrows. Those visual-understanding capabilities are a later stage.</p>
@@ -425,6 +427,8 @@ let selectedPhoto = null;
 let photoPreviewURL = null;
 let photoOCRReady = false;
 let photoOCRRunId = 0;
+let cachedTesseractWorker = null;
+let tesseractWorkerPromise = null;
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
 
 function resetPhotoRecognition() {
@@ -443,7 +447,7 @@ function releasePhotoPreview() {
   }
 }
 
-$('questionPhoto').addEventListener('change', event => {
+function handlePhotoSelection(event) {
   const file = event.target.files && event.target.files[0];
   photoOCRRunId++;
   releasePhotoPreview();
@@ -480,7 +484,9 @@ $('questionPhoto').addEventListener('change', event => {
   $('photoName').textContent = selectedPhoto.name + ' · ' + (selectedPhoto.size / 1024 / 1024).toFixed(1) + ' MB';
   $('readPhotoBtn').disabled = false;
   showStatus('Photo added. Select “Read photo question” to extract its printed text.', 'good');
-});
+}
+$('questionPhoto').addEventListener('change', handlePhotoSelection);
+$('cameraPhoto').addEventListener('change', handlePhotoSelection);
 
 async function loadTesseractLibrary() {
   if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') return;
@@ -510,6 +516,28 @@ async function loadTesseractLibrary() {
     }
   }
   throw new Error('Could not load the browser text-recognition library. Check the internet connection and try again, or type the question manually. ' + (lastError?.message || ''));
+}
+
+async function getTesseractWorker() {
+  if (cachedTesseractWorker) return cachedTesseractWorker;
+  if (!tesseractWorkerPromise) {
+    tesseractWorkerPromise = (async () => {
+      await loadTesseractLibrary();
+      const worker = await Tesseract.createWorker('eng', 1, {
+        logger: message => {
+          if (!message || !message.status) return;
+          const pct = Number.isFinite(message.progress) ? ' ' + Math.round(message.progress * 100) + '%' : '';
+          showStatus('Reading printed question text: ' + message.status + pct + '…');
+        }
+      });
+      cachedTesseractWorker = worker;
+      return worker;
+    })().catch(error => {
+      tesseractWorkerPromise = null;
+      throw error;
+    });
+  }
+  return tesseractWorkerPromise;
 }
 
 async function preparePhotoForOCR(file) {
@@ -547,23 +575,10 @@ $('readPhotoBtn').addEventListener('click', async () => {
     showStatus('Preparing the photo for text recognition…');
     const ocrImage = await preparePhotoForOCR(photoToRead);
     if (runId !== photoOCRRunId) return;
-    showStatus('Loading the browser text-recognition engine…');
-    await loadTesseractLibrary();
+    showStatus(cachedTesseractWorker ? 'Reusing the ready text-recognition engine…' : 'Loading the text-recognition engine for the first time…');
+    const worker = await getTesseractWorker();
     if (runId !== photoOCRRunId) return;
-    let worker = null;
-    let recognized;
-    try {
-      worker = await Tesseract.createWorker('eng', 1, {
-        logger: message => {
-          if (!message || !message.status) return;
-          const pct = Number.isFinite(message.progress) ? ' ' + Math.round(message.progress * 100) + '%' : '';
-          showStatus('Reading printed question text: ' + message.status + pct + '…');
-        }
-      });
-      recognized = await worker.recognize(ocrImage);
-    } finally {
-      if (worker) await worker.terminate();
-    }
+    const recognized = await worker.recognize(ocrImage);
     if (runId !== photoOCRRunId) return;
     const extracted = String(recognized?.data?.text || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
     if (extracted.length < 12) throw new Error('Very little readable text was found. Try a sharper, well-lit photo with the question filling more of the image.');
@@ -625,6 +640,7 @@ $('clearBtn').addEventListener('click', () => {
   photoOCRReady = false;
   releasePhotoPreview();
   $('questionPhoto').value = '';
+  $('cameraPhoto').value = '';
   $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
   $('readPhotoBtn').disabled = true;
   $('photoPreview').removeAttribute('src');
@@ -642,6 +658,7 @@ $('clearBtn').addEventListener('click', () => {
   $('solveBtn').disabled = false;
   questionBox.focus();
 });
+window.addEventListener('pagehide', () => { if (cachedTesseractWorker) cachedTesseractWorker.terminate().catch(() => {}); });
 document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', () => {
   questionBox.value = button.dataset.example;
   questionBox.focus();
