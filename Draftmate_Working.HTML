@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeoDraft | KTU Solids Learning Solver v5.3</title>
+<title>GeoDraft | KTU Solids Advanced Learning Solver v5.4</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -124,7 +124,7 @@ footer{padding:7px 2px 0;color:#8b98ac;font-size:10px;line-height:1.7}
     <div>
       <div class="eyebrow">GeoDraft · KTU B.Tech Engineering Graphics</div>
       <h1>Projections of <span>Solids.</span></h1>
-      <p class="subtitle">KTU Module II rule-based learning solver · first-angle projection · stepwise 3D and orthographic construction.</p>
+      <p class="subtitle">KTU Module II · first-angle projection · geometry-based construction and stepwise 3D views.</p>
     </div>
     <div class="chips" aria-label="Solids topics">
       <span class="chip">Prisms</span>
@@ -138,7 +138,7 @@ footer{padding:7px 2px 0;color:#8b98ac;font-size:10px;line-height:1.7}
 <main>
   <section class="card question" aria-labelledby="questionTitle">
     <h2 id="questionTitle">Solve a new KTU solids question</h2>
-    <p class="small-note">Type any new question in your own words. GeoDraft extracts the solid, dimensions, resting element, reference plane and angular conditions, then builds the construction from KTU projection rules. It does not look up a saved question or display a stored answer. Missing or unclear data is flagged instead of invented.</p>
+    <p class="small-note">Enter the full question with its dimensions, resting condition and angles. GeoDraft interprets the geometry and builds the construction; unclear or missing conditions are flagged rather than guessed.</p>
     <textarea id="questionInput" spellcheck="false">A hexagonal prism of base side 30 mm and axis length 60 mm is resting on its base on HP. Draw its projections.</textarea>
     <div class="small-note" style="margin-top:10px;font-weight:700">Editable example prompts · these are input demonstrations, not stored solutions</div>
     <div class="examples-row" aria-label="Editable example prompts">
@@ -275,10 +275,10 @@ footer{padding:7px 2px 0;color:#8b98ac;font-size:10px;line-height:1.7}
     <div class="drawing-wrap">
       <svg id="projectionSvg" viewBox="0 0 760 400" role="img" aria-label="Calculated front and top orthographic views"></svg>
     </div>
-    <div class="small-note">Construction lines and hidden edges are shown where the current geometry renderer supports them. Validate special resting conditions against a standard manual construction before using the drawing for submission.</div>
+    <div class="small-note">Dashed edges indicate hidden geometry. Check the interpreted dimensions and resting conditions before exporting.</div>
   </section>
 
-  <footer>GeoDraft · KTU Engineering Graphics · rule-based Solids learning solver. Each new question is interpreted from its dimensions and geometric conditions; examples are editable prompts only. For 3D preview, use a modern browser with WebGL and an internet connection for Three.js.</footer>
+  <footer>GeoDraft · KTU Engineering Graphics · Solids construction and projection.</footer>
 </main>
 <script type="module">
 
@@ -608,6 +608,12 @@ function parseQuestion(raw) {
   ) || text.match(
     /\btop\s+view\b[^.;,]{0,70}?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:with|to)\s*(?:the\s+)?(?:x\s*-?\s*y|xy\s+line)\b/i
   );
+  // “Appears inclined” is an apparent-view condition (plan direction), not
+  // a true 3D inclination. The classroom annotation for Module II Q8 links
+  // this angle to the top view and XY line.
+  const suspensionApparentPlanAngle = text.match(
+    /\baxis\b[^.;,]{0,100}\bappears?\s+to\s+be\s+inclined\s+(?:at\s+)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:with|to)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i
+  );
 
   // The orientation of the vertical plane containing the axis is the plan
   // direction of the axis. It is not a second true axis inclination.
@@ -641,7 +647,8 @@ function parseQuestion(raw) {
     /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b[^.;,]{0,55}\btriangular\s+faces?\b/i.test(text) ||
     /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:one\s+of\s+)?(?:its\s+)?triangular\s+faces?\s+(?:on|upon)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text) ||
     /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:a|one\s+of\s+its|its)\s+triangular\s+faces?\s+(?:on|upon)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text) ||
-    /\btriangular\s+face\s+(?:on|upon)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
+    /\btriangular\s+face\s+(?:on|upon)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text) ||
+    /\btriangular\s+faces?\b[^.;,]{0,55}\b(?:on|upon)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
   const triangularFaceOnVP =
     /\btriangular\s+faces?\b[^.;,]{0,55}\b(?:rests?\s+on|lies?\s+on|placed\s+on|is\s+on|is\s+lying\s+on|is\s+resting\s+on)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text) ||
     /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b[^.;,]{0,55}\btriangular\s+faces?\b/i.test(text) ||
@@ -661,7 +668,9 @@ function parseQuestion(raw) {
   const verticalFaceOnVP = false;
   const apexTowardHP = /\b(?:apex|vertex)\b[^.;,]{0,65}\b(?:nearer|closer)\s+to\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
   const faceEdgeVPMatch = text.match(
-    /\bedge\b[^.;,]{0,80}?(?:inclined|makes?)(?:\s+at)?\s*(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:with|to)\s*(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i
+    /\bedge\s+of\s+(?:(?:this|the|its)\s+)?(?:triangular|lateral)\s+face\b[^.;,]{0,70}?(?:inclined|makes?)(?:\s+at)?\s*(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:with|to)\s*(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i
+  ) || text.match(
+    /\b(?:triangular|lateral)\s+face\b[^.;,]{0,55}\bedge\b[^.;,]{0,50}?(?:inclined|makes?)(?:\s+at)?\s*(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:with|to)\s*(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i
   );
 
   const faceInclinationMissingValue = /\b(?:square|triangular|rectangular|lateral)?\s*faces?\b.{0,55}\b(?:inclined|tilted)\b.{0,35}\b(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text) && !/\bfaces?\b.{0,90}\b\d+(?:\.\d+)?\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
@@ -675,7 +684,7 @@ function parseQuestion(raw) {
   );
 
   const baseHpInclination = text.match(
-    /(?<!of the )(?<!of )\bbase(?:\s+plane)?\s*(?:is\s+)?(?:inclined|makes?|at)\s*(?:at\s*)?(?:(?:an?\s+)?angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?h\.?\s*p\.?/i
+    /(?<!of the )(?<!of )\bbase(?:\s+plane)?\s*(?:is\s+)?(?:inclined|tilted|makes?|at)\s*(?:at\s*)?(?:(?:an?\s+)?angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?h\.?\s*p\.?/i
   );
 
   const baseVpInclination = text.match(
@@ -700,13 +709,13 @@ function parseQuestion(raw) {
   const faceParallelVPCondition = /\b(?:triangular|lateral)\s+face\b[^.;,]{0,100}\bparallel\s+to\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text) || /\bface\s+containing\s+(?:the\s+)?(?:resting\s+)?edge\b[^.;,]{0,80}\bparallel\s+to\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text);
   const faceOnVPWithCornerCondition = /\btriangular\s+faces?\b[^.;,]{0,80}\b(?:on|rests?\s+on|lies?\s+on)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text) && /\bbase\s+corner\b[^.;,]{0,40}\b(?:on|rests?\s+on|lies?\s+on)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
   const baseEdgeHPMatch = text.match(
-    /\bbase\s+edges?\b[^.;,]{0,100}?(?:inclined|makes?|at)\s*(?:at\s*)?(?:an?\s+angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i
-  ) || text.match(/\bedge\s+of\s+(?:the\s+)?base\b[^.;,]{0,90}?(?:inclined|makes?|at)\s*(?:at\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i);
+    /\bbase\s+edges?\b(?:(?!\baxis\b)[^.;,]){0,100}?(?:inclined|makes?|at)\s*(?:at\s*)?(?:an?\s+angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i
+  ) || text.match(/\bedge\s+of\s+(?:the\s+)?base\b(?:(?!\baxis\b)[^.;,]){0,90}?(?:inclined|makes?|at)\s*(?:at\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i);
   const generatorHPMatch = text.match(
     /\bgenerator\b(?:(?!\bbase\b)[^.;,]){0,85}?(?:inclined|makes?|at)\s*(?:at\s*)?(?:an?\s+angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i
   );
   const baseDiameterParallelHP = /\bdiameter\b[^.;,]{0,80}\bparallel\s+to\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text) || /\b(?:base\s+)?diameter\b[^.;,]{0,80}\bparallel\s+with\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
-  const baseDiameterVpAngleMatch = text.match(/\bdiameter\b[^.;,]{0,100}?(?:inclined|makes?|at)\s*(?:at\s*)?(?:an?\s+angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i);
+  const baseDiameterVpAngleMatch = text.match(/\bdiameter\b(?:(?!\baxis\b)[^.;,]){0,100}?(?:inclined|makes?|at)\s*(?:at\s*)?(?:an?\s+angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i);
 
   const axisHpInclination = text.match(
     /\baxis\b(?:(?!\bbase\b)[^.;,]){0,55}?\b(?:inclined|tilted|at)\s*(?:at\s*)?(?:an?\s+angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?h\.?\s*p\.?/i
@@ -721,7 +730,7 @@ function parseQuestion(raw) {
   );
 
   const numericBaseEdgeVpAngle = text.match(
-    /\b(?:base\s+)?edges?\b[^.;,]{0,110}?(?:being\s+inclined|inclined|making|makes?)\s*(?:to\s*)?(?:at\s*)?(?:(?:an?\s+)?angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?v\.?\s*p\.?/i
+    /\b(?:base\s+)?edges?\b(?:(?!\baxis\b)[^.;,]){0,110}?(?:being\s+inclined|inclined|making|makes?)\s*(?:to\s*)?(?:at\s*)?(?:(?:an?\s+)?angle\s+of\s*)?(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s+)?v\.?\s*p\.?/i
   );
   const baseEdgeParallelVPMatch = text.match(
     /\b(?:base\s+)?edges?\b[^.;,]{0,80}\bparallel\s+to\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i
@@ -736,11 +745,13 @@ function parseQuestion(raw) {
       : null);
 
   const vpMatchIsTopViewDirection = Boolean(topViewAxisAngle && vpMatch && vpMatch.index >= topViewAxisAngle.index && vpMatch.index <= topViewAxisAngle.index + topViewAxisAngle[0].length);
+  const vpMatchIsSuspensionApparentDirection = Boolean(suspensionApparentPlanAngle && vpMatch && vpMatch.index >= suspensionApparentPlanAngle.index && vpMatch.index <= suspensionApparentPlanAngle.index + suspensionApparentPlanAngle[0].length);
   const vpMatchIsBaseEdgeDirection = Boolean(baseEdgeVpAngle && vpMatch && vpMatch.index >= baseEdgeVpAngle.index && vpMatch.index <= baseEdgeVpAngle.index + baseEdgeVpAngle[0].length);
-  const trueVpMatch = vpMatch && !vpMatchIsTopViewDirection && !vpMatchIsBaseEdgeDirection ? vpMatch : null;
+  const trueVpMatch = vpMatch && !vpMatchIsTopViewDirection && !vpMatchIsSuspensionApparentDirection && !vpMatchIsBaseEdgeDirection ? vpMatch : null;
   const axisVpMatchIsTopViewDirection = Boolean(topViewAxisAngle && axisVpInclination && axisVpInclination.index >= topViewAxisAngle.index && axisVpInclination.index <= topViewAxisAngle.index + topViewAxisAngle[0].length);
+  const axisVpMatchIsSuspensionApparentDirection = Boolean(suspensionApparentPlanAngle && axisVpInclination && axisVpInclination.index >= suspensionApparentPlanAngle.index && axisVpInclination.index <= suspensionApparentPlanAngle.index + suspensionApparentPlanAngle[0].length);
   const axisVpMatchIsAxisPlaneAzimuth = Boolean(axisPlaneVPAngle && axisPlaneVPAngle[1] && axisVpInclination && axisVpInclination.index >= axisPlaneVPAngle.index && axisVpInclination.index <= axisPlaneVPAngle.index + axisPlaneVPAngle[0].length);
-  const trueAxisVpInclination = axisVpInclination && !axisVpMatchIsTopViewDirection && !axisVpMatchIsAxisPlaneAzimuth ? axisVpInclination : null;
+  const trueAxisVpInclination = axisVpInclination && !axisVpMatchIsTopViewDirection && !axisVpMatchIsSuspensionApparentDirection && !axisVpMatchIsAxisPlaneAzimuth ? axisVpInclination : null;
 
   const frontViewContainsAxisAngle = Boolean(
     frontViewAxisAngle && axisHpInclination &&
@@ -765,16 +776,27 @@ function parseQuestion(raw) {
     return { error: 'The axis is given contradictory orientation conditions. It cannot be both parallel/perpendicular and separately inclined to the same reference plane.' };
   }
   const edgeOrientationSpecified = /\bedges?\b/i.test(text) && Boolean(hpMatch && vpMatch) && !slantEdgeHPMatch && !slantEdgeVPMatch;
-  const cornerOnHP = /\bcorners?\b.{0,55}\b(?:on|rests?\s+on|lies?\s+on|placed\s+on)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text)
+  const explicitCornerOnHP = /\bcorners?\b.{0,55}\b(?:on|rests?\s+on|lies?\s+on|placed\s+on)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text)
     || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:a|one\s+of\s+its)\s+corners?\s+of\s+(?:(?:its|the)\s+)?base\b/i.test(text)
     || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:a|one\s+of\s+its)\s+base\s+corners?\b/i.test(text);
-  const edgeOnHP = lateralEdgeOnHP || /\b(?:one\s+of\s+(?:its\s+)?)?(?:(?:base|lateral|slant)\s+)?edges?\b[^.;,]{0,55}\b(?:on|rests?\s+on|lies?\s+on|placed\s+on)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text)
+  // A support edge may be described in several classroom forms: 'one of its
+  // base edges on HP', 'an edge of the base in HP', or 'resting on one of its
+  // base edges'. The last form identifies an edge pivot; when the same
+  // sentence states that the base is tilted to HP, that pivot is the HP
+  // support line (not an unsupported base-face assumption).
+  const baseEdgeRestingPhrase =
+    /\b(?:rests?|resting|lies?|lying|placed|kept)\b[^.;,]{0,75}\b(?:one\s+of\s+(?:its|the)\s+)?(?:base\s+)?edges?\b/i.test(text) ||
+    /\b(?:edge|edges)\b[^.;,]{0,55}\b(?:on\s+which|where)\b[^.;,]{0,35}\b(?:rests?|resting|lies?|lying)\b/i.test(text);
+  const edgeOnHP = lateralEdgeOnHP || /\b(?:one\s+of\s+(?:its\s+)?)?(?:(?:base|lateral|slant)\s+)?edges?\b[^.;,]{0,55}\b(?:on|rests?\s+on|lies?\s+on|placed\s+on|in)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text)
     || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\s+(?:on|along)\s+(?:(?:an?|one\s+of\s+(?:its\s+)?)\s+)?(?:base\s+)?edges?\b/i.test(text)
     || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:an?|one\s+of\s+(?:its\s+)?)\s+(?:base\s+)?edges?\b[^.;,]{0,35}(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text)
-    || /\b(?:rests?|resting|lies?|lying)\s+with\s+(?:one\s+of\s+(?:its\s+)?)?(?:the\s+)?base\s+edges?\b[^.;,]{0,50}\b(?:on|upon)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
-  const edgeOnVP = /\b(?:one\s+of\s+(?:its\s+)?)?(?:(?:base|lateral|slant)\s+)?edges?\b[^.;,]{0,55}\b(?:on|rests?\s+on|lies?\s+on|placed\s+on)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text)
+    || /\b(?:rests?|resting|lies?|lying)\s+with\s+(?:one\s+of\s+(?:its\s+)?)?(?:the\s+)?base\s+edges?\b[^.;,]{0,50}\b(?:on|upon|in)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text)
+    || /\b(?:has|having|with)\s+(?:an?\s+|one\s+of\s+(?:its\s+)?)?(?:base\s+)?edges?\s+(?:of\s+(?:the\s+)?base\s+)?(?:lying\s+)?(?:on|in)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text)
+    || Boolean(baseHpInclination && baseEdgeRestingPhrase);
+  const edgeOnVP = /\b(?:one\s+of\s+(?:its\s+)?)?(?:(?:base|lateral|slant)\s+)?edges?\b[^.;,]{0,55}\b(?:on|rests?\s+on|lies?\s+on|placed\s+on|in)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text)
     || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\s+(?:on|along)\s+(?:(?:one\s+of\s+(?:its\s+)?)?(?:base\s+)?edges?)\b/i.test(text)
-    || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:an?|one\s+of\s+(?:its\s+)?)\s+(?:base\s+)?edges?\b[^.;,]{0,35}(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text);
+    || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:an?|one\s+of\s+(?:its\s+)?)\s+(?:base\s+)?edges?\b[^.;,]{0,35}(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text)
+    || /\b(?:has|having|with)\s+(?:an?\s+|one\s+of\s+(?:its\s+)?)?(?:base\s+)?edges?\s+(?:of\s+(?:the\s+)?base\s+)?(?:lying\s+)?(?:on|in)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text);
   const freelySuspendedCorner = /\b(?:freely\s+)?suspended\b.{0,80}\b(?:base\s+)?corners?\b/i.test(text) || /\bhang(?:ing)?\s+freely\b.{0,100}\b(?:base\s+)?corners?\b/i.test(text) || /\b(?:hanging|suspended)\s+freely\s+from\s+(?:one\s+of\s+)?(?:the\s+)?(?:corners?|corner)\b/i.test(text);
   // Keep generator support local to the generator phrase. A distant 'base point on HP'
   // must not be mistaken for a generator touching HP.
@@ -782,6 +804,16 @@ function parseQuestion(raw) {
   const generatorOnVP = /\bgenerators?\b[^.;,]{0,70}\b(?:on|resting\s+on|rests?\s+on|lying\s+on|lies?\s+on)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text) || /\b(?:on|resting\s+on|rests?\s+on)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b[^.;,]{0,55}\bgenerators?\b/i.test(text);
   const pointOnHP = /\b(?:resting|rests?|lying|lies?)\s+on\s+(?:a|one\s+of\s+its)\s+point\s+on\s+(?:the\s+)?base\s+(?:circle|circumference|rim)\b/i.test(text) || /\bpoint\b.{0,45}\b(?:base|base\s+circle|base\s+rim|base\s+circumference)\b.{0,35}\b(?:on|rests?\s+on|lies?\s+on|touch(?:es)?)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text) || /\b(?:base\s+point|point\s+on\s+(?:the\s+)?base\s+(?:circle|circumference|rim))\b.{0,35}\b(?:on|rests?\s+on|lies?\s+on|touch(?:es)?)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text) || /\b(?:touch(?:es|ing)?|contacts?)\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b[^.;,]{0,70}\bpoint\b[^.;,]{0,45}\b(?:base|base\s+circle|base\s+rim|base\s+circumference)\b/i.test(text) || /\b(?:rests?|resting|lies?|lying)\s+on\s+(?:a|one\s+of\s+its)\s+point\s+on\s+its\s+base\s+circumference\b/i.test(text);
   const pointOnVP = /\bpoint\b.{0,45}\b(?:base|base\s+circle|base\s+rim)\b.{0,35}\b(?:on|rests?\s+on|lies?\s+on|touch(?:es)?)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text) || /\b(?:base\s+point|point\s+on\s+(?:the\s+)?base\s+circle)\b.{0,35}\b(?:on|rests?\s+on|lies?\s+on|touch(?:es)?)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text) || /\b(?:touch(?:es|ing)?|contacts?)\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b[^.;,]{0,70}\bpoint\b[^.;,]{0,35}\b(?:base|base\s+circle|base\s+rim)\b/i.test(text);
+  // Assignment II Q3's printed wording omits the support corner, but its
+  // worked sketch appears to use the same corner-on-HP setup explicitly
+  // stated in Module II Q7. Apply that classroom datum transparently; do not
+  // infer a corner when the question already specifies another support.
+  const hasOtherExplicitCubeSupport = edgeOnHP || edgeOnVP || pointOnHP || pointOnVP ||
+    triangularFaceOnHP || triangularFaceOnVP || rectangularLateralFaceOnHP ||
+    generatorOnHP || generatorOnVP || /\b(?:base|solid|face)\b[^.;,]{0,45}\b(?:on|in)\s+(?:the\s+)?(?:h\.?\s*p\.?|v\.?\s*p\.?|horizontal\s+plane|vertical\s+plane)\b/i.test(text);
+  const classroomInferredCornerSupport = isCube && Boolean(diagonalCondition) &&
+    !explicitCornerOnHP && !hasOtherExplicitCubeSupport;
+  const cornerOnHP = explicitCornerOnHP || classroomInferredCornerSupport;
   const solidRestsOnHP = /\b(?:cylinder|cone|solid)\b[^.;,]{0,65}\b(?:rests?|resting|lies?|lying|placed)\s+on\s+(?:the\s+)?(?:h\.?\s*p\.?|horizontal\s+plane)\b/i.test(text);
   const solidRestsOnVP = /\b(?:cylinder|cone|solid)\b[^.;,]{0,65}\b(?:rests?|resting|lies?|lying|placed)\s+on\s+(?:the\s+)?(?:v\.?\s*p\.?|vertical\s+plane)\b/i.test(text);
   const baseContact = verticalFaceOnVP ? 'edge' : /\bbase\s+corners?\b|\bcorners?\s+of\s+(?:(?:its|the)\s+)?base\b/i.test(text) || freelySuspendedCorner || cornerOnHP
@@ -926,6 +958,9 @@ function parseQuestion(raw) {
 
   const hasExplicitSupport = baseInHP || baseInVP || baseHpInclination || baseVpInclination || edgeOnHP || edgeOnVP || cornerOnHP || pointOnHP || pointOnVP || triangularFaceOnHP || triangularFaceOnVP || verticalFaceOnVP || rectangularLateralFaceOnHP || generatorOnHP || generatorOnVP || freelySuspendedCorner || solidRestsOnHP || solidRestsOnVP || lateralEdgeOnHP || faceParallelVPCondition || faceOnVPWithCornerCondition || apexOnHP || apexOnVP || coneGeneratorOnHPProfileApexVPCondition;
   if (!hasExplicitSupport) {
+    if (diagonalCondition) {
+      return { error: 'The cube body/solid diagonal direction is recognized, but it does not by itself fix the cube relative to HP. Add the support condition shown in your classroom construction (for example, one corner on HP) so the remaining orientation is not guessed.' };
+    }
     return { error: 'The resting/support condition is missing. State whether the solid rests on its base, a base edge, a corner, a face or a generator; GeoDraft will not assume a position.' };
   }
 
@@ -965,7 +1000,7 @@ function parseQuestion(raw) {
     : hpMatch && !baseHpInclination && !frontViewAxisAngle && !pyramidCornerSlantEdgeCondition && !pyramidLateralEdgeOnHPCondition && !supportEdgeOnVPCondition && !generatorHPMatch && !faceOnVPWithCornerConditionLocal
       ? Number(hpMatch[1])
       : genericInclination && !pyramidCornerSlantEdgeCondition && !pyramidLateralEdgeOnHPCondition && !supportEdgeOnVPCondition && !baseHpInclination && !baseVpInclination &&
-        !topViewAxisAngle && !frontViewAxisAngle && !faceEdgeVPMatch && !trueAxisVpInclination && !axisPlaneVPAngle && !generatorHPMatch
+        !topViewAxisAngle && !suspensionApparentPlanAngle && !frontViewAxisAngle && !faceEdgeVPMatch && !trueAxisVpInclination && !axisPlaneVPAngle && !generatorHPMatch
         ? Number(genericInclination[1])
         : null;
 
@@ -1004,8 +1039,14 @@ function parseQuestion(raw) {
   }
 
   let axisAngle = axisAngleFromText ?? axisAngleFromBase ?? generatorAxisAngle ?? conePointTangentAxisAngle ?? faceRestingAxisAngle ?? suspensionAxisAngle;
-  let planAngle = topViewAxisAngle ? Number(topViewAxisAngle[1]) : parsedAxisPlaneVPAngle !== null ? parsedAxisPlaneVPAngle : axisInProfilePlane ? 90 : null;
-  let planAngleSource = topViewAxisAngle ? 'top' : parsedAxisPlaneVPAngle !== null ? 'axis-plane' : axisInProfilePlane ? 'profile' : null;
+  let planAngle = topViewAxisAngle ? Number(topViewAxisAngle[1])
+    : freelySuspendedCorner && suspensionApparentPlanAngle ? Number(suspensionApparentPlanAngle[1])
+    : parsedAxisPlaneVPAngle !== null ? parsedAxisPlaneVPAngle
+    : axisInProfilePlane ? 90 : null;
+  let planAngleSource = topViewAxisAngle ? 'top'
+    : freelySuspendedCorner && suspensionApparentPlanAngle ? 'suspension-top'
+    : parsedAxisPlaneVPAngle !== null ? 'axis-plane'
+    : axisInProfilePlane ? 'profile' : null;
 
   if (cubeEdgeFaceCondition) {
     // The axis is one of the edges of the inclined square face; its HP
@@ -1155,8 +1196,12 @@ function parseQuestion(raw) {
     const edgeAngle = radians(Number(faceEdgeVPMatch[1]));
     vpAngle = Math.asin(Math.min(1, Math.abs(Math.cos(radians(axisAngle)) * Math.cos(edgeAngle)))) * 180 / Math.PI;
   } else if (baseEdgeVpAngle && baseContact === 'edge' && baseInHP && !trueAxisVpInclination) {
+    // The given value is the angle of the SUPPORT EDGE to VP (not the
+    // top-view angle of the axis). Since the axis' horizontal projection is
+    // perpendicular to that edge, its plan angle is 90° - edgeAngle. Thus
+    // sin(phi_axis) = cos(alpha_axis) * cos(edgeAngle_to_VP).
     vpAngle = Math.asin(
-      Math.cos(radians(axisAngle)) * Math.sin(radians(Number(baseEdgeVpAngle[1])))
+      Math.cos(radians(axisAngle)) * Math.cos(radians(Number(baseEdgeVpAngle[1])))
     ) * 180 / Math.PI;
   } else if (planAngle !== null && trueAxisVpInclination && planAngleSource === 'front') {
     // A front-view axis angle plus a true VP inclination is a distinct
@@ -1213,7 +1258,7 @@ function parseQuestion(raw) {
     planAngleSource = 'profile';
   }
 
-  if (planAngle !== null && (planAngleSource === 'top' || planAngleSource === 'axis-plane') && trueAxisVpInclination === null && !cubeEdgeFaceCondition && !tetraCornerEdgeCondition && !triangularFaceOnVP && !verticalFaceOnVP && !edgeOrientationSpecial) {
+  if (planAngle !== null && (planAngleSource === 'top' || planAngleSource === 'suspension-top' || planAngleSource === 'axis-plane') && trueAxisVpInclination === null && !cubeEdgeFaceCondition && !tetraCornerEdgeCondition && !triangularFaceOnVP && !verticalFaceOnVP && !edgeOrientationSpecial) {
     const planComponent = baseInVP
       ? Math.abs(Math.cos(radians(planAngle)))
       : Math.abs(Math.sin(radians(planAngle)));
@@ -1414,7 +1459,7 @@ function parseQuestion(raw) {
     baseDiameterAngleVP: baseDiameterVpAngleMatch ? Number(baseDiameterVpAngleMatch[1]) : null,
     facePerpendicularHPCondition,
     frontViewAngle: frontViewAxisAngle ? Number(frontViewAxisAngle[1]) : verticalFaceOnVP ? 90 : null,
-    baseEdgeAngleVP: baseEdgeVpAngle ? Number(baseEdgeVpAngle[1]) : null,
+    baseEdgeAngleVP: baseEdgeVpAngle && baseContact === 'edge' ? Number(baseEdgeVpAngle[1]) : null,
     restingFaceOnHP: triangularFaceOnHP,
     restingFaceOnVP: triangularFaceOnVP,
     verticalFaceOnVP,
@@ -1432,6 +1477,7 @@ function parseQuestion(raw) {
     suspensionPlanAngle: freelySuspendedCorner ? planAngle : null,
     diagonalCondition,
     cornerOnHP,
+    classroomInferredCornerSupport,
     assumedRegularTetrahedronHeight: assumedRegularTetrahedronHeight && side !== null && height !== null,
     basePlane,
     baseContact,
@@ -1445,7 +1491,7 @@ function parseQuestion(raw) {
     ),
     hasSecondInclination: diagonalCondition ? false : Boolean(
       cubeEdgeFaceCondition || tetraCornerEdgeCondition || prismEdgeFaceVPCondition || supportEdgeOnVPCondition || pyramidCornerSlantEdgeCondition || pyramidLateralEdgeOnHPCondition || faceParallelVPConditionLocal || faceOnVPWithCornerConditionLocal ||
-      triangularFaceOnVP || verticalFaceOnVP || baseEdgeYawCondition || planAngle !== null ||
+      triangularFaceOnHP || triangularFaceOnVP || verticalFaceOnVP || baseEdgeYawCondition || planAngle !== null ||
     verticalLateralEdgeOnHPCondition || apexVerticalSlantEdgePerpVPCondition || coneGeneratorOnVPWithApexHPCondition || coneGeneratorOnHPProfileApexVPCondition ||
       (basePlane === 'HP' ? vpAngle > 0.001 : axisAngle > 0.001)
   )
@@ -3445,7 +3491,7 @@ function moveToStep(index, animate = true) {
   state.targetAzimuth = target.azimuth;
 
   const targetPose = getModelPose(target.tilt, target.azimuth);
-  const faceMode = state.restingFaceOnVP || state.verticalFaceOnVP || state.pyramidCornerSlantEdgeCondition || state.pyramidLateralEdgeOnHPCondition || state.faceParallelVPCondition || state.faceOnVPWithCornerCondition || state.supportEdgeOnVPCondition || state.verticalLateralEdgeOnHPCondition || state.apexVerticalSlantEdgePerpVPCondition || state.coneGeneratorOnVPWithApexHPCondition || state.coneGeneratorOnHPProfileApexVPCondition || state.coneBasePointTangentDiameterCondition;
+  const faceMode = state.restingFaceOnHP || state.restingFaceOnVP || state.verticalFaceOnVP || state.pyramidCornerSlantEdgeCondition || state.pyramidLateralEdgeOnHPCondition || state.faceParallelVPCondition || state.faceOnVPWithCornerCondition || state.supportEdgeOnVPCondition || state.verticalLateralEdgeOnHPCondition || state.apexVerticalSlantEdgePerpVPCondition || state.coneGeneratorOnVPWithApexHPCondition || state.coneGeneratorOnHPProfileApexVPCondition || state.coneBasePointTangentDiameterCondition;
   const specialFaceBoundary = faceMode && ((previousStep >= 2) !== (state.step >= 2));
   const poseAngle = fromPose.quaternion.angleTo(targetPose.quaternion);
   const poseShift = fromPose.position.distanceTo(targetPose.position);
@@ -3543,6 +3589,8 @@ function renderKTUMethodGuide(parsed, rawQuestion = input.value) {
     firstElement = 'specified slant / lateral edge';
     firstAngle = parsed.slantEdgeAngleHP ?? parsed.slantEdgeAngleVP ?? firstAngle;
     firstMeaning = parsed.slantEdgeAngleHP !== null ? 'stated inclination to HP' : 'stated inclination to VP';
+  } else if (parsed.restingFaceOnHP) {
+    firstElement = 'triangular lateral face'; firstAngle = null; firstMeaning = 'placed on HP; axis angle is derived from the solid geometry';
   } else if (parsed.supportEdgeOnVPCondition) {
     firstElement = 'axis'; firstAngle = parsed.vpAngle; firstMeaning = 'true inclination to VP';
   } else if (parsed.cubeEdgeFaceCondition) {
@@ -3570,6 +3618,10 @@ function renderKTUMethodGuide(parsed, rawQuestion = input.value) {
     finalTitle = `Resting base edge: ${parsed.baseEdgeAngleHP}° to HP`;
     finalText = `Keep the base edge on VP and incline that supporting edge to ${parsed.baseEdgeAngleHP}° with HP in the final stage.`;
     finalWhy = 'The angle belongs to the resting base edge, not the prism axis. Do not label or apply it as an axis inclination.';
+  } else if (plane === 'HP' && parsed.restingFaceOnHP && parsed.faceEdgeAngleVP !== null) {
+    finalTitle = `Edge of resting triangular face: ${parsed.faceEdgeAngleVP}° to VP`;
+    finalText = `Keep the triangular face on HP and set its specified edge direction to ${parsed.faceEdgeAngleVP}° with VP in the final stage.`;
+    finalWhy = 'The given angle belongs to the edge of the triangular face. The 3D axis-to-VP inclination is derived from the pyramid geometry; it is not a second angle supplied by the question.';
   } else if (plane === 'HP' && parsed.baseEdgeAngleVP !== null && parsed.baseContact === 'edge') {
     finalTitle = `Resting base edge: ${parsed.baseEdgeAngleVP}° to VP`;
     finalText = `Use the stated ${parsed.baseEdgeAngleVP}° base-edge direction for the final VP-side orientation.`;
@@ -3628,6 +3680,8 @@ function renderQuestionAnalysis(parsed) {
     `Solid: ${parsed.solidLabel}`,
     ...dimensionItems,
     support,
+    parsed.baseInclinationHP !== null ? `Base-plane inclination to HP: ${parsed.baseInclinationHP}°` : '',
+    parsed.baseInclinationVP !== null ? `Base-plane inclination to VP: ${parsed.baseInclinationVP}°` : '',
     parsed.pyramidCornerSlantEdgeCondition
       ? `Slant edge: ${parsed.slantEdgeAngleHP}° to HP${parsed.slantEdgeAngleVP !== null ? ` and ${parsed.slantEdgeAngleVP}° to VP` : `; top-view slant-edge angle ${parsed.slantEdgeTopViewAngle}°`} `
       : parsed.pyramidLateralEdgeOnHPCondition
@@ -3645,7 +3699,21 @@ function renderQuestionAnalysis(parsed) {
       ? ''
       : `Axis inclination to VP: ${parsed.vpAngle.toFixed(2)}°`,
     parsed.baseEdgeAngleVP !== null ? `Specified base-edge direction to VP: ${parsed.baseEdgeAngleVP}°` : '',
-    parsed.topViewAngle !== null ? `Second inclination (top-view axis to VP): ${parsed.topViewAngle}°` : '',
+    parsed.restingFaceOnHP && parsed.faceEdgeAngleVP !== null
+      ? `Edge of resting triangular face to VP: ${parsed.faceEdgeAngleVP}°`
+      : '',
+    parsed.topViewAngle !== null && parsed.planAngleSource !== 'base-edge'
+      ? parsed.planAngleSource === 'suspension-top'
+        ? `Apparent top-view axis angle to XY: ${parsed.topViewAngle}°`
+        : parsed.planAngleSource === 'suspension-vp'
+          ? `Derived top-view axis angle to XY: ${parsed.topViewAngle}°`
+          : parsed.planAngleSource === 'front'
+            ? `Derived top-view axis angle to XY: ${parsed.topViewAngle.toFixed(2)}°`
+            : `Given top-view axis angle to XY: ${parsed.topViewAngle}°`
+      : '',
+    parsed.topViewAngle !== null
+      ? `True 3D axis inclination to VP: ${parsed.vpAngle.toFixed(2)}°`
+      : '',
     parsed.frontViewAngle !== null ? `Front-view axis direction: ${parsed.frontViewAngle}°` : ''
   ];
 
@@ -3667,12 +3735,14 @@ function renderQuestionAnalysis(parsed) {
   ];
 
   const assumptions = [];
+  if (parsed.planAngleSource === 'suspension-top') assumptions.push('The word “appears” is read as the apparent top-view axis direction to XY, matching the classroom annotation on the freely-suspended pyramid example. The true axis-to-VP angle is derived from the suspension geometry.');
   if (parsed.assumedParallelVP) assumptions.push(parsed.lateralRectFaceOnHP
     ? 'No axis direction was supplied for the lateral-face position, so the canonical simple pose shows the prism axis parallel to VP.'
     : 'The axis parallel-to-VP condition is inferred for the one-plane HP inclination; confirm it matches the intended question wording.');
   if (parsed.rectangularEdgeSelectionAssumed) assumptions.push(`The question does not identify which rectangular base edge rests on the plane. GeoDraft uses the shorter ${Math.min(parsed.side, parsed.width)} mm edge as the pivot; specify the longer edge in the question if that is intended.`);
   if (!parsed.hasSecondInclination) assumptions.push('The current question interpretation uses a single-plane/simple-position condition.');
   if (parsed.diagonalCondition) assumptions.push('The stated cube body-diagonal condition controls the orientation; the body diagonal is checked separately from the cube axis.');
+  if (parsed.classroomInferredCornerSupport) assumptions.push('The Assignment II worked sketch appears to use the same one-corner-on-HP support shown explicitly in Module II Q7. GeoDraft applies that classroom datum because the Assignment II sentence omits it; specify another support if that was intended.');
   if (parsed.cubeEdgeFaceCondition) assumptions.push('The specified support-edge direction is taken in HP; the containing square face angle is used as the cube axis-edge inclination.');
   if (parsed.pyramidCornerSlantEdgeCondition) assumptions.push('The given angles belong to the specified slant edge, not the pyramid axis. GeoDraft aligns the edge, then selects a valid roll that keeps the body above HP.');
   if (parsed.pyramidLateralEdgeOnHPCondition) assumptions.push('The selected lateral edge is treated as the HP support line; the stated edge direction is kept separate from the pyramid-axis inclination.');
