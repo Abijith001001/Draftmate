@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- GeoDraft Sections & Development v2.3 responsive development canvas update. Source: v2.2 candidate; previous file preserved unchanged. -->
+<!-- GeoDraft Sections & Development v2.4 classroom-method and geometry parser upgrade. Source: v2.2 candidate; previous file preserved unchanged. -->
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>GeoDraft | Sections & Development KTU Learning Solver v2.3</title>
+  <title>GeoDraft | Sections & Development KTU Learning Solver v2.4</title>
   <style>
     :root{
       --bg:#f4f7fb; --panel:#ffffff; --ink:#17243a; --muted:#64748b; --line:#dbe3ef; --accent:#2563eb; --accent-soft:#e8f0ff; --danger:#dc2626; --gold:#f59e0b; --success:#10b981;
@@ -106,7 +106,7 @@
       <span class="chip">Prisms</span>
       <span class="chip">Cylinders</span>
       <span class="chip">Cones</span>
-      <span class="chip">KTU: True shapes & cut developments</span>
+      <span class="chip">KTU: True shapes & cut developments · classroom method</span>
     </div>
   </div>
 </header>
@@ -844,7 +844,9 @@
     const side = matchNumber([
       /(?:base\s*)?(?:side|edge)\s+(?:length|size)\s+(?:of\s+)?(\d+(?:\.\d+)?)/,
       /(?:base\s*)?(?:side|edge)\s*(?:(?:of\s+)?(?:the\s+)?base\s*)?(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
-      /(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:base\s*)?(?:side|edge)\b/
+      /(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:base\s*)?(?:side|edge)\b/,
+      /\bbase\s+(?:with|of)\s*(\d+(?:\.\d+)?)\s*mm\b/,
+      /\bbase\s+(\d+(?:\.\d+)?)\s*mm\b/
     ]) ?? (baseDimensions && /\brectangular\b/.test(question) ? baseDimensions[0] : null);
     const topSide = matchNumber([
       /top\s+(?:face\s+)?(?:side|edge)(?:\s+(?:length|size))?\s*(?:of|is|=)?\s*(\d+(?:\.\d+)?)/,
@@ -852,7 +854,7 @@
       /edge\s+of\s+(?:the\s+)?(?:square\s+)?face\s+formed\s+after\s+removing\s+(?:the\s+)?(?:top|upper)\s+portion[^.;]{0,35}?(?:is|=)\s*(\d+(?:\.\d+)?)/
     ]);
     const heightValue = height;
-    const explicitCutStart = question.search(/\b(?:aip|avp)\b|\b\d+(?:\.\d+)?\s*(?:°|degrees?|deg)\s+(?:auxiliary\s+)?section\s+plane\b|\bvertical\s+(?:(?:section|cutting)\s+)?plane\b|\b(?:section|cutting)\s+plane\b|\b(?:sectioned|cut)\s+by\s+(?:a\s+)?(?:section\s+)?plane\b/);
+    const explicitCutStart = question.search(/\b(?:aip|avp)\b|\b\d+(?:\.\d+)?\s*(?:°|degrees?|deg)\s+(?:auxiliary\s+)?section\s+plane\b|\bvertical\s+(?:(?:section|cutting)\s+)?plane\b|\bauxiliary\s+inclined\s+plane\b|\b(?:section|cutting)\s+plane\b|\b(?:sectioned|cut)\s+by\s+(?:a\s+)?(?:section\s+)?plane\b/);
     const planeContext = explicitCutStart >= 0 ? question.slice(explicitCutStart) : question;
     const baseOrientationContext = explicitCutStart >= 0 ? question.slice(0, explicitCutStart) : question;
     const angle = (() => {
@@ -868,13 +870,20 @@
     const verticalPlaneAngleMatch = planeContext.match(/(\d+(?:\.\d+)?)\s*(?:°|degrees?|deg)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)\b/);
     const verticalPlaneAngle = verticalPlaneAngleMatch ? Number(verticalPlaneAngleMatch[1]) : null;
     const edgeAngleMatch = baseOrientationContext.match(/\b(?:the\s+)?(?:\d+(?:\.\d+)?\s*mm\s+)?(?:base\s+)?(?:edge|side)\b[^.;]{0,100}?\b(?:inclined|inclination|angle|makes|making)\b[^.;]{0,60}?\b(\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)\b/)
-      || baseOrientationContext.match(/\b(?:base\s+)?(?:edge|side)\b[^.;]{0,100}?(\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)\b/);
-    const baseEdgeParallelVP = /\b(?:edge|side)\b[^.;]{0,100}\b(?:parallel\s+to\s+(?:the\s+)?vp|parallel\s+to\s+it)\b/.test(baseOrientationContext);
+      || baseOrientationContext.match(/\b(?:base\s+)?(?:edge|side)\b[^.;]{0,100}?(\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)\b/)
+      || baseOrientationContext.match(/\b(?:lateral|rectangular|side)\s+faces?\b[^.;]{0,100}?\b(?:inclined|inclination|angle|makes|making)\b[^.;]{0,60}?\b(\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)\b/);
+    const baseEdgeParallelVP = /\b(?:edge|side)\b[^.;]{0,100}\b(?:parallel\s+to\s+(?:the\s+)?vp|parallel\s+to\s+it)\b/.test(baseOrientationContext)
+      || /\b(?:one\s+of\s+the\s+)?rectangular\s+faces?\b[^.;]{0,100}\bparallel\s+to\s+(?:the\s+)?vp\b/.test(baseOrientationContext);
     const baseEdgePerpendicularVP = /\b(?:base\s+)?(?:edge|side)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?(?:vp|vertical plane)\b/.test(baseOrientationContext);
     const facesEquallyInclinedVP = /\b(?:two|both)\s+(?:rectangular\s+)?faces?\b[^.;]{0,100}\bequally\s+inclined\s+to\s+(?:the\s+)?(?:vp|vertical plane)\b/.test(baseOrientationContext);
     const baseEdgeEquallyInclinedVP = /\b(?:all\s+|two\s+adjacent\s+)?(?:base\s+)?(?:sides?|edges?)\b[^.;]{0,100}\bequally\s+inclined\s+to\s+(?:the\s+)?(?:vp|vertical plane)\b/.test(baseOrientationContext)
       || /\b(?:sides?|edges?)\b[^.;]{0,100}\b(?:make|making|at)\b[^.;]{0,20}(?:\d+(?:\.\d+)?\s*(?:degrees?|deg|°)\s*(?:to|with)\s*(?:the\s*)?(?:vp|vertical plane)[^.;]{0,20}\b(?:equally|one\s+set))/.test(baseOrientationContext);
     let baseEdgeAngle = edgeAngleMatch ? Number(edgeAngleMatch[1]) : baseEdgePerpendicularVP ? 90 : baseEdgeParallelVP ? 0 : null;
+    // Preserve which side of a rectangular base carries the stated VP angle.
+    // This matters when the question gives (for example) a 25 mm edge on a 20 × 25 mm base.
+    const baseEdgeLengthMatch = baseOrientationContext.match(/(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:base\s+)?(?:edge|side)\b/)
+      || baseOrientationContext.match(/(?:base\s+)?(?:edge|side)\s+(?:of\s+)?(?:the\s+)?base\s*(?:is|of|=)?\s*(\d+(?:\.\d+)?)/);
+    const baseEdgeLength = baseEdgeLengthMatch ? Number(baseEdgeLengthMatch[1]) : null;
     const directionalOffsetMatch = question.match(/(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:to\s+the\s+)?(left|right|in\s+front|front|behind|back)\s+of\s+(?:the\s+)?axis\b/);
     const directionalOffset = directionalOffsetMatch
       ? Number(directionalOffsetMatch[1]) * (/^(?:right|behind|back)$/.test(directionalOffsetMatch[2]) ? -1 : 1)
@@ -908,7 +917,7 @@
 
     const hasPerpendicularHP = /\b(?:perpendicular|normal)\s+to\s+(?:the\s*)?(?:hp|horizontal plane)\b|\bavp\b/.test(planeContext);
     const hasParallelVP = /\bparallel\s+to\s+(?:the\s*)?(?:vp|vertical plane)\b/.test(planeContext);
-    const hasPerpendicularVP = /\b(?:perpendicular|normal)\s+to\s+(?:the\s*)?(?:vp|vertical plane)\b|\baip\b/.test(planeContext);
+    const hasPerpendicularVP = /\b(?:perpendicular|normal)\s+to\s+(?:the\s*)?(?:vp|vertical plane)\b|\baip\b|\bauxiliary\s+inclined\s+plane\b/.test(planeContext);
     const parallelToRestingBase = /\bparallel\s+to\s+(?:the\s+)?resting\s+base\b/.test(planeContext);
     const solidRestingOnHP = /\b(?:rests?|resting)\b[^.;]{0,70}\bon\s+(?:the\s+)?(?:hp|horizontal plane)\b/.test(baseOrientationContext);
     const hasParallelHP = /\bparallel\s+to\s+(?:the\s*)?(?:hp|horizontal plane)\b/.test(planeContext)
@@ -1034,6 +1043,7 @@
         : /\b(?:upper|top)\s+(?:portion|part)\b/.test(question) ? 'upper' : 'lower',
       angle: sectionAngle,
       baseEdgeAngle,
+      baseEdgeLength,
       baseSideEquallyInclined: baseEdgeEquallyInclinedVP,
       bodyDiagonalPlane,
       cornerThroughAxis,
@@ -1228,6 +1238,8 @@
     $('verticalPlaneAngle').value = parsed.verticalPlaneAngle;
     $('sectionOffset').value = parsed.offset ?? 7.5;
     $('a').value = parsed.baseEdgeAngle ?? 0;
+    const rectangularBase = parsed.solid === 'rectangular-prism' || parsed.solid === 'rectangular-pyramid';
+    $('secSolid').dataset.edgeOnY = String(Boolean(rectangularBase && parsed.baseEdgeLength !== null && parsed.secondSide !== null && Math.abs(parsed.baseEdgeLength - parsed.secondSide) < 0.11 && Math.abs(parsed.baseEdgeLength - parsed.side) > 0.11));
     updateSectionPlaneControls();
     updateSectionFields();
     calcSection();
@@ -1288,7 +1300,7 @@
     }
     if (parsed.fraction !== null) details.push('Axis crossing: ' + parsed.axisPositionDescription + ' (' + (parsed.fraction * 100).toFixed(1) + '% from the base).');
     else if (!parsed.isDevelopment) details.push('Axis crossing: not recognized.');
-    if (parsed.baseEdgeAngle !== null) details.push('Base orientation: edge at ' + parsed.baseEdgeAngle + '° to VP.');
+    if (parsed.baseEdgeAngle !== null) details.push('Base orientation: ' + (parsed.baseEdgeLength !== null ? parsed.baseEdgeLength + ' mm ' : '') + 'edge at ' + parsed.baseEdgeAngle + '° to VP.' + (parsed.baseEdgeLength !== null && parsed.secondSide !== null && Math.abs(parsed.baseEdgeLength - parsed.secondSide) < 0.11 && Math.abs(parsed.baseEdgeLength - parsed.side) > 0.11 ? ' The second rectangle side is aligned to the stated angle.' : ''));
     if (parsed.profilePlane) details.push('Profile plane recognized: perpendicular to both HP and VP; modelled as a vertical plane at 90° to VP.');
     if (parsed.inverseSectionProblem) details.push('Inverse-section problem detected: a prescribed true shape must be used to recover the cutting-plane geometry or missing solid dimension.');
     if (parsed.specialTask) details.push('Special construction detected: ' + parsed.specialTask.replace('-', ' ') + '. The dedicated construction routine is not yet implemented.');
@@ -1439,7 +1451,7 @@
     $('sides').classList.toggle('hidden', !polygonal);
   }
 
-  $('secSolid').addEventListener('change', updateSectionFields);
+  $('secSolid').addEventListener('change', () => { $('secSolid').dataset.edgeOnY = 'false'; updateSectionFields(); });
 
   function updateDevelopmentFields() {
     const type = $('devSolid').value;
@@ -1711,9 +1723,11 @@
     let base = [];
     if (type === 'rectangular-pyramid' || type === 'rectangular-prism') {
       const rect = [[-X / 2, -Y / 2, 0], [X / 2, -Y / 2, 0], [X / 2, Y / 2, 0], [-X / 2, Y / 2, 0]];
+      const specifiedEdgeIsY = $('secSolid').dataset.edgeOnY === 'true';
+      const rectangleAngle = A + (specifiedEdgeIsY ? Math.PI / 2 : 0);
       base = rect.map(([u, v]) => {
-        const x = u * Math.cos(A) - v * Math.sin(A);
-        const y = u * Math.sin(A) + v * Math.cos(A);
+        const x = u * Math.cos(rectangleAngle) - v * Math.sin(rectangleAngle);
+        const y = u * Math.sin(rectangleAngle) + v * Math.cos(rectangleAngle);
         return [x, y, 0];
       });
     } else if (type === 'regular-pyramid') {
@@ -1769,7 +1783,7 @@
         : `inclined ${verticalPlaneAngle.toFixed(1)}° to VP`;
       $('stepsList').innerHTML = `
         <li>Draw the ${type.replace('-', ' ')} with its base on HP and axis ${H.toFixed(2)} mm long.</li>
-        <li>Orient the base so its specified edge makes ${$('a').value}° with VP.</li>
+        <li>Orient the base so the stated ${$('secSolid').dataset.edgeOnY === 'true' ? 'second' : 'first'} base edge makes ${$('a').value}° with VP.</li>
         <li>In plan, draw the vertical cutting-plane trace ${orientationStep} at ${planeOffset.toFixed(2)} mm from the axis.</li>
         <li>Mark where the trace intersects the base edges and project those points up the pyramid edges.</li>
         <li>Join the section points in elevation for the sectional front view.</li>
