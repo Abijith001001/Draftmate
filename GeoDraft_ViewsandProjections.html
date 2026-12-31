@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10203d">
-  <title>GeoDraft | Isometric Views &amp; Projections v3.1</title>
+  <title>GeoDraft | Isometric Views &amp; Projections v3.2</title>
   <style>
     :root{--ink:#17243a;--muted:#64748b;--line:#dbe3ef;--panel:#fff;--accent:#2563eb;--navy:#10203d;--shadow:0 12px 30px rgba(15,23,42,.08)}
     *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f7f9fd,#eef4ff);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
@@ -35,13 +35,13 @@
 </head>
 <body>
   <header><div class="masthead">
-    <div><div class="eyebrow">GeoDraft · KTU B.Tech Engineering Graphics</div><h1>Isometric Views &amp; Projections</h1><p class="subtitle" style="font-size:11px;margin-top:5px">GeoDraft workplace · geometry-first solver v3.1</p><p class="subtitle">Build the 3D view, compare orthographic projections, and learn the drawing method.</p></div>
+    <div><div class="eyebrow">GeoDraft · KTU B.Tech Engineering Graphics</div><h1>Isometric Views &amp; Projections</h1><p class="subtitle" style="font-size:11px;margin-top:5px">GeoDraft workplace · classroom-method geometry solver v3.2</p><p class="subtitle">Build the 3D view, compare orthographic projections, and learn the drawing method.</p></div>
     <div class="chips" aria-label="Learning topics"><span class="chip">Isometric view</span><span class="chip">Isometric projection</span><span class="chip">First-angle views</span></div>
   </div></header>
   <main>
     <section class="panel question" aria-labelledby="question-title">
       <h2 id="question-title">Describe the drawing question</h2>
-        <p class="hint">Enter the solid(s), dimensions and placement. The offline solver supports regular prisms and pyramids, blocks, cones, cylinders, spheres, hemispheres, frustums, selected cut features and centred stacks. It checks the understood dimensions and states its assumptions; unsupported geometry is reported instead of being passed off as a correct drawing.</p>
+        <p class="hint">Enter the solid(s), dimensions and placement. The solver uses geometry-based construction for standard solids, specified base-edge directions, prisms resting on a lateral face, and centred combinations. Check the interpreted orientation and dimensions before using the drawing; unsupported arrangements are reported rather than guessed.</p>
       <textarea id="question" placeholder="Example: Draw the isometric view of a hexagonal prism of base side 30 mm and axis 60 mm."></textarea>
       <div class="toolbar" style="margin-top:8px" aria-label="Example questions">
         <button type="button" class="secondary example" data-question="Draw the isometric view of a rectangular block 60 mm × 40 mm × 30 mm.">Rectangular block</button>
@@ -50,6 +50,10 @@
         <button type="button" class="secondary example" data-question="Draw the isometric projection of a frustum of a hexagonal pyramid with bottom base side 30 mm, top side 20 mm and height 40 mm.">Hexagonal pyramid frustum</button>
         <button type="button" class="secondary example" data-question="A cylindrical through hole of diameter 30 mm is drilled concentrically in a hexagonal prism of base edge 30 mm and height 20 mm. Draw the isometric projection.">Through-hole prism</button>
         <button type="button" class="secondary example" data-question="A pentagonal prism of base side 30 mm and axis length 70 mm is resting on a rectangular face on HP, with its end faces parallel to VP. Draw the isometric projection.">Prism resting on face</button>
+        <button type="button" class="secondary example" data-question="A pentagonal prism of side 30 mm and axis 75 mm rests on one of its end faces with a lateral face perpendicular to both HP and VP. Draw the isometric view.">End-face prism</button>
+        <button type="button" class="secondary example" data-question="A pentagonal pyramid of base 30 mm and axis 70 mm rests on its base with one base edge perpendicular to VP. Draw the isometric view.">Pyramid · edge ⟂ VP</button>
+        <button type="button" class="secondary example" data-question="A hexagonal prism of side 30 mm and axis 70 mm rests on one lateral face on HP, with its axis perpendicular to VP. Draw the isometric view.">Prism · lateral face on HP</button>
+        <button type="button" class="secondary example" data-question="A hemisphere of diameter 70 mm is placed centrally over a cylinder of diameter 50 mm and height 80 mm, with its flat surface facing upwards. Draw the isometric view.">Hemisphere on cylinder</button>
       </div>
       <div class="mode-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
         <label for="modeChoice" style="font-size:12px;font-weight:700;color:#334155">Drawing convention</label>
@@ -79,7 +83,7 @@
             <div class="lesson-box"><h3>Projection method</h3><p>Use first-angle projection: place the top view below the front view and align corresponding corners with thin construction projectors. Darken visible outlines after checking both views.</p></div>
             <div class="lesson-box"><h3>Exam reminders</h3><ul><li>Use thin construction lines, then darken final visible outlines.</li><li>Show hidden edges dashed when required.</li><li>Write dimensions in millimetres and identify each view.</li><li>Represent circular ends as isometric ellipses, not true circles.</li></ul></div>
           </div>
-          <p class="note">This workplace recognises standard solids and centred vertical stacks of multiple components, including prisms, pyramids, cylinders, cones, frustums, spheres and hemispheres. It validates dimensions and reports unsupported cuts, inclined axes, offsets and ambiguous placements instead of guessing.</p>
+          <p class="note">Classroom scope includes standard solids, upright base-edge orientations, selected face-resting prisms, and centred vertical combinations. A question with an unmodelled inclined axis, offset component, cut feature or non-standard contact condition is reported for clarification rather than replaced with a misleading standard-position drawing.</p>
         </section>
       </section>
     </div>
@@ -87,7 +91,7 @@
   <script>
     'use strict';
     const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
-    const state={mode:'view',type:'box',x:0,y:0,h:0,n:6,holeSide:0,holeDiameter:0,orientation:null,composition:null,hemisphereInverted:false};
+    const state={mode:'view',type:'box',x:0,y:0,h:0,n:6,holeSide:0,holeDiameter:0,orientation:null,edgeAngleDeg:0,composition:null,hemisphereInverted:false};
     const SOLIDS={
       box:{sides:4,kind:'prism'},cube:{sides:4,kind:'prism'},'tri-prism':{sides:3,kind:'prism'},'regular-prism':{sides:6,kind:'prism'},
       'pent-prism':{sides:5,kind:'prism'},'hex-prism':{sides:6,kind:'prism'},
@@ -602,11 +606,19 @@
         ?[`Set out the isometric axes; mark diameter ${g.x.toFixed(1)} mm and height ${g.h.toFixed(1)} mm.`,'Construct circular ends as isometric ellipses; use a four-centre construction or ellipse template.',g.type==='cone'?'Locate the apex on the vertical axis and draw the tangent generators.':'Draw the second ellipse and join the visible tangent generators.']
         :g.spec.kind==='pyramid'
         ?[`Draw the ${g.n}-sided base in isometric axes using side ${g.x.toFixed(1)} mm.`,`Locate the apex ${g.h.toFixed(1)} mm above the base centre on the vertical axis.`,'Join the apex to base corners; darken visible edges and dash hidden edges if required.']
-        :[`Draw the base polygon with side/length ${g.x.toFixed(1)} mm on the isometric plane.`,`Project each base corner vertically by ${g.h.toFixed(1)} mm and join corresponding corners.`,'Complete the top face, darken visible outlines, and use dashed hidden edges where needed.'];
+        :[`Draw the base polygon with side/length ${g.x.toFixed(1)} mm on the isometric plane.`,g.edgeAngleDeg===90?'Orient the selected base edge perpendicular to VP (90° to XY in plan).':g.edgeAngleDeg===0?'Keep the selected base edge parallel to VP (parallel to XY in plan).':`Use the stated base orientation.`,`Project each base corner vertically by ${g.h.toFixed(1)} mm and join corresponding corners.`,'Complete the top face, darken visible outlines, and use dashed hidden edges where needed.'];
       if(g.spec.hemisphere)steps.splice(0,steps.length,'Draw the circular face with diameter '+g.x.toFixed(1)+' mm.','Construct the semicircular front elevation with radius '+(g.x/2).toFixed(1)+' mm, opening '+(state.hemisphereInverted?'downward':'upward')+' according to the stated orientation.','Shade only the visible curved surface; keep the opposite surface hidden.');
       if(g.type==='frustum')steps.splice(0,steps.length,'Draw the base isometric circle as an ellipse using base diameter '+g.x.toFixed(1)+' mm.','On a parallel plane '+g.h.toFixed(1)+' mm above the base, draw the smaller top ellipse using diameter '+g.y.toFixed(1)+' mm.','Keep both ellipses concentric and join corresponding tangent points with straight generators.','For isometric projection, apply 0.81 to the axial height and ellipse construction dimensions; the sphere outline remains a true circle.');
       if(g.type==='square-pyramid-frustum'||g.type==='polygon-pyramid-frustum')steps.splice(0,steps.length,'Construct the '+g.n+'-sided base of side '+g.x.toFixed(1)+' mm on the isometric axes.','At height '+g.h.toFixed(1)+' mm, construct a parallel '+g.n+'-sided top face of side '+g.y.toFixed(1)+' mm, centred above the base.','Join corresponding base and top corners to form the sloping faces.','Darken visible edges and show hidden edges dashed where required.');
       if(g.type==='hollow-rod')steps.splice(0,steps.length,'Draw the outer circular end with diameter '+g.x.toFixed(1)+' mm.','Draw the centered square axial opening with side '+g.y.toFixed(1)+' mm.','Project both openings along the '+g.h.toFixed(1)+' mm horizontal axis and show the bore walls.');
+      if(g.spec.compound)g.componentDimensions.forEach((p,i)=>{
+        if(p.type==='hemisphere'&&p.inverted)steps[i]+=' Orient it with the flat circular face upward and the curved dome downward.';
+        if(p.edgeOrientationSpecified)steps[i]+=(p.edgeAngleDeg===90?' Keep the selected base edge perpendicular to VP.':' Keep the selected base edge parallel to VP.');
+        if(i>0&&p.type==='sphere')steps[i]+=' Centre the sphere on the upper face of the supporting solid; its bottom point touches the support.';
+        else if(i>0&&p.type.includes('pyramid'))steps[i]+=' Centre its base on the supporting solid’s upper face and align the vertical axes.';
+        else if(i>0&&p.type==='cylinder')steps[i]+=' Centre the lower circular face on the supporting plate or solid and align the axes.';
+        else if(i>0&&p.type==='hemisphere'&&p.inverted)steps[i]+=' Centre the curved lower surface over the supporting top face; keep the flat circular face upward.';
+      });
       $('constructionSteps').innerHTML='';steps.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('constructionSteps').appendChild(li)});
       $('checkpoint').textContent=g.spec.compound
         ?'Stack order from bottom to top: '+g.componentNames.join(' then ')+'. Check that all component axes and centres align.'
@@ -651,6 +663,14 @@
         .replace(/([a-z])-([a-z])/g,'$1 $2')
         .replace(/\bhorizontal plane\b/g,'hp').replace(/\bvertical plane\b/g,'vp')
         .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*[- ]?\s*sided\b/g,(_,word)=>`${{one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12}[word]}-sided`);
+    }
+    function baseEdgeOrientation(text){
+      // In plan, an edge parallel to VP is parallel to XY; an edge perpendicular
+      // to VP is perpendicular to XY. The regular-polygon base is rotated in its
+      // own plane, not tilted in 3D.
+      if(/\b(?:base\s+)?edges?\b[^.;]{0,110}\bperpendicular\s+to\s+(?:the\s+)?vp\b|\blateral\s+face\b[^.;]{0,90}\bperpendicular\s+to\s+both\s+(?:the\s+)?hp\s+(?:and|&)\s*(?:the\s+)?vp\b/i.test(text))return 90;
+      if(/\b(?:base\s+)?edges?\b[^.;]{0,110}\bparallel\s+to\s+(?:the\s+)?vp\b/i.test(text))return 0;
+      return 0;
     }
     function identifySolid(text){
       const sideWords={triangular:3,square:4,quadrangular:4,quadrilateral:4,pentagonal:5,hexagonal:6,heptagonal:7,octagonal:8,nonagonal:9,decagonal:10,hendecagonal:11,undecagonal:11,dodecagonal:12};
@@ -822,7 +842,7 @@
         if(entity.type==='hemisphere'){
           const d=diameter||(radius?2*radius:null);
           part=d?{type:'hemisphere',x:d,y:d,h:d/2}:null;
-          if(part)part.inverted=/\bcircular\s+face\b[^.;]{0,70}\b(?:up|upward|upwards)\b|\bcurved\s+surface\b[^.;]{0,70}\btouch(?:es|ing)\b|\bcircular\s+face\s+of\s+(?:(?:a|the)\s+)?hemisphere\b|\bbase\s+of\s+(?:the\s+)?pyramid\b[^.;]{0,70}\bhemisphere\b/i.test(text);
+          if(part)part.inverted=/\bcircular\s+face\b[^.;]{0,70}\b(?:up|upward|upwards)\b|\bflat\s+(?:circular\s+)?(?:surface|face)\b[^.;]{0,70}\b(?:facing\s+)?upwards?\b|\bcurved\s+surface\b[^.;]{0,70}\btouch(?:es|ing)\b|\bcircular\s+face\s+of\s+(?:(?:a|the)\s+)?hemisphere\b|\bbase\s+of\s+(?:the\s+)?pyramid\b[^.;]{0,70}\bhemisphere\b/i.test(text);
         }else if(entity.type==='sphere'){
           const d=diameter||(radius?2*radius:null);
           part=d?{type:'sphere',x:d,y:d,h:d}:null;
@@ -847,11 +867,20 @@
         }else if(entity.type==='pyramid'){
           const n=entity.n,s=side||pair?.[0]||firstValue(source=>findMeasure(source,'(?:dimension|base)','(?:dimension|base)'));
           part=s&&height?{type:'regular-pyramid',x:s,y:s,h:height,n}:null;
-          if(part)part.edgeAngleDeg=/\b(?:edges?|sides?)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?vp\b/.test(text)?90:/\b(?:edges?|sides?)\b[^.;]{0,100}\bparallel\s+to\s+(?:the\s+)?vp\b/.test(text)?0:0;
+          if(part){
+            const edgePerpendicular=/\b(?:edges?|sides?)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?vp\b/.test(text);
+            const edgeParallel=/\b(?:edges?|sides?)\b[^.;]{0,100}\bparallel\s+to\s+(?:the\s+)?vp\b/.test(text);
+            part.edgeAngleDeg=edgePerpendicular?90:0;part.edgeOrientationSpecified=edgePerpendicular||edgeParallel;
+          }
         }else if(entity.type==='prism'){
           const s=side||pair?.[0]||firstValue(source=>findMeasure(source,'(?:dimension|base)','(?:dimension|base)'));
           const n=entity.n;
-          part=s&&height?{type:'regular-prism',x:s,y:s,h:height,n,edgeAngleDeg:/\b(?:edges?|sides?)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?vp\b/.test(text)?90:/\b(?:edges?|sides?)\b[^.;]{0,100}\bparallel\s+to\s+(?:the\s+)?vp\b/.test(text)?0:0}:null;
+          part=s&&height?{type:'regular-prism',x:s,y:s,h:height,n}:null;
+          if(part){
+            const edgePerpendicular=/\b(?:edges?|sides?)\b[^.;]{0,100}\bperpendicular\s+to\s+(?:the\s+)?vp\b/.test(text);
+            const edgeParallel=/\b(?:edges?|sides?)\b[^.;]{0,100}\bparallel\s+to\s+(?:the\s+)?vp\b/.test(text);
+            part.edgeAngleDeg=edgePerpendicular?90:0;part.edgeOrientationSpecified=edgePerpendicular||edgeParallel;
+          }
         }else if(entity.type==='polygon-pyramid-frustum'){
           const bottom=bottomSideAtBase||firstValue(source=>findMeasure(source,'(?:bottom|base)(?:\\s+base)?','(?:bottom|base)(?:\\s+base)?')||findMeasure(source,null,'(?:bottom|base)(?:\\s+base)?')||findMeasure(source,'(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)','(?:bottom|base)(?:\\s+base)?\\s+(?:side|edge)'))||side;
           const top=topSideAtTop||firstValue(source=>findMeasure(source,'(?:top|upper)(?:\\s+base)?','(?:top|upper)(?:\\s+base)?')||findMeasure(source,null,'(?:top|upper)(?:\\s+base)?'))||topSide;
@@ -907,7 +936,8 @@
           :part.type.includes('pyramid')||part.type.includes('prism')?part.x.toFixed(1)+' mm base side'
           :part.type==='sphere'||part.type==='hemisphere'?part.x.toFixed(1)+' mm diameter'
           :'diameter '+part.x.toFixed(1)+' mm';
-        return names[index]+': '+size+', height '+part.h.toFixed(1)+' mm'+(part.edgeAngleDeg===90?'; one base edge perpendicular to VP':'')+(part.inverted?' (flat circular face up)':'')+(part.assumptionNote?'; '+part.assumptionNote:'')+(part.orientationNote?'; '+part.orientationNote:'');
+        const edgeNote=part.edgeOrientationSpecified?(part.edgeAngleDeg===90?'; one base edge perpendicular to VP (90° to XY in plan)':' ; one base edge parallel to VP (parallel to XY in plan)'):'';
+        return names[index]+': '+size+', height '+part.h.toFixed(1)+' mm'+edgeNote+(part.inverted?' (flat circular face up; curved dome down)':'')+(part.assumptionNote?'; '+part.assumptionNote:'')+(part.orientationNote?'; '+part.orientationNote:'');
       }).join('; ');
       $('readbackText').textContent='Stack order from bottom to top: '+names.join(' → ')+'. '+dimensions+'. Drawing: '+(state.mode==='projection'?'isometric projection with 0.81 scale':'isometric view with true lengths')+', plus front and top first-angle views. This result assumes the components share a common vertical centreline and are placed in the stated bottom-to-top order.';
     }
@@ -969,17 +999,39 @@
       $('status').textContent='Generated a concentric cylindrical through-hole in the '+spec.n+'-sided prism. The top opening, visible bore wall and hidden exit are represented schematically.';
       $('readbackText').textContent=`Model: ${spec.type==='box'?'rectangular prism':spec.n+'-sided prism'}; ${spec.type==='box'?`base ${spec.side.toFixed(1)} × ${spec.width.toFixed(1)} mm`:`base side ${spec.side.toFixed(1)} mm`}; height ${spec.height.toFixed(1)} mm; concentric through-hole diameter ${spec.diameter.toFixed(1)} mm. Drawing mode: ${state.mode==='projection'?'isometric projection (0.81 × dimensions)':'isometric view (true dimensions)'}. Assumption: hole axis is perpendicular to the top and bottom faces and passes through the prism centre.`;
     }
+    function identifyEndFacePrismQuestion(text){
+      const endFaceOnHP=/\brest(?:s|ing)?\b[^.;]{0,65}\b(?:one\s+of\s+its\s+)?end\s+faces?\b|\bend\s+face\b[^.;]{0,65}\b(?:resting|rests)\b/i.test(text);
+      const profileFace=/\blateral\s+face\b[^.;]{0,100}\bperpendicular\s+to\s+both\s+(?:the\s+)?hp\s+(?:and|&)\s*(?:the\s+)?vp\b/i.test(text);
+      if(!endFaceOnHP||!profileFace)return null;
+      const solid=identifySolid(text);
+      if(!solid||!['tri-prism','pent-prism','hex-prism','regular-prism'].includes(solid.type))return{error:'This end-face orientation routine is for regular polygonal prisms. State the polygon side count and dimensions.'};
+      const side=findMeasure(text,'(?:base\\s+)?(?:side|edge)','(?:base\\s+)?(?:side|edge)')||findMeasure(text,'base','base');
+      const axis=findMeasure(text,'(?:axis(?:\\s+length)?|length|height)','(?:axis(?:\\s+length)?|length|height)');
+      if(!(side>0&&axis>0))return{error:'I recognised a prism resting on an end face, but need its polygon side and axis length.'};
+      return{type:solid.type,n:solid.n||SOLIDS[solid.type].sides,side,axis,edgeAngleDeg:90};
+    }
+    function renderEndFacePrismQuestion(spec,text){
+      if(spec.error){clearDrawings();$('status').textContent=spec.error;$('readbackText').textContent=spec.error;return;}
+      state.type=spec.type;state.n=spec.n;state.x=spec.side;state.y=spec.side;state.h=spec.axis;
+      state.edgeAngleDeg=spec.edgeAngleDeg;state.orientation=null;state.holeDiameter=0;state.composition=null;
+      state.mode=drawingMode(text);
+      if(!render())return;
+      $('status').textContent='Generated an upright prism resting on an end face, with the selected lateral face perpendicular to both HP and VP.';
+      $('readbackText').textContent=`Model: ${spec.n}-sided prism; base side ${spec.side.toFixed(1)} mm; axis ${spec.axis.toFixed(1)} mm. Orientation: one end face is on HP; the corresponding base edge is perpendicular to VP (90° to XY in plan). Drawing mode: ${state.mode==='projection'?'isometric projection (0.81 × dimensions)':'isometric view (true dimensions)'}.`;
+    }
     function identifyRestingPrismQuestion(text){
-      if(!/\b(?:resting|rests|lying)\b[^.;]{0,90}\b(?:rectangular\s+face|side\s+face|lateral\s+face)\b|\b(?:rectangular\s+face|side\s+face|lateral\s+face)\b[^.;]{0,90}\b(?:resting|rests|lying)\b/i.test(text))return null;
+      if(!/\b(?:resting|rests|lying)\b[^.;]{0,110}\b(?:rectangular\s+face|side\s+face|lateral\s+faces?)\b|\b(?:rectangular\s+face|side\s+face|lateral\s+faces?)\b[^.;]{0,110}\b(?:resting|rests|lying)\b/i.test(text))return null;
       const solid=identifySolid(text);
       if(!solid||!['tri-prism','pent-prism','hex-prism','regular-prism'].includes(solid.type))return{error:'The face-resting orientation is currently supported for regular polygonal prisms. State triangular, pentagonal or hexagonal prism.'};
-      if(!/\bend\s+faces?\s+(?:are\s+)?parallel\s+to\s+(?:the\s+)?vp\b/i.test(text))return{error:'For a prism resting on a rectangular face, specify how its end faces are oriented relative to VP. The solver will not guess the prism direction.'};
+      const axisPerpendicularVP=/\baxis\b[^.;]{0,70}\bperpendicular\s+to\s+(?:the\s+)?vp\b/i.test(text);
+      const endFacesParallelVP=/\bend\s+faces?\s+(?:are\s+)?parallel\s+to\s+(?:the\s+)?vp\b/i.test(text);
+      if(!endFacesParallelVP&&!axisPerpendicularVP)return{error:'For a prism resting on a lateral face, state that its axis is perpendicular to VP or that its end faces are parallel to VP. The solver will not guess the prism direction.'};
       const side=findMeasure(text,'(?:base\\s+)?(?:side|edge)','(?:base\\s+)?(?:side|edge)')
         ||findMeasure(text,'base','base')
         ||findMeasure(text,'dimension','dimension');
       const axis=findMeasure(text,'(?:axis(?:\\s+length)?|length|height)','(?:axis(?:\\s+length)?|length|height)');
       if(!(side>0&&axis>0))return{error:'I recognised a face-resting prism, but need its polygon side and prism axis length.'};
-      return{type:solid.type,n:solid.n||SOLIDS[solid.type].sides,side,axis};
+      return{type:solid.type,n:solid.n||SOLIDS[solid.type].sides,side,axis,axisPerpendicularVP:true};
     }
     function renderRestingPrismQuestion(spec,text){
       if(spec.error){clearDrawings();$('status').textContent=spec.error;$('readbackText').textContent=spec.error;return;}
@@ -988,12 +1040,13 @@
       state.mode=drawingMode(text);
       if(!render())return;
       $('status').textContent='Generated the prism with its axis horizontal and one rectangular lateral face resting on HP.';
-      $('readbackText').textContent=`Model: ${spec.n}-sided prism; polygon side ${spec.side.toFixed(1)} mm; axis length ${spec.axis.toFixed(1)} mm. Orientation: one rectangular lateral face rests on HP and the end faces are parallel to VP. Drawing mode: ${state.mode==='projection'?'isometric projection (0.81 × dimensions)':'isometric view (true dimensions)'}.`;
+      $('readbackText').textContent=`Model: ${spec.n}-sided prism; polygon side ${spec.side.toFixed(1)} mm; axis length ${spec.axis.toFixed(1)} mm. Orientation: one rectangular lateral face rests on HP; its axis is perpendicular to VP, so the end faces are parallel to VP. Drawing mode: ${state.mode==='projection'?'isometric projection (0.81 × dimensions)':'isometric view (true dimensions)'}.`;
     }
     function parseQuestion(){
       $('readbackText').textContent='Reading the question with this page’s built-in offline patterns.';
       const text=normalizedQuestion($('question').value.trim());if(!text){clearDrawings();$('status').textContent='Type a question first.';$('readbackText').textContent='No question was entered.';return}
       const holeQuestion=identifyHoleQuestion(text);if(holeQuestion){renderHoleQuestion(holeQuestion,text);return}
+      const endFacePrism=identifyEndFacePrismQuestion(text);if(endFacePrism){renderEndFacePrismQuestion(endFacePrism,text);return}
       const restingPrism=identifyRestingPrismQuestion(text);if(restingPrism){renderRestingPrismQuestion(restingPrism,text);return}
       const stack=identifyStack(text);
       if(stack){renderStackQuestion(stack,text);return}
@@ -1001,14 +1054,14 @@
       if(parsed.error){clearDrawings();$('status').textContent=parsed.error;$('readbackText').textContent=parsed.error;return}
       state.type=combination?combination.baseType:parsed.type;
       state.composition=null;
-      state.hemisphereInverted=state.type==='hemisphere'&&(/\bcircular\s+face\b[^.;]{0,70}\b(?:up|upward|upwards)\b|\bcurved\s+surface\b[^.;]{0,70}\btouch(?:es|ing)\b/i.test(text));
-      state.x=0;state.y=0;state.h=0;state.n=parsed.n||SOLIDS[state.type].sides;state.holeSide=0;state.holeDiameter=0;state.orientation=null;
+      state.hemisphereInverted=state.type==='hemisphere'&&(/\bcircular\s+face\b[^.;]{0,70}\b(?:up|upward|upwards)\b|\bflat\s+(?:circular\s+)?(?:surface|face)\b[^.;]{0,70}\b(?:facing\s+)?upwards?\b|\bcurved\s+surface\b[^.;]{0,70}\btouch(?:es|ing)\b/i.test(text));
+      state.x=0;state.y=0;state.h=0;state.n=parsed.n||SOLIDS[state.type].sides;state.holeSide=0;state.holeDiameter=0;state.orientation=null;state.edgeAngleDeg=baseEdgeOrientation(text);
       const unit='(mm|millimet(?:er|re)s?|cm|centimet(?:er|re)s?|m|met(?:er|re)s?)?';
       const number='(\\d+(?:\\.\\d+)?)\\s*'+unit;
       const triple=text.match(new RegExp(number+'\\s*(?:x|×|by)\\s*'+number+'\\s*(?:x|×|by)\\s*'+number,'i'));
       const pair=text.match(new RegExp(number+'\\s*(?:x|×|by)\\s*'+number,'i'));
       const chainValues=match=>match&&[1,3,5].map((_,i)=>{const unitText=match[i*2+2]||'mm';return Number(match[i*2+1])*(unitText.toLowerCase().startsWith('cm')||unitText.toLowerCase().startsWith('centi')?10:unitText.toLowerCase()==='m'||unitText.toLowerCase().startsWith('met')?1000:1)});
-      const diameter=findMeasure(text,'(?:diameter|dia\\.?|ø)', '(?:diameter|dia\\.?|ø)')
+      const diameter=findMeasure(text,'(?:(?:base|bottom)\\s+)?(?:diameter|dia\.?|ø)', '(?:(?:base|bottom)\\s+)?(?:diameter|dia\.?|ø)')
         ||(findRadiusMeasure(text)||0)*2||null;
       const holeMatch=text.match(/\bsquare\s+hole\b[^.;]{0,40}?(\d+(?:\.\d+)?)\s*(mm|cm|m)?\b/i);
       const holeSide=holeMatch?dimensionValue(holeMatch):null;
@@ -1028,7 +1081,7 @@
       const explicitAngle=text.match(/\b(\d+(?:\.\d+)?)\s*(?:°|degrees?)\s*(?:to|with)\s+(?:the\s+)?(?:hp|vp)\b/);
       const angleCondition=/\b(inclined|inclination|tilted|oblique|equally\s+inclined|makes?\s+an?\s+angle)\b/.test(text);
       const nonStandardAngle=explicitAngle&&Number(explicitAngle[1])!==90;
-      const nonStandardRelation=/\b(?:parallel\s+to\s+(?:the\s+)?hp|perpendicular\s+to\s+(?:the\s+)?vp)\b/.test(text);
+      const nonStandardRelation=/\b(?:axis|centreline|centerline)\b[^.;,]{0,28}\b(?:inclined|tilted|oblique|parallel|perpendicular)\s+to\s+(?:the\s+)?(?:hp|vp)\b/i.test(text);
       const knownFrustumPhrase=/\b(?:frustum\s+of\s+(?:a\s+)?(?:triangular|square|quadrangular|pentagonal|hexagonal|heptagonal|octagonal)?\s*pyramid|frustum\s+of\s+(?:a\s+)?cone|(?:square|pentagonal|hexagonal)\s+pyramid\s+frustum)\b/.test(text);
       const multipleSolids=!combination&&!knownFrustumPhrase&&(text.match(/\b(?:cube|cuboid|prism|pyramid|cylinder|cone|sphere|hemisphere|frustum|frustrum)\b/g)||[]).length>1;
       if(unsupported||multipleSolids||nonStandardRelation||nonStandardAngle||angleCondition&&!explicitAngle)$('readbackText').textContent='Recognized '+(combination?'sphere on '+state.type.replace(/-/g,' '):state.type.replace(/-/g,' '))+', but the requested cut, compound form, or non-standard position is outside this page’s drawing patterns. No drawing was generated.';
@@ -1080,12 +1133,14 @@
         :SOLIDS[state.type].circular
         ?`Diameter ${state.x.toFixed(1)} mm; height ${state.h.toFixed(1)} mm.`
         :`Base side ${state.x.toFixed(1)} mm; ${state.n}-sided base; height ${state.h.toFixed(1)} mm.`;
+      const edgeOrientationNote=state.edgeAngleDeg===90?' One selected base edge is perpendicular to VP (90° to XY in plan).':state.edgeAngleDeg===0&&/\b(?:base\s+)?edges?\b[^.;]{0,110}\bparallel\s+to\s+(?:the\s+)?vp\b/i.test(text)?' One selected base edge is parallel to VP (parallel to XY in plan).':'';
       const placementAssumption=state.type==='hollow-rod'
         ?'Assumption: the rod axis is horizontal and the cylindrical surface rests on HP; the square bore follows the axis.'
-        :'Assumptions: standard simple position with base on HP and axis vertical; first-angle layout places the top view below the front view.';
+        :'Assumptions: standard simple position with base on HP and axis vertical; first-angle layout places the top view below the front view.'+edgeOrientationNote;
       $('readbackText').textContent=`Model: ${recognized}. ${dimensionSummary} Drawing: ${state.mode==='projection'?'isometric projection (0.81 scale)':'isometric view (true lengths)'}, plus front and top orthographic views. ${placementAssumption} Compare these details with your question before using the drawing.`;
     }
     $('analyze').addEventListener('click',parseQuestion);
+    $('modeChoice').addEventListener('change',()=>{if($('question').value.trim())parseQuestion()});
     document.querySelectorAll('[data-question]').forEach(button=>button.addEventListener('click',()=>{$('question').value=button.dataset.question;parseQuestion()}));
     $('question').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')parseQuestion()});
     $('export').addEventListener('click',()=>{const clone=$('iso').cloneNode(true);clone.setAttribute('xmlns',NS);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`geodraft-${state.composition?`sphere-on-${state.type}`:state.type}-${state.mode}.svg`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)});
