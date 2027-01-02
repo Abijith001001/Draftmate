@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<title>GeoDraft | One Engineering Graphics Solver v3.3 Photo-to-Solution</title>
+<title>GeoDraft | Unified Engineering Graphics Solver v4.0</title>
 <style>
 :root{--bg:#080d19;--panel:#111a2d;--panel2:#17243b;--line:rgba(164,190,230,.16);--text:#f4f7ff;--muted:#a5b2c9;--blue:#5794ff;--cyan:#64e4ef;--good:#34d399;--warn:#fbbf24;--bad:#fb7185}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 70% -10%,rgba(53,112,214,.18),transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
@@ -12,21 +12,40 @@ button,textarea,input{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 header{border-bottom:1px solid var(--line);background:rgba(8,13,25,.92);backdrop-filter:blur(14px);position:sticky;top:0;z-index:20}.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850;letter-spacing:-.5px}.brand-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#397cff,#45d8e9);color:white;font-size:21px}.brand span:last-child span{color:var(--cyan)}.nav-note{font-size:12px;color:var(--muted)}
 main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:20px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:1.7px;font-weight:850;text-transform:uppercase}.hero h1{margin:8px 0 5px;font-size:clamp(30px,4.8vw,49px);line-height:1.1;letter-spacing:-1.5px}.hero p{margin:0;color:var(--muted);max-width:780px}
 .input-card{padding:20px;border:1px solid rgba(100,228,239,.22);border-radius:20px;background:linear-gradient(145deg,rgba(20,35,61,.96),rgba(12,20,36,.97));box-shadow:0 22px 60px rgba(0,0,0,.2)}.input-card h2{font-size:18px;margin:0 0 5px}.hint{color:var(--muted);font-size:12px;margin:0 0 13px}.question{width:100%;min-height:112px;resize:vertical;border:1px solid #334764;border-radius:13px;background:#091426;color:#f5f8ff;padding:14px;outline:none}.question:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(100,228,239,.1)}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.primary{border:0;border-radius:11px;padding:12px 20px;font-weight:850;color:#06101e;background:linear-gradient(120deg,#79aaff,#6ce4ec);box-shadow:0 8px 24px rgba(76,151,255,.18)}.secondary{border:1px solid var(--line);border-radius:11px;padding:11px 15px;color:#e7f0ff;background:rgba(255,255,255,.035);font-weight:700}.primary:disabled,.secondary:disabled{opacity:.5;cursor:not-allowed}.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.examples button{border:1px solid rgba(164,190,230,.18);border-radius:30px;background:#16243a;color:#c7d7ee;padding:7px 11px;font-size:11px}.examples button:hover{border-color:var(--cyan);color:#fff}
-.photo-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.photo-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(100,228,239,.3);border-radius:11px;padding:10px 14px;color:#d9faff;background:rgba(100,228,239,.07);font-size:12px;font-weight:800;cursor:pointer}.photo-name{font-size:11px;color:var(--muted)}.photo-preview-wrap{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(5,12,23,.38);display:flex;align-items:flex-start;gap:12px}.photo-preview-wrap[hidden]{display:none}.photo-preview-wrap img{max-width:190px;max-height:150px;object-fit:contain;border-radius:8px;background:#fff}.photo-preview-wrap p{margin:0;color:var(--muted);font-size:11px;max-width:480px}.ocr-result{margin-top:12px;padding:14px;border:1px solid rgba(100,228,239,.25);border-radius:13px;background:rgba(5,12,23,.48)}.ocr-result[hidden]{display:none}.ocr-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ocr-result h3{margin:0;font-size:13px}.ocr-confidence{border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);color:#a7f3d0;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:800}.ocr-confidence.low{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.08);color:#fde68a}.ocr-route{margin:9px 0 0;color:#d5e8ff;font-size:12px}.ocr-warning{margin:7px 0 0;color:#afbed2;font-size:11px;line-height:1.55}.ocr-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.ocr-actions button{flex:0 0 auto}.photo-help{display:block;margin-top:8px;color:#91a5c0;font-size:10px;line-height:1.5}
+.photo-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.photo-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(100,228,239,.3);border-radius:11px;padding:10px 14px;color:#d9faff;background:rgba(100,228,239,.07);font-size:12px;font-weight:800;cursor:pointer}.photo-name{font-size:11px;color:var(--muted)}.photo-preview-wrap{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(5,12,23,.38);display:flex;align-items:flex-start;gap:12px}.photo-preview-wrap[hidden]{display:none}.photo-preview-wrap img{max-width:190px;max-height:150px;object-fit:contain;border-radius:8px;background:#fff}.photo-preview-wrap p{margin:0;color:var(--muted);font-size:11px;max-width:480px}.ocr-result{margin-top:12px;padding:14px;border:1px solid rgba(100,228,239,.25);border-radius:13px;background:rgba(5,12,23,.48)}.ocr-result[hidden]{display:none}.ocr-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ocr-result h3{margin:0;font-size:13px}.ocr-confidence{border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);color:#a7f3d0;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:800}.ocr-confidence.low{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.08);color:#fde68a}.ocr-route{margin:9px 0 0;color:#d5e8ff;font-size:12px}.ocr-warning{margin:7px 0 0;color:#afbed2;font-size:11px;line-height:1.55}.ocr-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.ocr-actions button{flex:0 0 auto}.photo-help{display:block;margin-top:8px;color:#91a5c0;font-size:10px;line-height:1.5}.pdf-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(5,12,23,.28);color:#c4d1e3;font-size:11px}.pdf-options[hidden]{display:none}.pdf-options label{display:flex;align-items:center;gap:6px}.pdf-options input{width:70px;padding:6px 7px;border:1px solid #334764;border-radius:8px;background:#091426;color:#f5f8ff}.pdf-options .photo-help{flex-basis:100%;margin-top:0}
 .status-card{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,12,23,.45);font-size:13px;color:#dce8fa;display:none}.status-card.show{display:block}.status-card.good{border-color:rgba(52,211,153,.35)}.status-card.warn{border-color:rgba(251,191,36,.35)}.status-card.bad{border-color:rgba(251,113,133,.4)}.route-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}.route-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:30px;background:#1b3150;border:1px solid rgba(100,228,239,.2);color:#d7f7fb;font-size:11px;font-weight:800}.route-pill small{font-weight:500;color:#a7bdd8}
 .result-shell{margin-top:26px;display:none;scroll-margin-top:84px}.result-shell.show{display:block}.result-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}.result-head h2{margin:5px 0 0;font-size:clamp(20px,3vw,27px);letter-spacing:-.5px}.result-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.result-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.engine-badge{border:1px solid rgba(100,228,239,.24);background:rgba(100,228,239,.07);color:#a8f3f5;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:850}.tool-btn{padding:8px 11px;font-size:11px}.solution-summary{display:grid;grid-template-columns:minmax(130px,.75fr) minmax(180px,1.1fr) minmax(260px,2fr);gap:9px;margin:0 0 12px}.solution-summary[hidden]{display:none}.summary-cell{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(17,26,45,.76)}.summary-cell span{display:block;color:#8fa6c5;font-size:9px;font-weight:850;letter-spacing:1.1px}.summary-cell strong{display:block;margin-top:5px;color:#eff7ff;font-size:13px}.summary-cell p{margin:5px 0 0;color:#c4d1e3;font-size:11px;line-height:1.55;white-space:pre-wrap}.engine-frame-wrap{border:1px solid rgba(164,190,230,.22);background:#f3f6fb;border-radius:17px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.22)}#engineFrame{display:block;width:100%;height:900px;border:0;background:#f4f7fb;overflow:hidden}.footer-note{margin-top:12px;color:#8b9ab1;font-size:11px;text-align:center}.hide{display:none!important}
 @media(max-width:760px){.solution-summary{grid-template-columns:1fr 1fr}.summary-wide{grid-column:1/-1}}
-@media(max-width:650px){.shell{width:94%}.nav{min-height:60px}.nav-note{display:none}main{padding-top:22px}.input-card{padding:14px}.actions>*{width:100%}.examples{gap:6px}.examples button{font-size:10px}.result-tools{width:100%}.result-tools>*{flex:1}#engineFrame{height:980px}.summary-cell{padding:10px}.summary-cell strong{font-size:12px}}
+@media(max-width:650px){.pdf-options label{flex:1}.pdf-options input{width:64px}.shell{width:94%}.nav{min-height:60px}.nav-note{display:none}main{padding-top:22px}.input-card{padding:14px}.actions>*{width:100%}.examples{gap:6px}.examples button{font-size:10px}.result-tools{width:100%}.result-tools>*{flex:1}#engineFrame{height:980px}.summary-cell{padding:10px}.summary-cell strong{font-size:12px}}
+
+.diagram-review{margin-top:13px;padding:14px;border:1px solid rgba(100,228,239,.23);border-radius:13px;background:rgba(5,12,23,.34)}
+.diagram-review[hidden],.diagram-inspector[hidden]{display:none}
+.diagram-review h3{margin:0;font-size:13px}.diagram-review p{margin:7px 0;color:#aabbd2;font-size:11px;line-height:1.55}
+.diagram-inspector{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.diagram-canvas-wrap{width:100%;max-height:590px;overflow:auto;border:1px solid rgba(164,190,230,.22);border-radius:11px;background:#07101d;padding:8px}
+#diagramCanvas{display:block;max-width:100%;max-height:560px;width:auto;height:auto;object-fit:contain;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;border-radius:5px}
+.diagram-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.diagram-status{font-size:11px;color:#b9d8ec;margin-top:8px;min-height:18px}
+.diagram-insights{margin-top:9px;padding:10px 12px;border:1px solid rgba(100,228,239,.18);border-radius:10px;background:rgba(18,34,55,.58);color:#d7e8fa;font-size:11px;line-height:1.6}
+.diagram-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.diagram-fields label{display:flex;flex-direction:column;gap:6px;color:#bfd0e5;font-size:11px;font-weight:700}
+.diagram-fields select,.diagram-fields textarea{width:100%;border:1px solid #334764;border-radius:9px;background:#091426;color:#f5f8ff;padding:9px;font:inherit}
+.diagram-fields textarea{min-height:76px;resize:vertical}
+.diagram-fields .wide{grid-column:1/-1}
+.diagram-confirm{display:flex;align-items:flex-start;gap:8px;color:#d5e8ff;font-size:11px;margin-top:10px}
+.diagram-confirm input{margin-top:2px;accent-color:#64e4ef}
+@media(max-width:650px){.diagram-fields{grid-template-columns:1fr}.diagram-fields .wide{grid-column:auto}.diagram-canvas-wrap{max-height:500px}#diagramCanvas{max-height:470px}}
+
 </style>
 </head>
 <body>
 <header><div class="shell nav">
   <a class="brand" href="./index.html" aria-label="GeoDraft home"><span class="brand-icon">⌘</span><span>Geo<span>Draft</span></span></a>
-  <div class="nav-note">Type or photograph a question · review · solve in one screen</div>
+  <div class="nav-note">Type, upload a photo or PDF · review · solve in one screen</div>
 </div></header>
 <main class="shell">
   <section class="hero">
-    <div><div class="eyebrow">Unified Engineering Graphics Solver</div><h1>Ask once. GeoDraft builds the drawing.</h1><p>Enter a question from any supported module. GeoDraft selects the matching construction engine and displays its drawing, calculations and construction steps here — without sending you to another page.</p></div>
+    <div><div class="eyebrow">Unified Engineering Graphics Solver · v4.0</div><h1>Ask once. GeoDraft builds the drawing.</h1><p>Enter a question from any supported module. GeoDraft selects the matching construction engine and displays its drawing, calculations and construction steps here — without sending you to another page.</p></div>
   </section>
   <section class="input-card" aria-labelledby="questionTitle">
     <h2 id="questionTitle">Enter your Engineering Graphics question</h2>
@@ -34,17 +53,66 @@ main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;m
     <textarea id="question" class="question" spellcheck="false" placeholder="Example: A line AB is 80 mm long. End A is 20 mm above HP and 15 mm in front of VP. The line is inclined 30° to HP and 45° to VP. Draw its projections and locate the traces."></textarea>
     <div class="photo-row">
       <label class="photo-button" for="questionPhoto">🖼️ Upload image</label>
-      <input id="questionPhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <input id="questionPhoto" type="file" accept="image/*" hidden>
       <label class="photo-button" for="cameraPhoto">📷 Take picture</label>
-      <input id="cameraPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+      <input id="cameraPhoto" type="file" accept="image/*" capture="environment" hidden>
       <button class="secondary" id="readPhotoBtn" type="button" disabled>Read photo question</button>
-      <span id="photoName" class="photo-name">JPG, PNG or WEBP · up to 12 MB</span>
+      <span id="photoName" class="photo-name">Phone photos · JPG, PNG, WEBP or browser-supported HEIC · up to 12 MB</span>
     </div>
-    <span class="photo-help">Choose an existing image from your device, or take a new picture with your camera.</span>
+    <span class="photo-help">For clearer reading, frame one complete question, keep the page upright, use bright even light and avoid including large diagrams unless their labels are needed.</span>
+    <div class="photo-row pdf-row" aria-label="Upload a question paper PDF">
+      <label class="photo-button" for="questionPdf">📄 Upload question-paper PDF</label>
+      <input id="questionPdf" type="file" accept="application/pdf,.pdf" hidden>
+      <button class="secondary" id="readPdfBtn" type="button" disabled>Read PDF pages</button>
+      <span id="pdfName" class="photo-name">PDF · up to 20 MB</span>
+    </div>
+    <div class="pdf-options" id="pdfOptions" hidden>
+      <span id="pdfInfo">Select the pages containing your question.</span>
+      <label>From page <input id="pdfPageStart" type="number" min="1" value="1" inputmode="numeric"></label>
+      <label>To page <input id="pdfPageEnd" type="number" min="1" value="1" inputmode="numeric"></label>
+      <span class="photo-help">Read up to 10 pages per pass. For a long paper, choose the pages containing the question.</span>
+    </div>
+    <span class="photo-help">PDF text is extracted directly when available; scanned pages use printed-text OCR. After extraction, keep only the single question you want GeoDraft to solve.</span>
     <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
       <img id="photoPreview" alt="Selected question photo preview">
-      <p>GeoDraft extracts printed question text in your browser. It does not yet interpret the technical drawing diagram, handwritten annotations or dimension arrows. Those visual-understanding capabilities are a later stage.</p>
+      <p>Use the diagram inspector below to isolate a drawing, read labels from that region and add only details you have checked against the original image. Visual analysis is advisory and does not infer dimensions or engineering conditions automatically.</p>
     </div>
+    <section class="diagram-review" id="diagramReview" hidden aria-labelledby="diagramReviewTitle">
+      <div class="ocr-result-head"><h3 id="diagramReviewTitle">Technical diagram review (assisted)</h3><span class="ocr-confidence">Local image inspection</span></div>
+      <p>Step 1: open the image inspector and drag around the technical drawing or the part containing dimensions. Step 2: inspect its visual edge structure or read labels inside the selected area. Step 3: verify every value and enter the meaning of the drawing yourself. GeoDraft will never treat an unverified visual guess as a given condition.</p>
+      <div class="diagram-tools"><button class="secondary" id="openDiagramInspectorBtn" type="button">Open diagram inspector</button></div>
+      <div class="diagram-inspector" id="diagramInspector" hidden>
+        <div class="diagram-canvas-wrap"><canvas id="diagramCanvas" aria-label="Uploaded photo crop selection canvas"></canvas></div>
+        <div class="diagram-tools">
+          <button class="secondary" id="fullDiagramBtn" type="button">Use full image</button>
+          <button class="secondary" id="clearDiagramCropBtn" type="button">Clear selection</button>
+          <button class="secondary" id="analyseDiagramBtn" type="button">Analyse visible line structure</button>
+          <button class="primary" id="readDiagramLabelsBtn" type="button" disabled>Read labels in selected area</button>
+        </div>
+        <div class="diagram-status" id="diagramSelectionStatus" aria-live="polite">Drag across the canvas to select a drawing region.</div>
+        <div class="diagram-insights" id="diagramInsights" aria-live="polite">Visual structure analysis has not been run yet. This feature measures visible edge directions only; it does not identify a solid or decode dimensions.</div>
+        <div class="diagram-fields">
+          <label>What does the drawing show?
+            <select id="diagramKind">
+              <option value="">Select only when you are sure</option>
+              <option>Point or straight-line projections</option>
+              <option>Prism</option><option>Pyramid</option><option>Cylinder</option><option>Cone</option>
+              <option>Sphere or hemisphere</option><option>Frustum</option><option>Combination of solids</option>
+              <option>Sectional views</option><option>Surface development</option><option>Isometric drawing</option>
+              <option>Other / not sure</option>
+            </select>
+          </label>
+          <label>Verified construction details
+            <textarea id="diagramConfirmedNotes" placeholder="Example: the hexagonal prism is resting on one lateral face; its axis is perpendicular to VP."></textarea>
+          </label>
+          <label class="wide">Labels and values read from the selected diagram — check and correct them
+            <textarea id="diagramOCRText" placeholder="Use ‘Read labels in selected area’, then verify each number, unit, angle and point label against the image."></textarea>
+          </label>
+        </div>
+        <label class="diagram-confirm"><input type="checkbox" id="diagramValuesVerified"> I have checked the selected diagram and verified the values and construction details I am adding.</label>
+        <div class="diagram-tools"><button class="primary" id="addDiagramDetailsBtn" type="button">Add verified diagram details to question</button></div>
+      </div>
+    </section>
     <div class="ocr-result" id="ocrResult" hidden>
       <div class="ocr-result-head">
         <h3>Recognised question — review before solving</h3>
@@ -78,16 +146,19 @@ main{padding:34px 0 60px}.hero{display:grid;grid-template-columns:1fr;gap:18px;m
       <div class="summary-cell summary-wide"><span>ENGINE INTERPRETATION</span><p id="summaryReadback">The engine's question interpretation will appear here.</p></div>
     </div>
     <div class="engine-frame-wrap"><iframe id="engineFrame" title="GeoDraft generated Engineering Graphics solution"></iframe></div>
-    <div class="footer-note">The drawing, calculated values and construction sequence are generated by the selected GeoDraft geometry engine and displayed in this same page. Always verify that the engine interpreted the given dimensions and conditions correctly. Photo OCR extracts printed text only; visual understanding of technical diagrams is not yet included.</div>
+    <div class="footer-note">The drawing, calculated values and construction sequence are generated by the selected GeoDraft geometry engine and displayed in this same page. Construction sequences are numbered in the order they should be followed; given data and checks remain separate reference lists. Always verify that the engine interpreted the given dimensions and conditions correctly. Image and PDF recognition extracts printed text. The diagram inspector can crop a drawing, measure broad edge-direction cues and read cropped labels, but full AI interpretation of solids, dimension arrows, handwritten annotations and geometric constraints is not yet implemented. Student verification is required.</div>
   </section>
 </main>
 <script>
 'use strict';
 
+// GeoDraft Unified Solver v4.0 — consolidated image/PDF intake, safe diagram review and four-engine routing.
 // Keep these files in the SAME GitHub repository folder as this unified solver.
 // The first candidate is the latest completed engine file in the current project.
 const ENGINE_FILES = {
   lines: [
+    'GeoDraft_Lines_Advanced_Workplace_v4_1_Apparent_Angles_Fix.html',
+    'LINESS.html',
     'GeoDraft_Lines_Rotation_Method (2).html',
     'GeoDraft_Lines_Workplace_v3_7.html',
     'Lines.html',
@@ -95,11 +166,15 @@ const ENGINE_FILES = {
     'GeoDraft_Lines_Rotation_Method.html'
   ],
   solids: [
+    'GeoDraft_Solids_Advanced_Workplace_v5_4_Classroom_Upgrade.html',
+    'SOLIDSS.html',
     'Draftmate_Working.HTML',
     'GeoDraft_Solids_KTU_Learning_Solver_v5_3_Generator_Wording_Fix.html',
     'Solids.html'
   ],
   sections: [
+    'GeoDraft_Sections_Development_v2_4_Classroom_Upgrade.html',
+    'SECTIONS AND DEVELOPMENTS.html',
     'GeoDraft_Sections_Development.html',
     'GeoDraft_Sections_Development_KTU_v2_4_Complete_Development_Net.html',
     'Sections And  Development.html',
@@ -108,6 +183,8 @@ const ENGINE_FILES = {
     'Sections.html'
   ],
   isometric: [
+    'GeoDraft_Isometric_Workplace_v3_2_Classroom_Upgrade.html',
+    'Isometric views and projection.html',
     'GeoDraft_ViewsandProjections.html',
     'GeoDraft_Isometric_Workplace_v3_1.html',
     'GeoDraft_ViewsandProjections(6).html',
@@ -154,6 +231,16 @@ function classifyQuestion(raw) {
   if (hasSolidShape) return {key:'solids', confidence:'high', reason:'Projection of a 3D solid requested'};
   if (hasPointCoordinates) return {key:'lines', confidence:'medium', reason:'Point projection conditions detected'};
   return {key:null, confidence:'low', reason:'The question type is not clear enough to select an engine safely'};
+}
+
+function isLikelyMultipleQuestionDocument(raw) {
+  const text = String(raw || '').replace(/\r/g, '');
+  const questionStarts = text.match(/^\s*(?:Q\s*\.?\s*(?:uestion\s*)?(?:No\.?\s*)?\d{1,3}\b|\d{1,2}\s*[.)]\s*(?=[A-Z]))/gmi) || [];
+  const pageMarkers = (text.match(/---\s*PDF\s+page\s+\d+/gi) || []).length;
+  // For recognized images, require multiple explicit numbered question starts.
+  // For a PDF, multiple numbered starts across page markers are strong evidence
+  // that a whole paper—not one isolated problem—was left in the input box.
+  return questionStarts.length >= 2 && (pageMarkers >= 1 || /\bQ\s*\.?\s*No\b|\bQuestion\s*No\b/i.test(text));
 }
 
 function repositoryFolderURL() {
@@ -375,6 +462,7 @@ async function launchEngine(key, raw, runId) {
 
   // Run the existing parser and geometry engine; do not recreate its drawing in this router.
   solveButton.click();
+  normalizeEngineAnswerOrder(doc, key);
   $('resultSub').textContent = 'The ' + meta.label + ' engine has processed the question. Its drawing, calculations and construction notes are displayed below.';
   if (key === 'lines' && isBothEndpointPositionQuestion(raw)) {
     // This engine defaults to rotation. Two explicit endpoint positions make the
@@ -393,8 +481,8 @@ async function launchEngine(key, raw, runId) {
   }
   updateSolutionSummary(doc, key, raw);
   observeFrameHeight(frame);
-  setTimeout(() => { observeFrameHeight(frame); updateSolutionSummary(doc,key,raw); }, 900);
-  setTimeout(() => { observeFrameHeight(frame); updateSolutionSummary(doc,key,raw); }, 2200);
+  setTimeout(() => { normalizeEngineAnswerOrder(doc,key); observeFrameHeight(frame); updateSolutionSummary(doc,key,raw); }, 900);
+  setTimeout(() => { normalizeEngineAnswerOrder(doc,key); observeFrameHeight(frame); updateSolutionSummary(doc,key,raw); }, 2200);
   $('resultShell').scrollIntoView({behavior:'smooth', block:'start'});
   showStatus('The question was sent to the ' + meta.label + ' engine. Check the drawing, interpretation and any missing-data or unsupported-case messages below.', 'good');
 }
@@ -402,6 +490,11 @@ async function launchEngine(key, raw, runId) {
 async function solve() {
   const raw = questionBox.value.trim();
   if (!raw) { showStatus('Enter the complete question first.', 'warn'); questionBox.focus(); return; }
+  if (photoOCRReady && isLikelyMultipleQuestionDocument(raw)) {
+    showStatus('This looks like more than one numbered question. Keep one complete problem in the question box, including its dimensions and required views, then solve again. This prevents the router from sending a mixed question paper to the wrong workplace.', 'warn');
+    questionBox.focus();
+    return;
+  }
   const route = classifyQuestion(raw);
   activeRun++;
   const thisRun = activeRun;
@@ -420,6 +513,366 @@ async function solve() {
     if (thisRun === activeRun) showStatus(error.message, 'bad');
   } finally {
     if (thisRun === activeRun) $('solveBtn').disabled = false;
+  }
+}
+
+let selectedPdfFile = null;
+let selectedPdfDocument = null;
+let pdfLibraryPromise = null;
+let pdfSelectionRunId = 0;
+let pdfOCRRunId = 0;
+let lastRecognitionSource = 'image';
+const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const MAX_PDF_PAGES_PER_PASS = 10;
+
+function releaseSelectedPdf() {
+  const previous = selectedPdfDocument;
+  selectedPdfDocument = null;
+  if (previous && typeof previous.destroy === 'function') {
+    Promise.resolve(previous.destroy()).catch(() => {});
+  }
+}
+
+function clearPdfSelection(clearInput=true) {
+  pdfSelectionRunId++;
+  pdfOCRRunId++;
+  selectedPdfFile = null;
+  releaseSelectedPdf();
+  if (clearInput) $('questionPdf').value = '';
+  $('pdfName').textContent = 'PDF · up to 20 MB';
+  $('pdfInfo').textContent = 'Select the pages containing your question.';
+  $('pdfOptions').hidden = true;
+  $('readPdfBtn').disabled = true;
+}
+
+async function loadPdfJsLibrary() {
+  if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function') return window.pdfjsLib;
+  if (!pdfLibraryPromise) {
+    pdfLibraryPromise = (async () => {
+      const sources = [
+        {
+          script: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+          worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+        },
+        {
+          script: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+          worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+        }
+      ];
+      let lastError = null;
+      for (const source of sources) {
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            const timer = setTimeout(() => {
+              script.remove();
+              reject(new Error('PDF reader library loading timed out.'));
+            }, 18000);
+            script.src = source.script;
+            script.async = true;
+            script.onload = () => { clearTimeout(timer); resolve(); };
+            script.onerror = () => { clearTimeout(timer); script.remove(); reject(new Error('Could not load the PDF reader from ' + source.script)); };
+            document.head.appendChild(script);
+          });
+          if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
+            throw new Error('The PDF script loaded but its API was unavailable.');
+          }
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = source.worker;
+          return window.pdfjsLib;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw new Error('Could not load the PDF reader. Check the internet connection and choose the relevant pages as images instead. ' + (lastError?.message || ''));
+    })().catch(error => {
+      pdfLibraryPromise = null;
+      throw error;
+    });
+  }
+  return pdfLibraryPromise;
+}
+
+async function openPdfFile(file) {
+  const pdfjs = await loadPdfJsLibrary();
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const task = pdfjs.getDocument({data:bytes});
+  return task.promise;
+}
+
+function extractPdfTextLayer(textContent) {
+  // Preserve PDF.js content-stream order. Sorting every text item by its Y
+  // coordinate can interleave columns, side labels and table cells.
+  const items = Array.isArray(textContent?.items) ? textContent.items : [];
+  if (!items.length) return '';
+  const lines = [];
+  let line = '';
+  let previousX = null;
+  let previousWidth = 0;
+  for (const item of items) {
+    const part = String(item?.str || '').replace(/[\u00a0\u2007\u202f]/g, ' ').trim();
+    if (!part) {
+      if (item?.hasEOL && line.trim()) { lines.push(line.trim()); line = ''; previousX = null; previousWidth = 0; }
+      continue;
+    }
+    const transform = Array.isArray(item.transform) ? item.transform : [];
+    const x = Number.isFinite(Number(transform[4])) ? Number(transform[4]) : null;
+    const width = Number.isFinite(Number(item.width)) ? Math.max(0, Number(item.width)) : 0;
+    if (line && !/\s$/.test(line) && !/^[,.;:!?%)\]}]/.test(part)) {
+      const gap = x !== null && previousX !== null ? x - (previousX + previousWidth) : 1;
+      if (gap > 0.25 || /[A-Za-z0-9]$/.test(line)) line += ' ';
+    }
+    line += part;
+    previousX = x;
+    previousWidth = width;
+    if (item?.hasEOL) {
+      if (line.trim()) lines.push(line.trim());
+      line = ''; previousX = null; previousWidth = 0;
+    }
+  }
+  if (line.trim()) lines.push(line.trim());
+  const joinedLines = [];
+  for (const entry of lines) {
+    if (/^[,.;:!?%)\]}]/.test(entry) && joinedLines.length) joinedLines[joinedLines.length - 1] += entry;
+    else joinedLines.push(entry);
+  }
+  const ordered = joinedLines.join('\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (ordered.replace(/\s/g, '').length >= 20) return ordered;
+  // Keep a safe fallback for PDFs whose text items omit useful line-break flags.
+  return items.map(item => String(item?.str || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+}
+
+function convertSequenceToOrderedList(doc, selector) {
+  const current = doc.querySelector(selector);
+  if (!current || current.tagName.toLowerCase() === 'ol') return current;
+  // Do not transform spans, headings or text containers. Only a genuine list
+  // of direct LI children can safely become a chronological ordered list.
+  if (current.tagName.toLowerCase() !== 'ul' || !current.children.length ||
+      !Array.from(current.children).every(child => child.tagName.toLowerCase() === 'li')) return current;
+  const ordered = doc.createElement('ol');
+  for (const attribute of Array.from(current.attributes)) ordered.setAttribute(attribute.name, attribute.value);
+  while (current.firstChild) ordered.appendChild(current.firstChild);
+  current.replaceWith(ordered);
+  return ordered;
+}
+
+function normalizeEngineAnswerOrder(doc, key) {
+  // Chronological construction steps are numbered; givens and assumption checks
+  // remain ordinary lists because they are not a sequence of operations.
+  const sequenceSelectors = {
+    lines: ['#projectionSteps'],
+    solids: ['#analysisMethod'],
+    sections: ['#stepsList'],
+    isometric: ['#constructionSteps', '#projectionSteps']
+  }[key] || [];
+  for (const selector of sequenceSelectors) {
+    let list = doc.querySelector(selector);
+    if (!list) continue;
+    if (key === 'solids' && selector === '#analysisMethod') list = convertSequenceToOrderedList(doc, selector);
+    if (!list || !['ol','ul'].includes(list.tagName.toLowerCase())) continue;
+    if (list.tagName.toLowerCase() === 'ul' && key !== 'solids') continue;
+    list.style.listStyleType = 'decimal';
+    list.style.paddingLeft = '24px';
+    list.style.margin = '0';
+    Array.from(list.children).forEach(item => {
+      if (item.tagName.toLowerCase() === 'li') {
+        item.style.paddingLeft = '3px';
+        item.style.margin = '5px 0';
+        item.style.lineHeight = '1.65';
+      }
+    });
+  }
+  if (!doc.getElementById('geoDraftOrderedAnswerStyle')) {
+    const style = doc.createElement('style');
+    style.id = 'geoDraftOrderedAnswerStyle';
+    style.textContent = `#analysisMethod{list-style:decimal!important;padding-left:24px!important;margin:0!important}#analysisMethod>li::marker,#projectionSteps>li::marker,#stepsList>li::marker,#constructionSteps>li::marker{font-weight:800;color:#2563eb}`;
+    doc.head.appendChild(style);
+  }
+}
+
+async function renderPdfPageForOCR(page) {
+  const initial = page.getViewport({scale:1});
+  const maxSide = 1900;
+  const scale = Math.min(2.25, maxSide / Math.max(initial.width, initial.height));
+  const viewport = page.getViewport({scale});
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.ceil(viewport.width));
+  canvas.height = Math.max(1, Math.ceil(viewport.height));
+  const context = canvas.getContext('2d', {willReadFrequently:true});
+  if (!context) throw new Error('Could not prepare a PDF page for text recognition.');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({canvasContext:context, viewport}).promise;
+  return canvas;
+}
+
+async function handlePdfSelection(event) {
+  const file = event.target.files && event.target.files[0];
+  const selectionId = ++pdfSelectionRunId;
+  pdfOCRRunId++;
+  photoOCRRunId++;
+  resetDiagramInspector();
+  $('diagramReview').hidden = true;
+  releaseSelectedPdf();
+  selectedPdfFile = null;
+  $('pdfOptions').hidden = true;
+  $('readPdfBtn').disabled = true;
+  resetPhotoRecognition();
+  selectedPhoto = null;
+  $('readPhotoBtn').disabled = true;
+  releasePhotoPreview();
+  $('questionPhoto').value = '';
+  $('cameraPhoto').value = '';
+  $('photoPreview').removeAttribute('src');
+  $('photoPreviewWrap').hidden = true;
+  $('photoName').textContent = 'Phone photos · JPG, PNG, WEBP or browser-supported HEIC · up to 12 MB';
+  if (!file) {
+    $('pdfName').textContent = 'PDF · up to 20 MB';
+    return;
+  }
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+    $('questionPdf').value = '';
+    $('pdfName').textContent = 'PDF · up to 20 MB';
+    showStatus('Please choose a PDF question paper.', 'warn');
+    return;
+  }
+  if (file.size > MAX_PDF_BYTES) {
+    $('questionPdf').value = '';
+    $('pdfName').textContent = 'PDF · up to 20 MB';
+    showStatus('This PDF is larger than 20 MB. Choose a smaller file or export only the pages containing your question.', 'warn');
+    return;
+  }
+  selectedPdfFile = file;
+  $('pdfName').textContent = file.name + ' · ' + (file.size / 1024 / 1024).toFixed(1) + ' MB';
+  showStatus('Opening the PDF and checking its page count…');
+  try {
+    const pdf = await openPdfFile(file);
+    if (selectionId !== pdfSelectionRunId) {
+      await pdf.destroy?.();
+      return;
+    }
+    selectedPdfDocument = pdf;
+    const pageCount = Number(pdf.numPages) || 0;
+    if (!pageCount) throw new Error('No readable pages were found in this PDF.');
+    $('pdfPageStart').min = '1';
+    $('pdfPageStart').max = String(pageCount);
+    $('pdfPageStart').value = '1';
+    $('pdfPageEnd').min = '1';
+    $('pdfPageEnd').max = String(pageCount);
+    $('pdfPageEnd').value = String(Math.min(pageCount, 5));
+    $('pdfInfo').textContent = pageCount + ' page' + (pageCount === 1 ? '' : 's') + ' detected · choose the range containing the question';
+    $('pdfOptions').hidden = false;
+    $('readPdfBtn').disabled = false;
+    showStatus('PDF ready. Choose the pages containing your question, then select “Read PDF pages”.', 'good');
+  } catch (error) {
+    if (selectionId === pdfSelectionRunId) {
+      selectedPdfFile = null;
+      releaseSelectedPdf();
+      $('questionPdf').value = '';
+      $('pdfName').textContent = 'PDF · up to 20 MB';
+      showStatus(error.message || 'Could not open this PDF. Try another PDF or upload page images.', 'bad');
+    }
+  }
+}
+
+async function readSelectedPdf() {
+  if (!selectedPdfFile || !selectedPdfDocument) return;
+  const start = Number.parseInt($('pdfPageStart').value, 10);
+  const end = Number.parseInt($('pdfPageEnd').value, 10);
+  const pageCount = Number(selectedPdfDocument.numPages) || 0;
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start || end > pageCount) {
+    showStatus('Enter a valid PDF page range within the document.', 'warn');
+    return;
+  }
+  if (end - start + 1 > MAX_PDF_PAGES_PER_PASS) {
+    showStatus('Choose no more than 10 pages in one pass. You can read another page range afterwards.', 'warn');
+    return;
+  }
+  const runId = ++pdfOCRRunId;
+  photoOCRRunId++;
+  const pdf = selectedPdfDocument;
+  $('readPdfBtn').disabled = true;
+  $('readPhotoBtn').disabled = true;
+  $('readDiagramLabelsBtn').disabled = true;
+  $('readPdfBtn').textContent = 'Reading pages…';
+  $('solveBtn').disabled = true;
+  $('ocrResult').hidden = true;
+  const pageResults = [];
+  let textLayerPages = 0;
+  let ocrPages = 0;
+  const confidences = [];
+  try {
+    for (let pageNumber = start; pageNumber <= end; pageNumber++) {
+      if (runId !== pdfOCRRunId) return;
+      showStatus('Reading PDF page ' + pageNumber + ' of ' + end + '…');
+      const page = await pdf.getPage(pageNumber);
+      let pageText = '';
+      let source = '';
+      try {
+        const textContent = await page.getTextContent();
+        const embedded = extractPdfTextLayer(textContent);
+        if (embedded.replace(/\s/g, '').length >= 60) {
+          pageText = embedded;
+          source = 'PDF text layer';
+          textLayerPages++;
+        } else {
+          const canvas = await renderPdfPageForOCR(page);
+          if (runId !== pdfOCRRunId) { canvas.width = 1; canvas.height = 1; return; }
+          const bestPageRead = await runOCRExclusive(async () => {
+            const worker = await getTesseractWorker();
+            return recognizePhotoRobustly(worker, canvas, runId, () => runId === pdfOCRRunId);
+          });
+          canvas.width = 1;
+          canvas.height = 1;
+          pageText = bestPageRead?.text || '';
+          source = 'scanned-page OCR';
+          ocrPages++;
+          const confidence = Number(bestPageRead?.quality?.confidence);
+          if (Number.isFinite(confidence)) confidences.push(Math.max(0, Math.min(100, confidence)));
+          if (runId !== pdfOCRRunId) return;
+        }
+      } finally {
+        page.cleanup?.();
+      }
+      if (pageText.replace(/\s/g, '').length >= 8) {
+        pageResults.push('--- PDF page ' + pageNumber + ' (' + source + ') ---\n' + pageText);
+      } else {
+        pageResults.push('--- PDF page ' + pageNumber + ' ---\n[No readable question text detected on this page.]');
+      }
+    }
+    if (runId !== pdfOCRRunId) return;
+    const extracted = pageResults.join('\n\n').slice(0, 40000).trim();
+    if (!extracted || !pageResults.some(item => !/No readable question text/.test(item))) {
+      throw new Error('No readable question text was found in the selected PDF pages. Try clearer pages or upload them as images.');
+    }
+    questionBox.value = extracted;
+    questionBox.focus();
+    photoOCRReady = true;
+    lastRecognitionSource = 'pdf';
+    const route = classifyQuestion(extracted);
+    const avgConfidence = confidences.length ? Math.round(confidences.reduce((a,b)=>a+b,0) / confidences.length) : null;
+    $('ocrConfidence').textContent = avgConfidence === null
+      ? (textLayerPages ? 'PDF text extracted' : 'Text extracted')
+      : 'OCR confidence: ' + avgConfidence + '%';
+    $('ocrConfidence').classList.toggle('low', avgConfidence !== null && avgConfidence < 78);
+    $('ocrRoute').textContent = route.key
+      ? 'Possible topic detected: ' + ENGINE_META[route.key].label + '. Review the extracted pages and isolate one complete question before solving.'
+      : 'No single topic could be identified yet. Review the extracted pages and keep one complete question in the question box.';
+    $('ocrWarning').textContent = 'Extracted ' + (end - start + 1) + ' page(s): ' + textLayerPages + ' page(s) from the PDF text layer and ' + ocrPages + ' scanned page(s) read with OCR. A question paper may contain several modules or questions. Delete unrelated text and leave one complete question before solving. Diagrams, handwritten annotations and dimensions shown only in drawings are not interpreted; verify all values manually.';
+    $('ocrResult').hidden = false;
+    $('solvePhotoBtn').disabled = false;
+    $('solveBtn').textContent = 'Solve reviewed question ↗';
+    showStatus('PDF text extracted. Review the question, remove unrelated pages or questions, correct any values, then choose “Review text & solve”.', avgConfidence !== null && avgConfidence < 78 ? 'warn' : 'good');
+    $('ocrResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+  } catch (error) {
+    if (runId === pdfOCRRunId) showStatus(error.message || 'Could not read the selected PDF pages.', 'bad');
+  } finally {
+    if (runId === pdfOCRRunId) {
+      $('readPdfBtn').disabled = !selectedPdfDocument;
+      $('readPdfBtn').textContent = 'Read PDF pages';
+      $('readPhotoBtn').disabled = !selectedPhoto;
+      $('readDiagramLabelsBtn').disabled = !diagramImageSource;
+      $('solveBtn').disabled = false;
+    }
   }
 }
 
@@ -450,30 +903,36 @@ function releasePhotoPreview() {
 function handlePhotoSelection(event) {
   const file = event.target.files && event.target.files[0];
   photoOCRRunId++;
+  pdfOCRRunId++;
+  clearPdfSelection(true);
   releasePhotoPreview();
   $('photoPreview').removeAttribute('src');
   $('photoPreviewWrap').hidden = true;
+  $('diagramReview').hidden = true;
+  resetDiagramInspector();
   selectedPhoto = file || null;
   resetPhotoRecognition();
   if (!selectedPhoto) {
-    $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
+    $('photoName').textContent = 'Phone photos · JPG, PNG, WEBP or browser-supported HEIC · up to 12 MB';
     $('photoPreview').removeAttribute('src');
     $('photoPreviewWrap').hidden = true;
     return;
   }
-  if (!selectedPhoto.type.startsWith('image/')) {
+  const photoExtensionOK = /\.(jpe?g|png|webp|heic|heif|avif|bmp|tiff?)$/i.test(selectedPhoto.name || '');
+  if (!(selectedPhoto.type || '').startsWith('image/') && !photoExtensionOK) {
     selectedPhoto = null;
     $('questionPhoto').value = '';
+    $('cameraPhoto').value = '';
     $('readPhotoBtn').disabled = true;
-    $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
-    showStatus('Please choose a JPG, PNG or WEBP image. PDF upload will be added separately.', 'warn');
+    $('photoName').textContent = 'Phone photos · JPG, PNG, WEBP or browser-supported HEIC · up to 12 MB';
+    showStatus('Please choose a photo or image file. PDF files should use the PDF upload control.', 'warn');
     return;
   }
   if (selectedPhoto.size > MAX_PHOTO_BYTES) {
     selectedPhoto = null;
     $('questionPhoto').value = '';
     $('readPhotoBtn').disabled = true;
-    $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
+    $('photoName').textContent = 'Phone photos · JPG, PNG, WEBP or browser-supported HEIC · up to 12 MB';
     $('photoPreviewWrap').hidden = true;
     showStatus('This photo is larger than 12 MB. Choose a smaller image or reduce its size before uploading.', 'warn');
     return;
@@ -481,12 +940,15 @@ function handlePhotoSelection(event) {
   photoPreviewURL = URL.createObjectURL(selectedPhoto);
   $('photoPreview').src = photoPreviewURL;
   $('photoPreviewWrap').hidden = false;
+  $('diagramReview').hidden = false;
   $('photoName').textContent = selectedPhoto.name + ' · ' + (selectedPhoto.size / 1024 / 1024).toFixed(1) + ' MB';
   $('readPhotoBtn').disabled = false;
   showStatus('Photo added. Select “Read photo question” to extract its printed text.', 'good');
 }
 $('questionPhoto').addEventListener('change', handlePhotoSelection);
 $('cameraPhoto').addEventListener('change', handlePhotoSelection);
+$('questionPdf').addEventListener('change', handlePdfSelection);
+$('readPdfBtn').addEventListener('click', readSelectedPdf);
 
 async function loadTesseractLibrary() {
   if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') return;
@@ -518,6 +980,13 @@ async function loadTesseractLibrary() {
   throw new Error('Could not load the browser text-recognition library. Check the internet connection and try again, or type the question manually. ' + (lastError?.message || ''));
 }
 
+let ocrWorkerQueue = Promise.resolve();
+function runOCRExclusive(job) {
+  const next = ocrWorkerQueue.then(job, job);
+  ocrWorkerQueue = next.catch(() => {});
+  return next;
+}
+
 async function getTesseractWorker() {
   if (cachedTesseractWorker) return cachedTesseractWorker;
   if (!tesseractWorkerPromise) {
@@ -540,27 +1009,492 @@ async function getTesseractWorker() {
   return tesseractWorkerPromise;
 }
 
+async function decodePhotoFile(file) {
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file, {imageOrientation:'from-image'}); }
+    catch (firstError) {
+      try { return await createImageBitmap(file); }
+      catch (_) { /* Try the browser image-element decoder below. */ }
+    }
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('This image format could not be decoded by the browser. Save the photo as JPG or PNG and upload it again.'));
+      element.src = url;
+    });
+    return {width:image.naturalWidth, height:image.naturalHeight, imageElement:image, close(){}};
+  } finally {
+    // The image element retains decoded pixels after its URL is revoked in current browsers.
+    URL.revokeObjectURL(url);
+  }
+}
+
 async function preparePhotoForOCR(file) {
-  // Downscale extremely large phone photos to keep browser memory use reasonable.
-  // Preserve aspect ratio and apply mild grayscale/contrast enhancement for printed text.
-  const bitmap = await createImageBitmap(file);
-  const maxSide = 2600;
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  // Keep more source detail than the old 2600 px pipeline, while bounding phone memory use.
+  const bitmap = await decodePhotoFile(file);
+  const source = bitmap.imageElement || bitmap;
+  const sourceWidth = Number(source.width || source.naturalWidth);
+  const sourceHeight = Number(source.height || source.naturalHeight);
+  if (!sourceWidth || !sourceHeight) {
+    bitmap.close?.();
+    throw new Error('The selected photo has no readable image dimensions. Try saving it as JPG or PNG.');
+  }
+  const longest = Math.max(sourceWidth, sourceHeight);
+  const scale = Math.min(1.35, 3000 / longest);
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+  canvas.height = Math.max(1, Math.round(sourceHeight * scale));
   const context = canvas.getContext('2d', {willReadFrequently:true});
   if (!context) {
     bitmap.close?.();
-    throw new Error('Could not prepare this photo in the browser. Try another image.');
+    throw new Error('Could not prepare this photo in the browser. Try a smaller JPG or PNG image.');
   }
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
   context.fillStyle = '#ffffff';
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.filter = 'grayscale(100%) contrast(1.12)';
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  context.filter = 'grayscale(100%) contrast(1.08)';
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
   context.filter = 'none';
   bitmap.close?.();
+
+  // Mild percentile contrast normalization helps paper photographed under uneven lighting.
+  // This stays grayscale: hard thresholding is kept as a fallback because it can erase thin strokes.
+  try {
+    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+    const pixels = imageData.data;
+    const histogram = new Uint32Array(256);
+    for (let i = 0; i < pixels.length; i += 4) {
+      const gray = Math.round(pixels[i] * 0.299 + pixels[i+1] * 0.587 + pixels[i+2] * 0.114);
+      pixels[i] = pixels[i+1] = pixels[i+2] = gray;
+      histogram[gray]++;
+    }
+    const total = canvas.width * canvas.height;
+    const percentile = q => {
+      const target = Math.floor(total * q);
+      let count = 0;
+      for (let i = 0; i < 256; i++) { count += histogram[i]; if (count >= target) return i; }
+      return 255;
+    };
+    const low = percentile(0.015);
+    const high = percentile(0.985);
+    const span = Math.max(24, high - low);
+    for (let i = 0; i < pixels.length; i += 4) {
+      const value = Math.max(0, Math.min(255, Math.round((pixels[i] - low) * 255 / span)));
+      pixels[i] = pixels[i+1] = pixels[i+2] = value;
+      pixels[i+3] = 255;
+    }
+    context.putImageData(imageData, 0, 0);
+  } catch (_) {
+    // If mobile memory is constrained, continue with the grayscale/contrast image.
+  }
   return canvas;
+}
+
+function cleanRecognizedPhotoText(data) {
+  // Keep the OCR engine's full reading order. Earlier paragraph filters could
+  // silently drop a short line containing a dimension, sign, point label or angle.
+  const direct = String(data?.text || '')
+    .replace(/\r/g, '')
+    .replace(/[\u00a0\u2007\u202f]/g, ' ')
+    .replace(/[º˚]/g, '°')
+    .replace(/[\t ]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return direct.length >= 8 ? direct : orderedOCRText(data);
+}
+
+function photoOCRQuality(data, text, psm) {
+  const words = text.match(/[A-Za-z]+|\d+(?:[.,]\d+)?/g) || [];
+  const singleLetterWords = words.filter(word => /^[A-Za-z]$/.test(word)).length;
+  const confidence = Number.isFinite(Number(data?.confidence)) ? Math.max(0, Math.min(100, Number(data.confidence))) : 0;
+  const lower = text.toLowerCase();
+  const engineeringHits = (lower.match(/\b(mm|cm|hp|vp|axis|diameter|height|base|edge|prism|pyramid|cone|cylinder|inclined|projection|section|development|draw)\b/g) || []).length;
+  const numericHits = (text.match(/\d+(?:\.\d+)?\s*(?:mm|cm|°|deg|degree|degrees)?/gi) || []).length;
+  const singleRatio = words.length ? singleLetterWords / words.length : 1;
+  const noisePenalty = Math.max(0, singleRatio - 0.22) * 22;
+  const shortPenalty = text.length < 35 ? 18 : text.length < 70 ? 8 : 0;
+  const score = confidence * 0.72 + Math.min(words.length, 45) * 0.26 + Math.min(engineeringHits, 10) * 1.25 + Math.min(numericHits, 12) * 0.55 - noisePenalty - shortPenalty;
+  return {confidence, wordCount:words.length, engineeringHits, numericHits, score, psm};
+}
+
+function makeOtsuPhotoVariant(grayCanvas) {
+  const canvas = document.createElement('canvas');
+  canvas.width = grayCanvas.width;
+  canvas.height = grayCanvas.height;
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  if (!ctx) return null;
+  ctx.drawImage(grayCanvas, 0, 0);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = imageData.data;
+  const histogram = new Uint32Array(256);
+  for (let i = 0; i < pixels.length; i += 4) histogram[pixels[i]]++;
+  const total = canvas.width * canvas.height;
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * histogram[i];
+  let sumBackground = 0, weightBackground = 0, bestVariance = -1, threshold = 150;
+  for (let i = 0; i < 256; i++) {
+    weightBackground += histogram[i];
+    if (!weightBackground) continue;
+    const weightForeground = total - weightBackground;
+    if (!weightForeground) break;
+    sumBackground += i * histogram[i];
+    const meanBackground = sumBackground / weightBackground;
+    const meanForeground = (sum - sumBackground) / weightForeground;
+    const variance = weightBackground * weightForeground * Math.pow(meanBackground - meanForeground, 2);
+    if (variance > bestVariance) { bestVariance = variance; threshold = i; }
+  }
+  for (let i = 0; i < pixels.length; i += 4) {
+    const value = pixels[i] > threshold ? 255 : 0;
+    pixels[i] = pixels[i+1] = pixels[i+2] = value;
+    pixels[i+3] = 255;
+  }
+  ctx.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
+function rotatePhotoCanvas(source, degrees) {
+  const swap = Math.abs(degrees) % 180 === 90;
+  const canvas = document.createElement('canvas');
+  canvas.width = swap ? source.height : source.width;
+  canvas.height = swap ? source.width : source.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(degrees * Math.PI / 180);
+  ctx.drawImage(source, -source.width / 2, -source.height / 2);
+  return canvas;
+}
+
+
+// ----- Diagram review subsystem -------------------------------------------------
+// This local-only feature provides region selection, crop OCR and cautious edge
+// orientation measurements. It deliberately does not guess shape names, dimensions,
+// angle values, contact conditions or projection conventions from pixels.
+let diagramImageSource = null;
+let diagramBitmap = null;
+let diagramCrop = null;
+let diagramPointerStart = null;
+let diagramAnalysisCanvas = null;
+
+function resetDiagramInspector() {
+  if (diagramBitmap && typeof diagramBitmap.close === 'function') diagramBitmap.close();
+  diagramBitmap = null;
+  diagramImageSource = null;
+  diagramCrop = null;
+  diagramPointerStart = null;
+  diagramAnalysisCanvas = null;
+  const canvas = $('diagramCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.width = 1; canvas.height = 1;
+  }
+  if ($('diagramInspector')) $('diagramInspector').hidden = true;
+  if ($('diagramSelectionStatus')) $('diagramSelectionStatus').textContent = 'Drag across the canvas to select a drawing region.';
+  if ($('diagramInsights')) $('diagramInsights').textContent = 'Visual structure analysis has not been run yet. This feature measures visible edge directions only; it does not identify a solid or decode dimensions.';
+  if ($('diagramOCRText')) $('diagramOCRText').value = '';
+  if ($('diagramConfirmedNotes')) $('diagramConfirmedNotes').value = '';
+  if ($('diagramKind')) $('diagramKind').value = '';
+  if ($('diagramValuesVerified')) $('diagramValuesVerified').checked = false;
+  if ($('readDiagramLabelsBtn')) $('readDiagramLabelsBtn').disabled = true;
+}
+
+function redrawDiagramCanvas() {
+  const canvas = $('diagramCanvas');
+  if (!canvas || !diagramImageSource) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(diagramImageSource, 0, 0, canvas.width, canvas.height);
+  if (diagramCrop) {
+    const r = diagramCrop;
+    ctx.save();
+    ctx.fillStyle = 'rgba(3,10,20,.48)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Repaint only the selected area at full brightness so the crop is unmistakable.
+    ctx.drawImage(diagramImageSource, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+    ctx.fillStyle = 'rgba(100,228,239,.10)';
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = '#20d9e8';
+    ctx.lineWidth = Math.max(2, canvas.width / 700);
+    ctx.setLineDash([8, 5]);
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.restore();
+  }
+}
+
+async function openDiagramInspector() {
+  if (!selectedPhoto) {
+    showStatus('Upload a photo before opening the diagram inspector.', 'warn');
+    return;
+  }
+  $('openDiagramInspectorBtn').disabled = true;
+  try {
+    showStatus('Preparing the diagram preview…');
+    resetDiagramInspector();
+    const decoded = await decodePhotoFile(selectedPhoto);
+    diagramBitmap = decoded && typeof decoded.close === 'function' ? decoded : null;
+    diagramImageSource = decoded.imageElement || decoded;
+    const width = Number(diagramImageSource.naturalWidth || diagramImageSource.width);
+    const height = Number(diagramImageSource.naturalHeight || diagramImageSource.height);
+    if (!width || !height) throw new Error('The uploaded image has no readable dimensions. Try a JPG or PNG photo.');
+    const scale = Math.min(1, 1600 / Math.max(width, height));
+    const canvas = $('diagramCanvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    $('diagramInspector').hidden = false;
+    redrawDiagramCanvas();
+    diagramCrop = {x:0, y:0, w:canvas.width, h:canvas.height};
+    redrawDiagramCanvas();
+    $('diagramSelectionStatus').textContent = 'Full image selected · drag to isolate only the technical drawing, label group or dimensions.';
+    $('readDiagramLabelsBtn').disabled = false;
+    $('diagramInspector').scrollIntoView({behavior:'smooth', block:'nearest'});
+    showStatus('Diagram preview ready. Select a smaller drawing region before reading its labels.', 'good');
+  } catch (error) {
+    resetDiagramInspector();
+    showStatus(error.message || 'Could not prepare the diagram image.', 'bad');
+  } finally {
+    $('openDiagramInspectorBtn').disabled = false;
+  }
+}
+
+function diagramCanvasPoint(event) {
+  const canvas = $('diagramCanvas');
+  const box = canvas.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(canvas.width, (event.clientX - box.left) * canvas.width / Math.max(1, box.width))),
+    y: Math.max(0, Math.min(canvas.height, (event.clientY - box.top) * canvas.height / Math.max(1, box.height)))
+  };
+}
+
+function setDiagramCrop(a, b) {
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+  const w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+  if (w < 32 || h < 24) {
+    $('diagramSelectionStatus').textContent = 'Selection too small. Drag a larger rectangle around the drawing or its labels.';
+    return;
+  }
+  diagramCrop = {x, y, w, h};
+  redrawDiagramCanvas();
+  $('diagramSelectionStatus').textContent = 'Selected region: ' + Math.round(w) + ' × ' + Math.round(h) + ' pixels. You can analyse its lines or read labels inside it.';
+  $('readDiagramLabelsBtn').disabled = false;
+}
+
+function getDiagramCropCanvas() {
+  if (!diagramImageSource) throw new Error('Open the diagram inspector first.');
+  const crop = diagramCrop || {x:0, y:0, w:$('diagramCanvas').width, h:$('diagramCanvas').height};
+  if (crop.w < 24 || crop.h < 24) throw new Error('Select a larger region of the image.');
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(2.2, 2200 / Math.max(crop.w, crop.h));
+  canvas.width = Math.max(1, Math.round(crop.w * scale));
+  canvas.height = Math.max(1, Math.round(crop.h * scale));
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  if (!ctx) throw new Error('The browser could not prepare the selected crop.');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.filter = 'grayscale(100%) contrast(1.12)';
+  ctx.drawImage(diagramImageSource, crop.x, crop.y, crop.w, crop.h, 0, 0, canvas.width, canvas.height);
+  ctx.filter = 'none';
+  return canvas;
+}
+
+function analyseDiagramEdges() {
+  let cropCanvas;
+  try { cropCanvas = getDiagramCropCanvas(); }
+  catch (error) { showStatus(error.message, 'warn'); return; }
+  // Downsample before Sobel analysis to keep processing responsive on mobile devices.
+  const maxSide = 460, factor = Math.min(1, maxSide / Math.max(cropCanvas.width, cropCanvas.height));
+  const w = Math.max(3, Math.round(cropCanvas.width * factor));
+  const h = Math.max(3, Math.round(cropCanvas.height * factor));
+  const sample = document.createElement('canvas'); sample.width = w; sample.height = h;
+  const sctx = sample.getContext('2d', {willReadFrequently:true});
+  sctx.drawImage(cropCanvas, 0, 0, w, h);
+  const pixels = sctx.getImageData(0, 0, w, h).data;
+  const gray = new Uint8Array(w * h);
+  for (let i = 0, p = 0; i < pixels.length; i += 4, p++) gray[p] = Math.round(.299*pixels[i] + .587*pixels[i+1] + .114*pixels[i+2]);
+  const bins = new Float64Array(18);
+  let edgeCount = 0, sampled = 0;
+  for (let y = 1; y < h - 1; y += 1) {
+    for (let x = 1; x < w - 1; x += 1) {
+      const i = y*w+x;
+      const gx = -gray[i-w-1] + gray[i-w+1] - 2*gray[i-1] + 2*gray[i+1] - gray[i+w-1] + gray[i+w+1];
+      const gy = -gray[i-w-1] - 2*gray[i-w] - gray[i-w+1] + gray[i+w-1] + 2*gray[i+w] + gray[i+w+1];
+      const mag = Math.hypot(gx, gy);
+      sampled++;
+      if (mag > 125) {
+        edgeCount++;
+        let angle = (Math.atan2(gy, gx) * 180 / Math.PI + 90 + 180) % 180;
+        const bin = Math.min(17, Math.floor(angle / 10));
+        bins[bin] += mag;
+      }
+    }
+  }
+  const sorted = Array.from(bins, (v, i) => ({v, angle:i*10+5})).sort((a,b)=>b.v-a.v);
+  const total = bins.reduce((a,b)=>a+b,0);
+  const dominant = total > 0 ? sorted.filter(item=>item.v >= sorted[0].v*.38).slice(0,4).map(item=>item.angle+'°') : [];
+  const density = sampled ? 100*edgeCount/sampled : 0;
+  let description = density < 1.2 ? 'Few strong edges were detected in this region.' : density > 24 ? 'This region has dense edge structure; it may contain overlapping drawing lines, text or a detailed figure.' : 'A measurable set of drawing edges is present.';
+  if (dominant.length) description += ' Strong edge directions are approximately ' + dominant.join(', ') + ' (10° bins).';
+  description += ' Edge coverage: ' + density.toFixed(1) + '%. These are image measurements only—not detected shapes, dimensions, angles in the question, or projection conditions.';
+  $('diagramInsights').textContent = description;
+  showStatus('Diagram edge review complete. Confirm shape and all geometric conditions from the original image.', 'good');
+}
+
+async function readDiagramCropLabels() {
+  if (!selectedPhoto || !diagramImageSource) {
+    showStatus('Open the diagram inspector and select a drawing region first.', 'warn');
+    return;
+  }
+  const runId = ++photoOCRRunId;
+  pdfOCRRunId++;
+  $('readDiagramLabelsBtn').disabled = true;
+  $('readPhotoBtn').disabled = true;
+  $('readPdfBtn').disabled = true;
+  try {
+    showStatus('Preparing the selected diagram region for label recognition…');
+    const crop = getDiagramCropCanvas();
+    const best = await runOCRExclusive(async () => {
+      const worker = await getTesseractWorker();
+      if (runId !== photoOCRRunId) return null;
+      return recognizePhotoRobustly(worker, crop, runId);
+    });
+    if (runId !== photoOCRRunId) return;
+    const text = best?.text || '';
+    $('diagramOCRText').value = text;
+    $('diagramSelectionStatus').textContent = text
+      ? 'Text found in the selected region · confidence estimate ' + Math.round(best.quality.confidence) + '%. Check every character and value manually.'
+      : 'No clear text was found in this crop. Try selecting a tighter region around the labels or enter them manually.';
+    showStatus(text ? 'Diagram labels extracted. They have NOT been added to the engineering question—verify them first.' : 'No readable labels found in this crop. You can still enter confirmed visual details manually.', text ? 'good' : 'warn');
+  } catch (error) {
+    if (runId === photoOCRRunId) showStatus(error.message || 'Could not read labels from the selected region.', 'bad');
+  } finally {
+    if (runId === photoOCRRunId) {
+      $('readDiagramLabelsBtn').disabled = false;
+      $('readPhotoBtn').disabled = !selectedPhoto;
+      $('readPdfBtn').disabled = !selectedPdfDocument;
+    }
+  }
+}
+
+function appendVerifiedDiagramDetails() {
+  const kind = $('diagramKind').value.trim();
+  const notes = $('diagramConfirmedNotes').value.trim();
+  const labels = $('diagramOCRText').value.trim();
+  if (!kind && !notes && !labels) {
+    showStatus('Select the visible drawing type or enter details/labels before adding them.', 'warn');
+    return;
+  }
+  if (!$('diagramValuesVerified').checked) {
+    showStatus('Please verify the diagram details against the original image and tick the confirmation box before adding them.', 'warn');
+    return;
+  }
+  const parts = ['Additional diagram information (student-verified):'];
+  if (kind) parts.push('Visible drawing: ' + kind + '.');
+  if (notes) parts.push('Confirmed visual conditions: ' + notes);
+  if (labels) parts.push('Verified diagram labels and values: ' + labels);
+  const existing = questionBox.value.trim();
+  const addition = '\n\n' + parts.join('\n');
+  if (existing.includes('Additional diagram information (student-verified):')) {
+    showStatus('Diagram details have already been added. Edit the existing diagram information in the question box instead of adding a duplicate.', 'warn');
+    return;
+  }
+  questionBox.value = existing ? existing + addition : parts.join('\n');
+  questionBox.focus();
+  showStatus('Verified diagram details added to the question. Review the combined question before solving.', 'good');
+  questionBox.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+$('openDiagramInspectorBtn').addEventListener('click', openDiagramInspector);
+$('fullDiagramBtn').addEventListener('click', () => {
+  if (!$('diagramCanvas').width) return;
+  diagramCrop = {x:0, y:0, w:$('diagramCanvas').width, h:$('diagramCanvas').height};
+  redrawDiagramCanvas();
+  $('diagramSelectionStatus').textContent = 'Full image selected.';
+  $('readDiagramLabelsBtn').disabled = false;
+});
+$('clearDiagramCropBtn').addEventListener('click', () => {
+  diagramCrop = null; redrawDiagramCanvas();
+  $('diagramSelectionStatus').textContent = 'No crop selected. Drag a rectangle around the region to inspect.';
+  $('readDiagramLabelsBtn').disabled = true;
+});
+$('analyseDiagramBtn').addEventListener('click', analyseDiagramEdges);
+$('readDiagramLabelsBtn').addEventListener('click', readDiagramCropLabels);
+$('addDiagramDetailsBtn').addEventListener('click', appendVerifiedDiagramDetails);
+$('diagramCanvas').addEventListener('pointerdown', event => {
+  if (!diagramImageSource) return;
+  diagramPointerStart = diagramCanvasPoint(event);
+  $('diagramCanvas').setPointerCapture?.(event.pointerId);
+});
+$('diagramCanvas').addEventListener('pointerup', event => {
+  if (!diagramPointerStart) return;
+  const end = diagramCanvasPoint(event);
+  setDiagramCrop(diagramPointerStart, end);
+  diagramPointerStart = null;
+});
+$('diagramCanvas').addEventListener('pointercancel', () => { diagramPointerStart = null; });
+// ----- End diagram review subsystem --------------------------------------------
+
+async function recognizePhotoRobustly(worker, canvas, runId, isCurrent = () => runId === photoOCRRunId) {
+  const candidates = [];
+  const runPass = async (image, psm, label) => {
+    if (!isCurrent()) return;
+    showStatus(label);
+    if (typeof worker.setParameters === 'function') {
+      try { await worker.setParameters({tessedit_pageseg_mode:String(psm), preserve_interword_spaces:'1'}); }
+      catch (_) { /* Retain the worker's supported defaults. */ }
+    }
+    const result = await worker.recognize(image);
+    if (!isCurrent()) return;
+    const text = cleanRecognizedPhotoText(result?.data);
+    const quality = photoOCRQuality(result?.data, text, psm);
+    if (text) candidates.push({data:result.data, text, quality});
+  };
+  const bestCandidate = () => candidates.slice().sort((a,b)=>b.quality.score-a.quality.score)[0] || null;
+
+  await runPass(canvas, 3, 'Reading page layout and text blocks…');
+  let best = bestCandidate();
+  if (!best || best.quality.confidence < 91 || best.quality.wordCount < 36) {
+    await runPass(canvas, 6, 'Checking the question as a single text block…');
+    best = bestCandidate();
+  }
+  if ((!best || best.quality.confidence < 80 || best.quality.wordCount < 12) && isCurrent()) {
+    try {
+      const thresholdCanvas = makeOtsuPhotoVariant(canvas);
+      if (thresholdCanvas) {
+        await runPass(thresholdCanvas, 6, 'Improving contrast and checking the printed text again…');
+        if (thresholdCanvas !== canvas) { thresholdCanvas.width = 1; thresholdCanvas.height = 1; }
+      }
+    } catch (_) { /* A constrained phone may skip the extra image pass. */ }
+    best = bestCandidate();
+  }
+  if ((!best || best.quality.confidence < 68 || best.quality.wordCount < 10) && isCurrent()) {
+    // PSM 11 is useful for sparse labels and short lines separated by drawings.
+    await runPass(canvas, 11, 'Checking separated labels and short text lines…');
+    best = bestCandidate();
+  }
+  if ((!best || best.quality.confidence < 62 || best.quality.wordCount < 8) && isCurrent()) {
+    // Try upside-down before sideways rotations; do this only when the first passes are weak.
+    for (const degrees of [180, 90, 270]) {
+      if (!isCurrent()) break;
+      let rotated = null;
+      try {
+        rotated = rotatePhotoCanvas(canvas, degrees);
+        if (rotated) await runPass(rotated, 6, 'Checking a rotated version of the photo…');
+      } catch (_) { /* A failed rotation must not discard a usable earlier pass. */ }
+      finally { if (rotated) { rotated.width = 1; rotated.height = 1; } }
+    }
+    best = bestCandidate();
+  }
+  if (typeof worker.setParameters === 'function') {
+    try { await worker.setParameters({tessedit_pageseg_mode:'3', preserve_interword_spaces:'1'}); } catch (_) {}
+  }
+  return isCurrent() ? best : null;
 }
 
 $('readPhotoBtn').addEventListener('click', async () => {
@@ -568,43 +1502,57 @@ $('readPhotoBtn').addEventListener('click', async () => {
   const runId = ++photoOCRRunId;
   const photoToRead = selectedPhoto;
   $('readPhotoBtn').disabled = true;
+  $('readPdfBtn').disabled = true;
+  $('readDiagramLabelsBtn').disabled = true;
   $('solvePhotoBtn').disabled = true;
   $('solveBtn').disabled = true;
   $('ocrResult').hidden = true;
   try {
-    showStatus('Preparing the photo for text recognition…');
+    showStatus('Preparing the photo at a clear reading resolution…');
     const ocrImage = await preparePhotoForOCR(photoToRead);
     if (runId !== photoOCRRunId) return;
     showStatus(cachedTesseractWorker ? 'Reusing the ready text-recognition engine…' : 'Loading the text-recognition engine for the first time…');
-    const worker = await getTesseractWorker();
+    const best = await runOCRExclusive(async () => {
+      const worker = await getTesseractWorker();
+      if (runId !== photoOCRRunId) return null;
+      return recognizePhotoRobustly(worker, ocrImage, runId);
+    });
     if (runId !== photoOCRRunId) return;
-    const recognized = await worker.recognize(ocrImage);
-    if (runId !== photoOCRRunId) return;
-    const extracted = String(recognized?.data?.text || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
-    if (extracted.length < 12) throw new Error('Very little readable text was found. Try a sharper, well-lit photo with the question filling more of the image.');
-    const confidence = Number.isFinite(Number(recognized?.data?.confidence)) ? Math.max(0, Math.min(100, Number(recognized.data.confidence))) : null;
+    const extracted = best?.text || '';
+    if (!best || extracted.length < 20 || best.quality.wordCount < 5) {
+      throw new Error('The photo did not contain enough reliably recognised words. Retake it closer to the question, keep the page upright and well lit, or crop the photo to the question text.');
+    }
+    const confidence = best.quality.confidence;
     questionBox.value = extracted;
     questionBox.focus();
     photoOCRReady = true;
+    lastRecognitionSource = 'image';
     const route = classifyQuestion(extracted);
-    $('ocrConfidence').textContent = confidence === null ? 'OCR confidence unavailable' : 'OCR confidence: ' + Math.round(confidence) + '%';
-    $('ocrConfidence').classList.toggle('low', confidence !== null && confidence < 78);
+    $('ocrConfidence').textContent = 'Best OCR confidence: ' + Math.round(confidence) + '%';
+    $('ocrConfidence').classList.toggle('low', confidence < 84 || best.quality.score < 72);
     $('ocrRoute').textContent = route.key
-      ? 'GeoDraft topic suggestion: ' + ENGINE_META[route.key].label + '. The automatic solver will verify the question when you continue.'
+      ? 'GeoDraft topic suggestion: ' + ENGINE_META[route.key].label + '. Review the wording and values before solving.'
       : 'Topic not clear yet. Check the extracted wording and make sure the task (projection, section, development or isometric) is included.';
-    $('ocrWarning').textContent = confidence !== null && confidence < 78
-      ? 'Recognition confidence is low. Carefully correct all dimensions, angles, units, labels and HP/VP conditions in the question box before solving. This score does not measure engineering correctness.'
-      : 'Please verify all dimensions, angles, units, point labels and HP/VP conditions in the question box above. OCR may confuse characters such as 0/O, 1/I, 5/S, minus signs and degree symbols. The uploaded diagram itself is not interpreted yet.';
+    const qualityWarning = confidence < 70 || best.quality.wordCount < 10
+      ? 'The text recognition is uncertain. Retake the photo closer to the question with the page upright, or crop away the diagrams and unrelated text. Do not solve until every value is checked.'
+      : confidence < 84 || best.quality.score < 72
+        ? 'Some text may be missing or confused. Check every dimension, angle, unit, point label, minus sign and HP/VP condition. In particular, compare numbers against the original photo.'
+        : 'Check every dimension, angle, unit, point label, minus sign and HP/VP condition against the original photo. OCR confidence measures text recognition only; it does not guarantee that engineering values were read correctly. Diagram-only labels are not interpreted.';
+    $('ocrWarning').textContent = qualityWarning + ' Recognition used ' + (best.quality.psm === 3 ? 'full-page layout' : 'text-block layout') + ' as its best reading.';
     $('ocrResult').hidden = false;
     $('solvePhotoBtn').disabled = false;
     $('solveBtn').textContent = 'Solve reviewed question ↗';
-    showStatus('Printed text extracted. Review and correct the question above, then choose “Review text & solve” to run the appropriate GeoDraft engine in this same interface.', confidence !== null && confidence < 78 ? 'warn' : 'good');
+    showStatus(confidence < 70 || best.quality.score < 72
+      ? 'A draft was extracted, but recognition quality is low. Correct it carefully or retake the photo before solving.'
+      : 'Printed text extracted. Review and correct the question above, then choose “Review text & solve”.',
+      confidence < 84 || best.quality.score < 72 ? 'warn' : 'good');
     $('ocrResult').scrollIntoView({behavior:'smooth',block:'nearest'});
   } catch (error) {
-    if (runId === photoOCRRunId) showStatus(error.message || 'Could not read this photo. Please type the question manually.', 'bad');
+    if (runId === photoOCRRunId) showStatus(error.message || 'Could not read this photo. Please try a clearer image or type the question manually.', 'bad');
   } finally {
     if (runId === photoOCRRunId) {
       $('readPhotoBtn').disabled = !selectedPhoto;
+      $('readDiagramLabelsBtn').disabled = !diagramImageSource;
       $('solveBtn').disabled = false;
     }
   }
@@ -619,7 +1567,7 @@ $('solvePhotoBtn').addEventListener('click', async () => {
   try { await solve(); }
   finally { if (photoOCRReady) $('solvePhotoBtn').disabled = false; }
 });
-$('readAgainBtn').addEventListener('click', () => $('readPhotoBtn').click());
+$('readAgainBtn').addEventListener('click', () => { if (lastRecognitionSource === 'pdf') $('readPdfBtn').click(); else $('readPhotoBtn').click(); });
 
 $('question').addEventListener('input', () => {
   if (photoOCRReady) {
@@ -637,11 +1585,16 @@ $('clearBtn').addEventListener('click', () => {
   activeRun++;
   questionBox.value = '';
   selectedPhoto = null;
+  resetDiagramInspector();
+  $('diagramReview').hidden = true;
   photoOCRReady = false;
+  photoOCRRunId++;
+  pdfOCRRunId++;
+  clearPdfSelection(true);
   releasePhotoPreview();
   $('questionPhoto').value = '';
   $('cameraPhoto').value = '';
-  $('photoName').textContent = 'JPG, PNG or WEBP · up to 12 MB';
+  $('photoName').textContent = 'Phone photos · JPG, PNG, WEBP or browser-supported HEIC · up to 12 MB';
   $('readPhotoBtn').disabled = true;
   $('photoPreview').removeAttribute('src');
   $('photoPreviewWrap').hidden = true;
@@ -658,7 +1611,7 @@ $('clearBtn').addEventListener('click', () => {
   $('solveBtn').disabled = false;
   questionBox.focus();
 });
-window.addEventListener('pagehide', () => { if (cachedTesseractWorker) cachedTesseractWorker.terminate().catch(() => {}); });
+window.addEventListener('pagehide', () => { resetDiagramInspector(); if (cachedTesseractWorker) cachedTesseractWorker.terminate().catch(() => {}); releaseSelectedPdf(); });
 document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', () => {
   questionBox.value = button.dataset.example;
   questionBox.focus();
